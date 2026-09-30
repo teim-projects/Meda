@@ -50,6 +50,7 @@ const LoginStyles = () => (
       position:absolute; inset:-140%;
       background:conic-gradient(from 0deg, transparent 0deg, rgba(var(--accent-rgb),0.9) 40deg, transparent 110deg, transparent 250deg, rgba(16,185,129,0.7) 300deg, transparent 340deg);
       animation:borderSweep 7s linear infinite;
+      pointer-events: none;
     }
     @keyframes chargeFill { from{width:0%} }
     .charge { animation:chargeFill 1.4s ease-out; }
@@ -115,11 +116,11 @@ function useClock() {
 ----------------------------------------------------------------*/
 function BackgroundImage() {
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden bg-slate-950">
+    <div className="fixed inset-0 z-0 overflow-hidden bg-slate-950 pointer-events-none">
       <img
         src={bgImage}
         alt="MEDA Background"
-        className="h-full w-full object-cover object-center opacity-100 brightness-[1.02] contrast-[1.02] transition-all duration-700"
+        className="h-full w-full object-cover object-center opacity-100 brightness-[1.02] contrast-[1.02] transition-all duration-700 pointer-events-none"
       />
       {/* Subtle light vignette to keep image crisp and content readable */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none" />
@@ -334,13 +335,13 @@ function LiveHud({ active }) {
         </h1>
 
         {/* Total Capacity Card in exact grid alignment with Column 1 */}
-        <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <EnergyCard block={CATEGORY_CAPACITY_BLOCK} index={0} />
         </div>
       </div>
 
       {/* Grid of original 7 energy capacity blocks */}
-      <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {ENERGY_CAPACITY_BLOCKS.map((block, i) => (
           <EnergyCard key={block.id} block={block} index={i + 1} />
         ))}
@@ -365,27 +366,44 @@ function pwStrength(pw) {
   return { score: s, ...map[s] };
 }
 
-function Field({ label, value, onChange, type = "text", placeholder, accent, icon, trailing }) {
+function Field({ id, label, value, onChange, type = "text", placeholder, accent, icon, trailing }) {
   const [focus, setFocus] = useState(false);
+  const inputRef = useRef(null);
+
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-slate-500 uppercase">{label}</span>
-      <span
-        className="flex items-center gap-2.5 rounded-xl border bg-white/70 px-3 transition-all duration-300"
-        style={{ borderColor: focus ? `${accent}90` : "rgba(15,23,42,0.15)", boxShadow: focus ? `0 0 0 3px ${accent}22, 0 4px 16px -4px ${accent}40` : "inset 0 2px 4px rgba(15,23,42,0.02)" }}
+    <div className="block select-text">
+      <label htmlFor={id} className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-slate-500 uppercase cursor-pointer">
+        {label}
+      </label>
+      <div
+        onClick={() => inputRef.current?.focus()}
+        className="flex items-center gap-2.5 rounded-xl border bg-white/90 px-3 transition-all duration-200 cursor-text"
+        style={{
+          borderColor: focus ? `${accent}90` : "rgba(15,23,42,0.18)",
+          boxShadow: focus ? `0 0 0 3px ${accent}22, 0 4px 16px -4px ${accent}40` : "inset 0 2px 4px rgba(15,23,42,0.02)"
+        }}
       >
-        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 transition-colors duration-300" fill="none" stroke={focus ? accent : "rgba(15,23,42,0.3)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
-        <input value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} type={type} placeholder={placeholder} autoComplete="off"
-          className="h-11 w-full bg-transparent text-[14px] font-medium text-slate-900 placeholder-slate-400 outline-none" />
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 transition-colors duration-300 pointer-events-none" fill="none" stroke={focus ? accent : "rgba(15,23,42,0.3)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+        <input
+          ref={inputRef}
+          id={id}
+          name={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setFocus(true)}
+          onBlur={() => setFocus(false)}
+          type={type}
+          placeholder={placeholder}
+          autoComplete={type === "password" ? "current-password" : "username"}
+          className="h-11 w-full bg-transparent text-[14px] font-medium text-slate-900 placeholder-slate-400 outline-none select-text cursor-text pointer-events-auto"
+        />
         {trailing}
-      </span>
-    </label>
+      </div>
+    </div>
   );
 }
 
 function LoginCard({ active, onLoginSuccess }) {
-  const wrapRef = useRef(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [showPw, setShowPw] = useState(false);
   const [remember, setRemember] = useState(true);
 
@@ -397,13 +415,6 @@ function LoginCard({ active, onLoginSuccess }) {
   const [success, setSuccess] = useState("");
   const navigate = useNavigate();
   const strength = pwStrength(password);
-
-  const onMove = (e) => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setTilt({ x: -((e.clientY - r.top) / r.height - 0.5) * 11, y: ((e.clientX - r.left) / r.width - 0.5) * 13 });
-  };
 
   /* ===== ORIGINAL Django login ===== */
   const handleLogin = async (e) => {
@@ -468,15 +479,18 @@ function LoginCard({ active, onLoginSuccess }) {
   };
 
   return (
-    <div ref={wrapRef} onPointerMove={onMove} onPointerLeave={() => setTilt({ x: 0, y: 0 })} className="w-full max-w-[440px]" style={{ perspective: "1300px" }}>
-      <div className="preserve-3d relative transition-transform duration-200 ease-out" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
-        <div className="absolute -inset-6 -z-10 rounded-[38px] blur-3xl" style={{ background: "radial-gradient(60% 60% at 50% 45%, rgba(var(--accent-rgb),0.35), transparent 72%)" }} />
+    <div className="w-full max-w-[440px] relative z-20">
+      <div className="relative transition-all duration-300 ease-out">
+        <div
+          className="absolute -inset-6 -z-10 rounded-[38px] blur-3xl pointer-events-none"
+          style={{ background: "radial-gradient(60% 60% at 50% 45%, rgba(var(--accent-rgb),0.35), transparent 72%)" }}
+        />
         <div className="relative overflow-hidden rounded-[28px] p-[1.5px] shadow-2xl">
-          <div className="sweep-border opacity-70" />
-          <div className="glass relative overflow-hidden rounded-[26.5px] bg-white/80 px-6 py-7 sm:px-8">
+          <div className="sweep-border opacity-70 pointer-events-none" />
+          <div className="glass relative overflow-hidden rounded-[26.5px] bg-white/85 px-6 py-7 sm:px-8 select-text pointer-events-auto">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/60 to-transparent" />
 
-            <div className="preserve-3d relative" style={{ transform: "translateZ(46px)" }}>
+            <div className="relative">
               <h1 className="pop-in mt-2 text-[27px] leading-[1.15] font-bold tracking-tight text-slate-900">
                 Welcome back,<br />
                 <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${active.accent}, ${active.accent2})` }}>energy operator.</span>
@@ -497,13 +511,37 @@ function LoginCard({ active, onLoginSuccess }) {
               </p>
             )}
 
-            <form onSubmit={handleLogin} className="preserve-3d relative mt-5 space-y-3.5" style={{ transform: "translateZ(24px)" }}>
-              <Field label="Operator e-mail or username" value={username} onChange={setUsername} type="text" placeholder="admin@meda.gov.in or username" accent={active.accent}
-                icon={<><rect x="2.5" y="4.5" width="19" height="15" rx="3" /><path d="m3.5 7 8.5 6 8.5-6" /></>} />
+            <form onSubmit={handleLogin} className="relative mt-5 space-y-3.5 pointer-events-auto">
+              <Field
+                id="login-username"
+                label="Operator e-mail or username"
+                value={username}
+                onChange={setUsername}
+                type="text"
+                placeholder="admin@meda.gov.in or username"
+                accent={active.accent}
+                icon={<><rect x="2.5" y="4.5" width="19" height="15" rx="3" /><path d="m3.5 7 8.5 6 8.5-6" /></>}
+              />
               <div>
-                <Field label="Passkey" value={password} onChange={setPassword} type={showPw ? "text" : "password"} placeholder="••••••••••" accent={active.accent}
+                <Field
+                  id="login-password"
+                  label="Passkey"
+                  value={password}
+                  onChange={setPassword}
+                  type={showPw ? "text" : "password"}
+                  placeholder="••••••••••"
+                  accent={active.accent}
                   icon={<><rect x="4" y="10" width="16" height="10.5" rx="2.6" /><path d="M8 10V7.4a4 4 0 0 1 8 0V10" /></>}
-                  trailing={<button type="button" onClick={() => setShowPw((v) => !v)} className="rounded-md px-1.5 py-1 text-[10.5px] font-bold tracking-wide text-slate-400 uppercase transition hover:text-slate-700">{showPw ? "Hide" : "Show"}</button>} />
+                  trailing={
+                    <button
+                      type="button"
+                      onClick={() => setShowPw((v) => !v)}
+                      className="rounded-md px-1.5 py-1 text-[10.5px] font-bold tracking-wide text-slate-400 uppercase transition hover:text-slate-700 cursor-pointer pointer-events-auto"
+                    >
+                      {showPw ? "Hide" : "Show"}
+                    </button>
+                  }
+                />
                 {password.length > 0 && (
                   <div className="mt-2 flex items-center gap-2">
                     <div className="flex h-1 flex-1 gap-1">
@@ -517,7 +555,11 @@ function LoginCard({ active, onLoginSuccess }) {
               </div>
 
               <div className="flex items-center justify-between pt-0.5">
-                <button type="button" onClick={() => setRemember((v) => !v)} className="group flex items-center gap-2 text-[12px] font-medium text-slate-500 transition hover:text-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setRemember((v) => !v)}
+                  className="group flex items-center gap-2 text-[12px] font-medium text-slate-500 transition hover:text-slate-800 cursor-pointer"
+                >
                   <span className="relative flex h-4 w-7 items-center rounded-full border transition-colors duration-300" style={{ borderColor: remember ? `${active.accent}aa` : "rgba(15,23,42,0.2)", background: remember ? `${active.accent}20` : "rgba(15,23,42,0.05)" }}>
                     <span className="absolute h-2.5 w-2.5 rounded-full shadow-sm transition-all duration-300" style={{ left: remember ? 14 : 3, background: remember ? active.accent : "rgba(15,23,42,0.4)" }} />
                   </span>
@@ -526,10 +568,13 @@ function LoginCard({ active, onLoginSuccess }) {
                 <a href="#reset" className="text-[12px] font-bold transition hover:opacity-80" style={{ color: active.accent }}>Forgot passkey?</a>
               </div>
 
-              <button type="submit" disabled={loading}
-                className="group relative mt-1 flex h-12 w-full items-center justify-center overflow-hidden rounded-xl text-[14px] font-bold text-white transition-transform duration-200 active:scale-[0.985] disabled:cursor-wait"
-                style={{ background: `linear-gradient(120deg, ${active.accent}, ${active.accent2})`, boxShadow: `0 8px 24px -6px ${active.accent}90, inset 0 1px 0 rgba(255,255,255,0.4)` }}>
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              <button
+                type="submit"
+                disabled={loading}
+                className="group relative mt-1 flex h-12 w-full items-center justify-center overflow-hidden rounded-xl text-[14px] font-bold text-white transition-transform duration-200 active:scale-[0.985] disabled:cursor-wait cursor-pointer pointer-events-auto"
+                style={{ background: `linear-gradient(120deg, ${active.accent}, ${active.accent2})`, boxShadow: `0 8px 24px -6px ${active.accent}90, inset 0 1px 0 rgba(255,255,255,0.4)` }}
+              >
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full pointer-events-none" />
                 {loading ? (
                   <span className="relative flex items-center gap-2.5">
                     <svg viewBox="0 0 24 24" className="spin-fast h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M21 12a9 9 0 1 1-6.2-8.6" strokeLinecap="round" /></svg>
@@ -571,7 +616,7 @@ export default function Login({ onLoginSuccess }) {
 
   return (
     <div
-      className="nx-root relative flex min-h-screen w-full max-w-[100vw] flex-col justify-between overflow-x-hidden overflow-y-auto bg-slate-950 text-slate-900 select-none"
+      className="nx-root relative flex min-h-screen w-full max-w-[100vw] flex-col justify-between overflow-x-hidden overflow-y-auto bg-slate-950 text-slate-900"
       style={{ "--accent": active.accent, "--accent-2": active.accent2, "--accent-rgb": active.rgb }}
     >
       <LoginStyles />
@@ -582,11 +627,11 @@ export default function Login({ onLoginSuccess }) {
           <BrandBar />
         </div>
 
-        <main className="relative z-20 mx-auto flex w-full max-w-[1540px] flex-1 flex-col items-center justify-center gap-8 px-4 py-4 xl:flex-row xl:items-end xl:justify-between xl:gap-12 xl:px-8 xl:pb-10">
-          <div className="w-full max-w-[880px] xl:w-auto flex-1">
+        <main className="relative z-20 mx-auto flex w-full max-w-[1540px] flex-1 flex-col items-center justify-center gap-8 px-4 py-4 lg:flex-row lg:items-center xl:items-end lg:justify-between lg:gap-8 xl:gap-12 xl:px-8 xl:pb-10">
+          <div className="w-full max-w-[880px] lg:flex-1">
             <LiveHud active={active} />
           </div>
-          <div className="flex w-full justify-center xl:w-auto xl:justify-end shrink-0">
+          <div className="flex w-full justify-center lg:w-auto lg:justify-end shrink-0">
             <LoginCard active={active} onLoginSuccess={onLoginSuccess} />
           </div>
         </main>
@@ -594,3 +639,4 @@ export default function Login({ onLoginSuccess }) {
     </div>
   );
 }
+
