@@ -148,6 +148,32 @@ export const medaApi = {
     const res = await medaAxios.post('/reparse/', options);
     return res.data;
   },
+
+  // ==================== KUSUM API ENDPOINTS ====================
+  connectKusum: async (credentials) => {
+    const res = await medaAxios.post('/kusum/auth/connect/', credentials);
+    return res.data;
+  },
+
+  disconnectKusum: async () => {
+    const res = await medaAxios.post('/kusum/auth/disconnect/', {});
+    return res.data;
+  },
+
+  getKusumStatus: async () => {
+    const res = await medaAxios.get('/kusum/auth/status/');
+    return res.data;
+  },
+
+  fetchKusumData: async () => {
+    const res = await medaAxios.post('/kusum/fetch/', {});
+    return res.data;
+  },
+
+  getKusumDistrictData: async (params = {}) => {
+    const res = await medaAxios.get('/kusum/district-data/', { params });
+    return res.data;
+  },
 };
 
 // Debug helper - call this from console to check token status

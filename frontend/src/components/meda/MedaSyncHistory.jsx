@@ -47,6 +47,7 @@ const MedaSyncHistory = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
+  const [apiSourceFilter, setApiSourceFilter] = useState('ALL'); // 'ALL' | 'MEDA' | 'KUSUM'
 
   const [selectedJob, setSelectedJob] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -54,10 +55,14 @@ const MedaSyncHistory = () => {
   const fetchJobs = async () => {
     setLoading(true);
     try {
-      const data = await medaApi.getSyncJobs({
+      const params = {
         page: page + 1,
         page_size: rowsPerPage,
-      });
+      };
+      if (apiSourceFilter !== 'ALL') {
+        params.api_source = apiSourceFilter;
+      }
+      const data = await medaApi.getSyncJobs(params);
       setJobs(data.results || []);
       setTotalCount(data.count || 0);
     } catch (err) {
@@ -69,7 +74,7 @@ const MedaSyncHistory = () => {
 
   useEffect(() => {
     fetchJobs();
-  }, [page, rowsPerPage]);
+  }, [page, rowsPerPage, apiSourceFilter]);
 
   const handleOpenDetail = (job) => {
     setSelectedJob(job);
@@ -368,6 +373,40 @@ const MedaSyncHistory = () => {
           boxShadow: '0 10px 30px rgba(0,0,0,0.03)'
         }}
       >
+        {/* Table Top Controls & Filter Bar */}
+        <Box sx={{ p: 2, px: 3, borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
+            <History size={18} color="#0284c7" />
+            <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
+              Synchronization Execution Ledger
+            </Typography>
+          </Stack>
+
+          <Stack direction="row" spacing={1}>
+            {['ALL', 'MEDA', 'KUSUM'].map((src) => (
+              <Chip
+                key={src}
+                label={src === 'ALL' ? 'All Sources' : (src === 'MEDA' ? 'MEDA API' : 'KUSUM API')}
+                clickable
+                onClick={() => setApiSourceFilter(src)}
+                sx={{
+                  fontWeight: 800,
+                  fontSize: '0.78rem',
+                  bgcolor: apiSourceFilter === src
+                    ? (src === 'KUSUM' ? '#d97706' : (src === 'MEDA' ? '#059669' : '#0f172a'))
+                    : '#f1f5f9',
+                  color: apiSourceFilter === src ? '#ffffff' : '#475569',
+                  '&:hover': {
+                    bgcolor: apiSourceFilter === src
+                      ? (src === 'KUSUM' ? '#b45309' : (src === 'MEDA' ? '#047857' : '#1e293b'))
+                      : '#e2e8f0'
+                  }
+                }}
+              />
+            ))}
+          </Stack>
+        </Box>
+
         <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
           <Table sx={{ minWidth: 950 }}>
             <TableHead>
@@ -382,6 +421,9 @@ const MedaSyncHistory = () => {
                     <Layers size={13} color="#64748b" />
                     <span>Sync ID</span>
                   </Stack>
+                </TableCell>
+                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
+                  API Source
                 </TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
                   <Stack direction="row" alignItems="center" spacing={0.8}>
@@ -445,7 +487,7 @@ const MedaSyncHistory = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
                     <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
                       <CircularProgress size={24} color="success" />
                       <Typography variant="body2" color="text.secondary" fontWeight={600}>
@@ -456,11 +498,11 @@ const MedaSyncHistory = () => {
                 </TableRow>
               ) : jobs.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={11} align="center" sx={{ py: 6, color: '#64748b' }}>
+                  <TableCell colSpan={12} align="center" sx={{ py: 6, color: '#64748b' }}>
                     <Stack alignItems="center" spacing={1}>
                       <History size={32} color="#94a3b8" />
                       <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
-                        No Sync Executions Found
+                        No Sync Executions Found {apiSourceFilter !== 'ALL' ? `for ${apiSourceFilter}` : ''}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         Click "Fetch Data" in the left navigation to run your first data synchronization.
@@ -478,8 +520,21 @@ const MedaSyncHistory = () => {
                     }}
                   >
                     <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>#{job.id}</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>{job.from_month}</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>{job.to_month}</TableCell>
+                    <TableCell>
+                      <Chip
+                        label={job.api_source || 'MEDA'}
+                        size="small"
+                        sx={{
+                          fontWeight: 800,
+                          fontSize: '0.68rem',
+                          bgcolor: job.api_source === 'KUSUM' ? '#fef3c7' : '#ecfdf5',
+                          color: job.api_source === 'KUSUM' ? '#b45309' : '#047857',
+                          border: job.api_source === 'KUSUM' ? '1px solid #fde68a' : '1px solid #a7f3d0'
+                        }}
+                      />
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>{job.from_month || 'LIVE'}</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>{job.to_month || 'LIVE'}</TableCell>
                     <TableCell sx={{ fontSize: '0.82rem', color: '#475569' }}>{formatDate(job.started_at)}</TableCell>
                     <TableCell sx={{ fontSize: '0.82rem', color: '#475569' }}>{formatDate(job.completed_at)}</TableCell>
                     <TableCell>{getStatusChip(job.status)}</TableCell>

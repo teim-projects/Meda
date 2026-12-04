@@ -12,6 +12,7 @@ import OffGridDashboard from './OffGridDashboard';
 import RooftopDashboard from './RooftopDashboard';
 import GridConnectedDashboard from './GridConnectedDashboard';
 import MskvyDashboard from './MskvyDashboard';
+import OfficialPrintReport, { triggerOfficialPdfPrint } from './OfficialPrintReport';
 import { energyApi } from '../../services/energyApi';
 import {
   Folder,
@@ -717,13 +718,43 @@ const Dashboard = ({ currentUser }) => {
 
   const currentSelectedDistrictObj = MAHARASHTRA_WIND_DISTRICTS.find(d => d.id === selectedWindDistrict) || MAHARASHTRA_WIND_DISTRICTS[0];
 
+  const [gridPrintReport, setGridPrintReport] = useState(null);
+  const [offGridPrintReport, setOffGridPrintReport] = useState(null);
+
+  const summaryPrintReport = {
+    docTitle: 'Maharashtra_RENEWABLE_ENERGY_COMMISSIONING_Status',
+    kpiTitle: 'TOTAL RE COMMISSIONED CAPACITY',
+    kpiSubtitle: 'Total Commissioned Clean Energy Generating Capacity Synchronized with State Grid',
+    kpiValue: '33,283.925',
+    kpiUnit: 'MW',
+    colTechHeader: 'ENERGY SOURCE / TECHNOLOGY',
+    colCapHeader: 'INSTALLED CAPACITY (MW)',
+    compact: false,
+    rows: [
+      { sr: '1', label: 'Solar Power Projects', value: '20,477.420 MW' },
+      { sr: '2', label: 'Wind Power Projects', value: '6,371.810 MW' },
+      { sr: '3', label: 'Large Hydro Power Projects', value: '3,061.000 MW' },
+      { sr: '4', label: 'Co-generation (Bagasse) Power', value: '2,732.800 MW' },
+      { sr: '5', label: 'Small Hydro Projects', value: '374.080 MW' },
+      { sr: '6', label: 'Biomass Power Projects', value: '215.000 MW' },
+      { sr: '7', label: 'Municipal Solid Waste (MSW)', value: '59.790 MW' },
+    ],
+    totalLabel: 'TOTAL STATE RE CAPACITY',
+    totalValue: '33,283.925 MW',
+  };
+
+  const isGridConnectedTab = activeTab === 'solar-grid-conn' || activeTab === 'solar-grid-conn-summary';
+  const isOffGridTab = activeTab === 'solar-offgrid-sum';
+  const canExportPdf = activeTab === 'summary' || isGridConnectedTab || isOffGridTab;
+
+  const activePrintReport = isGridConnectedTab
+    ? (gridPrintReport || summaryPrintReport)
+    : isOffGridTab
+    ? (offGridPrintReport || summaryPrintReport)
+    : summaryPrintReport;
+
   const handleExportReport = () => {
-    const originalTitle = document.title;
-    document.title = `Maharashtra_RENEWABLE_ENERGY_COMMISSIONING_Status`;
-    window.print();
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 1000);
+    triggerOfficialPdfPrint(activePrintReport.docTitle);
   };
 
   return (
@@ -732,97 +763,7 @@ const Dashboard = ({ currentUser }) => {
       {/* PRINT-ONLY OFFICIAL RENEWABLE ENERGY COMMISSIONING REPORT                 */}
       {/* Hidden on screen (display: none), Visible only when printing / saving PDF */}
       {/* ========================================================================= */}
-      <div id="official-commissioning-report" className="official-print-report font-sans">
-        {/* 1. Centered Header: Maharashtra RENEWABLE ENERGY COMMISSIONING Status */}
-        <div className="report-header-section">
-          <h1 className="report-main-header">
-            Maharashtra RENEWABLE ENERGY COMMISSIONING Status
-          </h1>
-          <div className="report-date">
-            <span>Report Date:</span>{' '}
-            <strong>
-              {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}
-            </strong>
-          </div>
-          <div className="report-navy-divider"></div>
-        </div>
-
-        {/* 2. Highlight Green KPI Box */}
-        <div className="report-kpi-card">
-          <div className="rkc-accent-bar"></div>
-          <div className="rkc-body">
-            <div className="rkc-info">
-              <div className="rkc-title">
-                TOTAL RE COMMISSIONED CAPACITY
-              </div>
-              <div className="rkc-sub">
-                Total Commissioned Clean Energy Generating Capacity Synchronized with State Grid
-              </div>
-            </div>
-            <div className="rkc-metric">
-              <span className="rkc-number">33,283.925</span>{' '}
-              <span className="rkc-unit">MW</span>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Commissioning Data Table (3 Columns: Sr. No., Energy Source, Installed Capacity) */}
-        <div className="report-table-wrapper">
-          <table className="report-table">
-            <thead>
-              <tr>
-                <th className="th-sr">SR. NO.</th>
-                <th className="th-tech">ENERGY SOURCE / TECHNOLOGY</th>
-                <th className="th-cap">INSTALLED CAPACITY (MW)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="td-sr">1</td>
-                <td className="td-tech">Solar Power Projects</td>
-                <td className="td-cap">20,477.420 MW</td>
-              </tr>
-              <tr>
-                <td className="td-sr">2</td>
-                <td className="td-tech">Wind Power Projects</td>
-                <td className="td-cap">6,371.810 MW</td>
-              </tr>
-              <tr>
-                <td className="td-sr">3</td>
-                <td className="td-tech">Large Hydro Power Projects</td>
-                <td className="td-cap">3,061.000 MW</td>
-              </tr>
-              <tr>
-                <td className="td-sr">4</td>
-                <td className="td-tech">Co-generation (Bagasse) Power</td>
-                <td className="td-cap">2,732.800 MW</td>
-              </tr>
-              <tr>
-                <td className="td-sr">5</td>
-                <td className="td-tech">Small Hydro Projects</td>
-                <td className="td-cap">374.080 MW</td>
-              </tr>
-              <tr>
-                <td className="td-sr">6</td>
-                <td className="td-tech">Biomass Power Projects</td>
-                <td className="td-cap">215.000 MW</td>
-              </tr>
-              <tr>
-                <td className="td-sr">7</td>
-                <td className="td-tech">Municipal Solid Waste (MSW)</td>
-                <td className="td-cap">59.790 MW</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr className="tfoot-total-row">
-                <td className="td-sr total-check">✓</td>
-                <td className="td-tech total-title">TOTAL STATE RE CAPACITY</td>
-                <td className="td-cap total-cap">33,283.925 MW</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
+      <OfficialPrintReport {...activePrintReport} />
 
       {/* 1. TOP HEADER OVERVIEW BAR */}
       <div className="dashboard-top-header">
@@ -832,7 +773,7 @@ const Dashboard = ({ currentUser }) => {
         </div>
 
         <div className="dth-right-actions">
-          {activeTab === 'summary' && (
+          {canExportPdf && (
             <button className="btn-export-outlined" onClick={handleExportReport} title="Export PDF Commissioning Report">
               <Download size={14} />
               <span>Export PDF</span>
@@ -1088,7 +1029,45 @@ const Dashboard = ({ currentUser }) => {
               </div>
             </div>
 
-            {/* Card 4: Small Hydro Projects - Pastel Fresh Aqua Teal */}
+            {/* Card 4: Large Hydro Power Projects - Pastel Warm Peach */}
+            <div
+              className="summary-card card-gridconn-largehydro rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
+              title="Large Hydro Power Projects"
+              style={{
+                background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%)',
+                borderColor: '#fed7aa',
+                boxShadow: '0 3px 12px -2px rgba(254, 215, 170, 0.4)'
+              }}
+            >
+              <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
+              
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-orange-100 text-orange-900 border-orange-300/80 flex items-center gap-1.5 shadow-2xs">
+                  <Layers size={13} className="text-orange-600" />
+                  <span>LARGE HYDRO</span>
+                </span>
+
+                <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-orange-200 flex items-center justify-center text-orange-600 shadow-2xs">
+                  <Layers size={18} />
+                </div>
+              </div>
+
+              <div className="my-2">
+                <div className="text-2xl sm:text-3xl font-black text-orange-950 tracking-tight leading-none font-mono">
+                  3,061{' '}
+                  <span className="text-sm font-bold text-orange-700">MW</span>
+                </div>
+              </div>
+
+              <div className="text-xs font-black tracking-tight text-orange-950 flex items-center justify-between pt-2 border-t border-orange-200/60 mt-2">
+                <span>Large Hydro Power Projects</span>
+                <span className="text-[10.5px] font-bold text-orange-700 bg-orange-100/90 px-2 py-0.5 rounded-md border border-orange-200">
+                  State Dams
+                </span>
+              </div>
+            </div>
+
+            {/* Card 5: Small Hydro Projects - Pastel Fresh Aqua Teal */}
             <div
               className="summary-card card-gridconn-hydro cursor-pointer group rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
               onClick={() => setActiveTab('small-hydro')}
@@ -1210,53 +1189,22 @@ const Dashboard = ({ currentUser }) => {
                 </span>
               </div>
             </div>
-
-            {/* Card 7: Large Hydro Power Projects - Pastel Warm Peach */}
-            <div
-              className="summary-card card-gridconn-largehydro rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-              title="Large Hydro Power Projects"
-              style={{
-                background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%)',
-                borderColor: '#fed7aa',
-                boxShadow: '0 3px 12px -2px rgba(254, 215, 170, 0.4)'
-              }}
-            >
-              <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
-              
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-orange-100 text-orange-900 border-orange-300/80 flex items-center gap-1.5 shadow-2xs">
-                  <Layers size={13} className="text-orange-600" />
-                  <span>LARGE HYDEL</span>
-                </span>
-
-                <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-orange-200 flex items-center justify-center text-orange-600 shadow-2xs">
-                  <Layers size={18} />
-                </div>
-              </div>
-
-              <div className="my-2">
-                <div className="text-2xl sm:text-3xl font-black text-orange-950 tracking-tight leading-none font-mono">
-                  3,061{' '}
-                  <span className="text-sm font-bold text-orange-700">MW</span>
-                </div>
-              </div>
-
-              <div className="text-xs font-black tracking-tight text-orange-950 flex items-center justify-between pt-2 border-t border-orange-200/60 mt-2">
-                <span>Large Hydro Power Projects</span>
-                <span className="text-[10.5px] font-bold text-orange-700 bg-orange-100/90 px-2 py-0.5 rounded-md border border-orange-200">
-                  State Dams
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       ) : (activeTab === 'solar-grid-conn' || activeTab === 'solar-grid-conn-summary') ? (
         <div className="category-view-container animate-fade-in">
-          <GridConnectedDashboard isEmbedded={true} onNavigateTab={setActiveTab} />
+          <GridConnectedDashboard
+            isEmbedded={true}
+            onNavigateTab={setActiveTab}
+            onReportDataChange={setGridPrintReport}
+          />
         </div>
       ) : activeTab === 'solar-offgrid-sum' ? (
         <div className="category-view-container animate-fade-in">
-          <OffGridDashboard isEmbedded={true} />
+          <OffGridDashboard
+            isEmbedded={true}
+            onReportDataChange={setOffGridPrintReport}
+          />
         </div>
       ) : (activeTab === 'kusum-ac' || activeTab === 'pm-kusum' || activeTab === 'solar-kusum') ? (
         <div className="category-view-container animate-fade-in">
@@ -2862,271 +2810,6 @@ const Dashboard = ({ currentUser }) => {
         svg circle:hover {
           transform: scale(1.35);
           cursor: pointer;
-        }
-
-        /* Hidden on screen, visible only when printing/exporting PDF */
-        .official-print-report {
-          display: none;
-        }
-
-        /* ========================================================= */
-        /* PRINTABLE OFFICIAL COMMISSIONING REPORT STYLES             */
-        /* Matches user screenshot exactly (media_1788451250054.png)  */
-        /* ========================================================= */
-        @media print {
-          @page {
-            size: A4 portrait;
-            margin: 6mm 8mm;
-          }
-
-          html, body {
-            background: #ffffff !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            width: 100% !important;
-            height: auto !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          /* Hide sidebar, top navbar, dashboard header, tabs, and all on-screen dashboard views */
-          .meda-sidebar-root,
-          .top-navbar,
-          .dashboard-top-header,
-          .category-scroller-card,
-          .category-active-notice,
-          .category-view-container,
-          .print-hide,
-          .no-print {
-            display: none !important;
-          }
-
-          .content-white-pane {
-            padding: 0 !important;
-            margin: 0 !important;
-            background: #ffffff !important;
-            overflow: visible !important;
-            height: auto !important;
-            border: none !important;
-          }
-
-          .meda-dashboard-wrap {
-            padding: 0 !important;
-            margin: 0 !important;
-            gap: 0 !important;
-            display: block !important;
-          }
-
-          /* Display only the official commissioning report */
-          .official-print-report {
-            display: block !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 auto !important;
-            padding: 2mm 4mm !important;
-            background: #ffffff !important;
-            box-sizing: border-box !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-            color: #0f172a !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          /* 1. Header Section (Centered) */
-          .report-header-section {
-            text-align: center !important;
-            margin-bottom: 20px !important;
-            padding-top: 6px !important;
-          }
-
-          .report-main-header {
-            font-size: 24px !important;
-            font-weight: 900 !important;
-            color: #0b2545 !important;
-            letter-spacing: -0.3px !important;
-            line-height: 1.25 !important;
-            text-align: center !important;
-            margin: 0 0 8px 0 !important;
-          }
-
-          .report-date {
-            font-size: 13px !important;
-            color: #475569 !important;
-            text-align: center !important;
-            margin-bottom: 14px !important;
-          }
-
-          .report-date strong {
-            color: #0f172a !important;
-            font-weight: 800 !important;
-          }
-
-          /* Dark Navy Divider Line */
-          .report-navy-divider {
-            height: 3.5px !important;
-            background: #0b2545 !important;
-            width: 100% !important;
-            margin: 12px auto 0 auto !important;
-            border-radius: 2px !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          /* 2. Highlight Green KPI Box */
-          .report-kpi-card {
-            border: 2px solid #86efac !important;
-            background: #f0fdf4 !important;
-            border-radius: 14px !important;
-            overflow: hidden !important;
-            margin: 22px 0 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          .rkc-accent-bar {
-            height: 5px !important;
-            background: #059669 !important;
-            width: 100% !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          .rkc-body {
-            display: flex !important;
-            justify-content: space-between !important;
-            align-items: center !important;
-            padding: 16px 24px !important;
-          }
-
-          .rkc-title {
-            font-size: 14px !important;
-            font-weight: 900 !important;
-            color: #059669 !important;
-            letter-spacing: 0.6px !important;
-            text-transform: uppercase !important;
-          }
-
-          .rkc-sub {
-            font-size: 12.5px !important;
-            font-weight: 600 !important;
-            color: #334155 !important;
-            margin-top: 4px !important;
-          }
-
-          .rkc-metric {
-            text-align: right !important;
-          }
-
-          .rkc-number {
-            font-size: 34px !important;
-            font-weight: 900 !important;
-            color: #064e3b !important;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-            line-height: 1 !important;
-          }
-
-          .rkc-unit {
-            font-size: 19px !important;
-            font-weight: 900 !important;
-            color: #059669 !important;
-            margin-left: 6px !important;
-          }
-
-          /* 3. Data Table (3 Columns, Spacious) */
-          .report-table-wrapper {
-            border: 1.5px solid #cbd5e1 !important;
-            border-radius: 10px !important;
-            overflow: hidden !important;
-            margin-bottom: 24px !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          .report-table {
-            width: 100% !important;
-            border-collapse: collapse !important;
-            font-size: 14px !important;
-          }
-
-          .report-table thead tr {
-            background: #082338 !important;
-            color: #ffffff !important;
-            font-size: 13px !important;
-            font-weight: 800 !important;
-            text-transform: uppercase !important;
-            letter-spacing: 0.5px !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          .report-table th {
-            padding: 13px 18px !important;
-            border-right: 1px solid #1e3a5f !important;
-          }
-
-          .report-table th:last-child {
-            border-right: none !important;
-          }
-
-          .th-sr { text-align: center !important; width: 12% !important; }
-          .th-tech { text-align: left !important; width: 52% !important; padding-left: 20px !important; }
-          .th-cap { text-align: right !important; width: 36% !important; padding-right: 20px !important; }
-
-          .report-table tbody tr {
-            border-bottom: 1px solid #e2e8f0 !important;
-          }
-
-          .report-table td {
-            padding: 12px 18px !important;
-            border-right: 1px solid #e2e8f0 !important;
-          }
-
-          .report-table td:last-child {
-            border-right: none !important;
-          }
-
-          .td-sr { text-align: center !important; font-size: 14px !important; font-weight: 700 !important; color: #475569 !important; }
-          .td-tech { text-align: left !important; font-size: 14.5px !important; font-weight: 800 !important; color: #0f172a !important; padding-left: 20px !important; }
-          .td-cap { text-align: right !important; font-size: 15px !important; font-weight: 900 !important; color: #0f172a !important; font-family: ui-monospace, monospace !important; padding-right: 20px !important; }
-
-          .tfoot-total-row {
-            background: #f0fdf4 !important;
-            border-top: 2.5px solid #10b981 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          .tfoot-total-row td {
-            padding: 14px 18px !important;
-            border-right: 1px solid #bbf7d0 !important;
-          }
-
-          .tfoot-total-row td:last-child {
-            border-right: none !important;
-          }
-
-          .total-check {
-            font-size: 16px !important;
-            font-weight: 900 !important;
-            color: #059669 !important;
-          }
-
-          .total-title {
-            font-size: 14px !important;
-            font-weight: 900 !important;
-            color: #065f46 !important;
-            letter-spacing: 0.5px !important;
-            text-transform: uppercase !important;
-            padding-left: 20px !important;
-          }
-
-          .total-cap {
-            font-size: 16px !important;
-            font-weight: 900 !important;
-            color: #064e3b !important;
-            font-family: ui-monospace, monospace !important;
-            padding-right: 20px !important;
-          }
         }
       `}</style>
     </div>

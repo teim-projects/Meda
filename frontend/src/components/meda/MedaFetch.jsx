@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Card,
@@ -26,13 +27,16 @@ import {
   Calendar, 
   Filter, 
   Sparkles, 
-  Check,
-  Layers,
-  ArrowRight,
-  RefreshCw,
-  Zap,
-  Activity,
-  ShieldCheck
+  Check, 
+  Layers, 
+  ArrowRight, 
+  RefreshCw, 
+  Zap, 
+  Activity, 
+  ShieldCheck,
+  SunMedium,
+  ExternalLink,
+  Table
 } from 'lucide-react';
 import { medaApi } from '../../services/medaApi';
 
@@ -51,11 +55,16 @@ const MONTHS = [
   { val: '12', label: 'Dec (12)' },
 ];
 
-// Generate list of years dynamically from 2015 to 2030
 const currentYearNum = new Date().getFullYear();
 const YEARS = Array.from({ length: 2030 - 2015 + 1 }, (_, i) => String(2015 + i));
 
 const MedaFetch = () => {
+  const navigate = useNavigate();
+
+  // API Selection: 'MEDA' or 'KUSUM'
+  const [selectedApi, setSelectedApi] = useState('MEDA');
+
+  // MEDA Date Range State
   const [fromMonth, setFromMonth] = useState('01');
   const [fromYear, setFromYear] = useState('2024');
   const [toMonth, setToMonth] = useState('12');
@@ -65,9 +74,8 @@ const MedaFetch = () => {
   const [result, setResult] = useState(null);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' });
 
-  // Quick Presets Helper
+  // Quick Presets Helper for MEDA
   const handlePreset = (presetType) => {
-    const yr = String(currentYearNum);
     switch (presetType) {
       case '2023':
         setFromMonth('01'); setFromYear('2023');
@@ -102,57 +110,81 @@ const MedaFetch = () => {
     }
   };
 
+  // Fetch / Sync Handler
   const handleFetch = async (e) => {
     e.preventDefault();
-
-    const fromStr = `${fromMonth}-${fromYear}`;
-    const toStr = `${toMonth}-${toYear}`;
-
-    // Date order validation check
-    const fromVal = parseInt(fromYear) * 12 + parseInt(fromMonth);
-    const toVal = parseInt(toYear) * 12 + parseInt(toMonth);
-
-    if (fromVal > toVal) {
-      setSnackbar({
-        open: true,
-        message: 'From Month/Year cannot be after To Month/Year.',
-        severity: 'warning',
-      });
-      return;
-    }
-
     setLoading(true);
     setResult(null);
 
-    try {
-      const data = await medaApi.fetchData({
-        from_month: fromStr,
-        to_month: toStr,
-      });
+    if (selectedApi === 'MEDA') {
+      const fromStr = `${fromMonth}-${fromYear}`;
+      const toStr = `${toMonth}-${toYear}`;
 
-      if (data.success) {
-        setResult(data.sync_job);
+      const fromVal = parseInt(fromYear) * 12 + parseInt(fromMonth);
+      const toVal = parseInt(toYear) * 12 + parseInt(toMonth);
+
+      if (fromVal > toVal) {
         setSnackbar({
           open: true,
-          message: `Data fetched successfully for ${fromStr} to ${toStr}!`,
-          severity: 'success',
+          message: 'From Month/Year cannot be after To Month/Year.',
+          severity: 'warning',
         });
-      } else {
-        setSnackbar({
-          open: true,
-          message: data.message || 'Fetch failed.',
-          severity: 'error',
-        });
+        setLoading(false);
+        return;
       }
-    } catch (err) {
-      const errMsg = err.response?.data?.message || err.message || 'Failed to fetch data.';
-      setSnackbar({
-        open: true,
-        message: errMsg,
-        severity: 'error',
-      });
-    } finally {
-      setLoading(false);
+
+      try {
+        const data = await medaApi.fetchData({
+          from_month: fromStr,
+          to_month: toStr,
+        });
+
+        if (data.success) {
+          setResult(data.sync_job);
+          setSnackbar({
+            open: true,
+            message: `MEDA data fetched successfully for ${fromStr} to ${toStr}!`,
+            severity: 'success',
+          });
+        } else {
+          setSnackbar({
+            open: true,
+            message: data.message || 'MEDA fetch failed.',
+            severity: 'error',
+          });
+        }
+      } catch (err) {
+        const errMsg = err.response?.data?.message || err.message || 'Failed to fetch MEDA data.';
+        setSnackbar({ open: true, message: errMsg, severity: 'error' });
+      } finally {
+        setLoading(false);
+      }
+
+    } else {
+      // KUSUM Live Fetch
+      try {
+        const data = await medaApi.fetchKusumData();
+
+        if (data.success) {
+          setResult(data.sync_job);
+          setSnackbar({
+            open: true,
+            message: `KUSUM district data synchronized successfully (${data.sync_job?.success_count || 0} districts updated)!`,
+            severity: 'success',
+          });
+        } else {
+          setSnackbar({
+            open: true,
+            message: data.message || 'KUSUM fetch failed.',
+            severity: 'error',
+          });
+        }
+      } catch (err) {
+        const errMsg = err.response?.data?.message || err.message || 'Failed to fetch KUSUM data.';
+        setSnackbar({ open: true, message: errMsg, severity: 'error' });
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -166,12 +198,17 @@ const MedaFetch = () => {
           p: { xs: 3, md: 3.5 },
           mb: 3.5,
           borderRadius: 4,
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)',
+          background: selectedApi === 'MEDA'
+            ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)'
+            : 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #d97706 100%)',
           color: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
           boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-          border: '1px solid rgba(16, 185, 129, 0.3)'
+          border: selectedApi === 'MEDA'
+            ? '1px solid rgba(16, 185, 129, 0.3)'
+            : '1px solid rgba(245, 158, 11, 0.3)',
+          transition: 'all 0.4s ease'
         }}
       >
         <Stack 
@@ -187,25 +224,24 @@ const MedaFetch = () => {
                 sx={{
                   p: 1,
                   borderRadius: 2,
-                  background: 'rgba(16, 185, 129, 0.25)',
-                  border: '1px solid rgba(16, 185, 129, 0.45)',
+                  background: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.25)',
+                  border: selectedApi === 'MEDA' ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid rgba(245, 158, 11, 0.45)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#34d399',
-                  boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)'
+                  color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24',
                 }}
               >
-                <DownloadCloud size={22} />
+                {selectedApi === 'MEDA' ? <DownloadCloud size={22} /> : <SunMedium size={22} />}
               </Box>
               <Chip 
-                icon={<Sparkles size={13} style={{ color: '#34d399' }} />}
-                label="MEDA DATA FETCH ENGINE" 
+                icon={<Sparkles size={13} style={{ color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24' }} />}
+                label={selectedApi === 'MEDA' ? 'MEDA DATA FETCH ENGINE' : 'KUSUM DATA FETCH ENGINE'} 
                 size="small" 
                 sx={{ 
-                  bgcolor: 'rgba(16, 185, 129, 0.2)', 
-                  color: '#34d399 !important', 
-                  border: '1px solid rgba(52, 211, 153, 0.4)',
+                  bgcolor: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)', 
+                  color: selectedApi === 'MEDA' ? '#34d399 !important' : '#fbbf24 !important', 
+                  border: selectedApi === 'MEDA' ? '1px solid rgba(52, 211, 153, 0.4)' : '1px solid rgba(251, 191, 36, 0.4)',
                   fontWeight: 800,
                   fontSize: '0.72rem',
                   letterSpacing: '0.5px'
@@ -223,22 +259,21 @@ const MedaFetch = () => {
                 fontSize: { xs: '1.35rem', sm: '1.65rem', md: '1.85rem' } 
               }}
             >
-              Fetch Renewable Energy Credit Notes
+              {selectedApi === 'MEDA'
+                ? 'Fetch Renewable Energy Credit Notes'
+                : 'Fetch Live KUSUM District-wise Pumps Data'}
             </Typography>
             <Typography 
               variant="body2" 
               sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}
             >
-              Select any month & year range (e.g. 2015 to 2030) to download and sync official MEDA Energy Credit Notes directly into meda_db.
+              {selectedApi === 'MEDA'
+                ? 'Select any month & year range (e.g. 2015 to 2030) to download and sync official MEDA Energy Credit Notes directly into the database.'
+                : 'Pulls live Maharashtra district statistics (Beneficiaries Paid, Selected by Suppliers, Established Pumps) from Mahaurja KUSUM API.'}
             </Typography>
           </Box>
 
-          <Stack 
-            direction="row" 
-            spacing={1.5} 
-            alignItems="center" 
-            sx={{ zIndex: 1, ml: { md: 'auto' }, width: { xs: '100%', sm: 'auto' } }}
-          >
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ zIndex: 1, ml: { md: 'auto' } }}>
             <Box
               sx={{
                 display: 'flex',
@@ -248,426 +283,524 @@ const MedaFetch = () => {
                 py: 1.2,
                 borderRadius: 3,
                 bgcolor: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.18)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
                 backdropFilter: 'blur(10px)'
               }}
             >
-              <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(16, 185, 129, 0.25)', color: '#34d399', display: 'flex', alignItems: 'center' }}>
-                <Check size={18} />
-              </Box>
-              <Box>
-                <Typography variant="caption" sx={{ color: '#94a3b8 !important', display: 'block', fontWeight: 700, fontSize: '0.62rem', lineHeight: 1, mb: 0.3 }}>
-                  API STATUS
-                </Typography>
-                <Typography variant="subtitle2" sx={{ color: '#ffffff !important', fontWeight: 800, fontSize: '0.95rem', lineHeight: 1 }}>
-                  Ready to Sync
-                </Typography>
-              </Box>
+              <Activity size={18} color="#38bdf8" />
+              <Typography variant="caption" sx={{ color: '#e2e8f0', fontWeight: 600 }}>
+                Target: {selectedApi === 'MEDA' ? 'MedaSession #1 (JWT)' : 'KusumSession #1 (Bearer)'}
+              </Typography>
             </Box>
           </Stack>
         </Stack>
       </Paper>
 
-      {/* 🚀 FULL-WIDTH INTERACTIVE DATE RANGE PANEL */}
+      {/* 🧭 API SOURCE SELECTOR (TAB / BUTTON BAR) */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.5, sm: 3.5 },
           mb: 3.5,
-          borderRadius: 4,
+          p: 0.8,
+          borderRadius: 3.5,
           border: '1.5px solid #e2e8f0',
           bgcolor: '#ffffff',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.03)'
+          display: 'flex',
+          gap: 1.5
         }}
       >
-        <Stack 
-          direction={{ xs: 'column', md: 'row' }} 
-          alignItems={{ xs: 'flex-start', md: 'center' }} 
-          justifyContent="space-between" 
-          spacing={2} 
-          sx={{ mb: 3 }}
-        >
-          <Box>
-            <Stack direction="row" alignItems="center" spacing={1.5}>
-              <Box 
-                sx={{ 
-                  p: 1.2, 
-                  borderRadius: 2.5, 
-                  bgcolor: 'rgba(16, 185, 129, 0.12)', 
-                  color: '#10b981',
-                  display: 'flex',
-                  alignItems: 'center' 
-                }}
-              >
-                <Calendar size={20} />
-              </Box>
-              <Box>
-                <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem' }}>
-                  Select Month & Year Range
-                </Typography>
-                <Typography variant="caption" color="text.secondary" fontWeight={500}>
-                  Choose date parameters or click quick presets to fetch records
-                </Typography>
-              </Box>
-            </Stack>
-          </Box>
-
-          {/* Quick Presets Bar */}
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" gap={0.5}>
-            <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, mr: 0.5, fontSize: '0.75rem' }}>
-              Quick Presets:
-            </Typography>
-            <Chip label="2023" size="small" onClick={() => handlePreset('2023')} variant="outlined" clickable sx={{ borderRadius: 2, fontWeight: 700 }} />
-            <Chip label="2024" size="small" onClick={() => handlePreset('2024')} variant="outlined" clickable sx={{ borderRadius: 2, fontWeight: 700 }} />
-            <Chip label="2025" size="small" onClick={() => handlePreset('2025')} variant="outlined" clickable sx={{ borderRadius: 2, fontWeight: 700 }} />
-            <Chip label="2026" size="small" onClick={() => handlePreset('2026')} variant="outlined" clickable sx={{ borderRadius: 2, fontWeight: 700 }} />
-            <Chip 
-              label="Last 12 Months" 
-              size="small" 
-              onClick={() => handlePreset('last12')} 
-              sx={{ 
-                bgcolor: 'rgba(16, 185, 129, 0.12)', 
-                color: '#059669', 
-                border: '1px solid rgba(16, 185, 129, 0.3)',
-                fontWeight: 800,
-                fontSize: '0.72rem',
-                borderRadius: 2
-              }} 
-              clickable 
-            />
-          </Stack>
-        </Stack>
-
-        <form onSubmit={handleFetch}>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr 280px' },
-              gap: 2.5,
-              width: '100%'
-            }}
-          >
-            {/* FROM DATE SELECTION BOX */}
-            <Paper 
-              elevation={0}
-              sx={{ 
-                p: 2.5, 
-                borderRadius: 3.5, 
-                border: '1.5px solid #e2e8f0', 
-                bgcolor: '#f8fafc',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-              }}
-            >
-              <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <Box sx={{ p: 0.6, borderRadius: 1.5, bgcolor: '#dcfce7', color: '#10b981', display: 'flex' }}>
-                    <Calendar size={15} />
-                  </Box>
-                  <Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ fontSize: '0.78rem', letterSpacing: '0.5px' }}>
-                    START DATE (FROM)
-                  </Typography>
-                </Stack>
-                <Chip 
-                  label={`${fromMonth} - ${fromYear}`} 
-                  size="small" 
-                  sx={{ bgcolor: '#ffffff', color: '#10b981', fontWeight: 800, border: '1px solid #bbf7d0', fontSize: '0.72rem' }} 
-                />
-              </Stack>
-
-              <Grid container spacing={1.5}>
-                <Grid item xs={6}>
-                  <Typography variant="caption" fontWeight={700} color="#475569" sx={{ mb: 0.6, display: 'block' }}>
-                    From Month
-                  </Typography>
-                  <TextField
-                    select
-                    value={fromMonth}
-                    onChange={(e) => setFromMonth(e.target.value)}
-                    fullWidth
-                    size="small"
-                    variant="outlined"
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, bgcolor: '#ffffff', fontSize: '0.85rem' } }}
-                  >
-                    {MONTHS.map((m) => (
-                      <MenuItem key={`from-m-${m.val}`} value={m.val}>
-                        {m.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-
-                <Grid item xs={6}>
-                  <Typography variant="caption" fontWeight={700} color="#475569" sx={{ mb: 0.6, display: 'block' }}>
-                    From Year
-                  </Typography>
-                  <TextField
-                    select
-                    value={fromYear}
-                    onChange={(e) => setFromYear(e.target.value)}
-                    fullWidth
-                    size="small"
-                    variant="outlined"
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, bgcolor: '#ffffff', fontSize: '0.85rem' } }}
-                  >
-                    {YEARS.map((y) => (
-                      <MenuItem key={`from-y-${y}`} value={y}>
-                        {y}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-              </Grid>
-            </Paper>
-
-            {/* TO DATE SELECTION BOX */}
-            <Paper 
-              elevation={0}
-              sx={{ 
-                p: 2.5, 
-                borderRadius: 3.5, 
-                border: '1.5px solid #e2e8f0', 
-                bgcolor: '#f8fafc',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-              }}
-            >
-              <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <Box sx={{ p: 0.6, borderRadius: 1.5, bgcolor: '#e0f2fe', color: '#0284c7', display: 'flex' }}>
-                    <Calendar size={15} />
-                  </Box>
-                  <Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ fontSize: '0.78rem', letterSpacing: '0.5px' }}>
-                    END DATE (TO)
-                  </Typography>
-                </Stack>
-                <Chip 
-                  label={`${toMonth} - ${toYear}`} 
-                  size="small" 
-                  sx={{ bgcolor: '#ffffff', color: '#0284c7', fontWeight: 800, border: '1px solid #bae6fd', fontSize: '0.72rem' }} 
-                />
-              </Stack>
-
-              <Grid container spacing={1.5}>
-                <Grid item xs={6}>
-                  <Typography variant="caption" fontWeight={700} color="#475569" sx={{ mb: 0.6, display: 'block' }}>
-                    To Month
-                  </Typography>
-                  <TextField
-                    select
-                    value={toMonth}
-                    onChange={(e) => setToMonth(e.target.value)}
-                    fullWidth
-                    size="small"
-                    variant="outlined"
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, bgcolor: '#ffffff', fontSize: '0.85rem' } }}
-                  >
-                    {MONTHS.map((m) => (
-                      <MenuItem key={`to-m-${m.val}`} value={m.val}>
-                        {m.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-
-                <Grid item xs={6}>
-                  <Typography variant="caption" fontWeight={700} color="#475569" sx={{ mb: 0.6, display: 'block' }}>
-                    To Year
-                  </Typography>
-                  <TextField
-                    select
-                    value={toYear}
-                    onChange={(e) => setToYear(e.target.value)}
-                    fullWidth
-                    size="small"
-                    variant="outlined"
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, bgcolor: '#ffffff', fontSize: '0.85rem' } }}
-                  >
-                    {YEARS.map((y) => (
-                      <MenuItem key={`to-y-${y}`} value={y}>
-                        {y}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                </Grid>
-              </Grid>
-            </Paper>
-
-            {/* ACTION LAUNCH DECK (Single Row Height) */}
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2.5,
-                borderRadius: 3.5,
-                border: '1.5px solid rgba(16, 185, 129, 0.3)',
-                background: 'linear-gradient(135deg, #0f172a 0%, #064e3b 100%)',
-                color: '#ffffff',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                boxShadow: '0 8px 24px rgba(6, 78, 59, 0.18)'
-              }}
-            >
-              <Box sx={{ mb: 1.5 }}>
-                <Typography variant="caption" fontWeight={700} sx={{ color: '#34d399 !important', letterSpacing: '0.5px' }}>
-                  TARGET RANGE
-                </Typography>
-                <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#ffffff !important', mt: 0.3 }}>
-                  {fromMonth}/{fromYear} ➔ {toMonth}/{toYear}
-                </Typography>
-              </Box>
-
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={loading}
-                fullWidth
-                sx={{
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                  boxShadow: '0 6px 20px rgba(16, 185, 129, 0.35)',
-                  '&:hover': { background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' },
-                  py: 1.4,
-                  borderRadius: 3,
-                  fontWeight: 800,
-                  fontSize: '0.92rem',
-                  textTransform: 'none'
-                }}
-                startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <DownloadCloud size={18} />}
-              >
-                {loading ? 'Syncing...' : 'Fetch & Sync Data'}
-              </Button>
-            </Paper>
-          </Box>
-        </form>
-      </Paper>
-
-      {/* Progress Animation State */}
-      {loading && (
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            p: 3, 
-            mb: 3.5, 
-            borderRadius: 4, 
-            border: '1.5px solid rgba(16, 185, 129, 0.3)', 
-            bgcolor: '#ffffff',
-            boxShadow: '0 10px 30px rgba(0,0,0,0.04)'
+        <Button
+          fullWidth
+          onClick={() => { setSelectedApi('MEDA'); setResult(null); }}
+          startIcon={<DownloadCloud size={18} />}
+          sx={{
+            py: 1.4,
+            borderRadius: 3,
+            fontWeight: 800,
+            fontSize: '0.92rem',
+            textTransform: 'none',
+            background: selectedApi === 'MEDA'
+              ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
+              : 'transparent',
+            color: selectedApi === 'MEDA' ? '#ffffff' : '#64748b',
+            boxShadow: selectedApi === 'MEDA' ? '0 4px 14px rgba(15, 23, 42, 0.15)' : 'none',
+            '&:hover': {
+              background: selectedApi === 'MEDA' ? '#0f172a' : '#f8fafc',
+            }
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1.5 }}>
-            <CircularProgress size={22} color="success" />
-            <Box>
-              <Typography variant="subtitle1" fontWeight={800} color="#0f172a">
-                Syncing MEDA API Credit Notes ({fromMonth}-{fromYear} to {toMonth}-{toYear})...
-              </Typography>
-              <Typography variant="caption" color="text.secondary" fontWeight={500}>
-                Fetching pages from Mahadiscom REST API endpoints and storing raw & normalized records into meda_db...
-              </Typography>
-            </Box>
-          </Stack>
-          <LinearProgress 
-            sx={{ 
-              height: 10, 
-              borderRadius: 5, 
-              bgcolor: '#f1f5f9', 
-              '& .MuiLinearProgress-bar': { background: 'linear-gradient(90deg, #10b981 0%, #06b6d4 100%)' } 
-            }} 
-          />
-        </Paper>
-      )}
+          1. MEDA API (Credit Notes - By Month Range)
+        </Button>
 
-      {/* Results & Quick Stats Grid */}
-      {result && (
-        <Stack spacing={3}>
-          <Alert 
-            severity={result.status === 'COMPLETED' ? 'success' : 'warning'} 
-            sx={{ borderRadius: 3, fontWeight: 700, fontSize: '0.9rem' }}
+        <Button
+          fullWidth
+          onClick={() => { setSelectedApi('KUSUM'); setResult(null); }}
+          startIcon={<SunMedium size={18} />}
+          sx={{
+            py: 1.4,
+            borderRadius: 3,
+            fontWeight: 800,
+            fontSize: '0.92rem',
+            textTransform: 'none',
+            background: selectedApi === 'KUSUM'
+              ? 'linear-gradient(135deg, #d97706 0%, #b45309 100%)'
+              : 'transparent',
+            color: selectedApi === 'KUSUM' ? '#ffffff' : '#64748b',
+            boxShadow: selectedApi === 'KUSUM' ? '0 4px 14px rgba(217, 119, 6, 0.25)' : 'none',
+            '&:hover': {
+              background: selectedApi === 'KUSUM' ? '#d97706' : '#f8fafc',
+            }
+          }}
+        >
+          2. KUSUM API (District-wise Pumps - Live Snapshot)
+        </Button>
+      </Paper>
+
+      {/* 🚀 MAIN CONTENT GRID */}
+      <Grid container spacing={3.5} width="100%">
+        
+        {/* LEFT COLUMN: Parameters / Fetch Trigger Card */}
+        <Grid item xs={12} md={7}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: { xs: 2.5, sm: 3.5 },
+              borderRadius: 4,
+              border: '1.5px solid #e2e8f0',
+              bgcolor: '#ffffff',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.03)',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between'
+            }}
           >
-            Data sync operation completed for range <strong>{fromMonth}-{fromYear} to {toMonth}-{toYear}</strong> with status: <strong>{result.status}</strong>
-          </Alert>
-
-          <Grid container spacing={2.5}>
-            <Grid item xs={12} sm={6} md={3}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
-                <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: '#dbeafe', color: '#2563eb' }}>
-                    <Database size={20} />
-                  </Box>
-                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                    RECORDS IMPORTED
+            <Box>
+              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2 }}>
+                <Box 
+                  sx={{ 
+                    p: 1.2, 
+                    borderRadius: 2.5, 
+                    bgcolor: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)', 
+                    color: selectedApi === 'MEDA' ? '#10b981' : '#f59e0b',
+                    display: 'flex',
+                    alignItems: 'center' 
+                  }}
+                >
+                  <Calendar size={20} />
+                </Box>
+                <Box>
+                  <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem' }}>
+                    {selectedApi === 'MEDA' ? 'Select Month & Year Range' : 'KUSUM District Data Synchronization'}
                   </Typography>
-                </Stack>
-                <Typography variant="h4" fontWeight={800} color="#0f172a">
-                  {result.total_records || 0}
-                </Typography>
-              </Paper>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={3}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
-                <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: '#dcfce7', color: '#16a34a' }}>
-                    <CheckCircle2 size={20} />
-                  </Box>
-                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                    SUCCESS COUNT
+                  <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                    {selectedApi === 'MEDA'
+                      ? 'Specify the start and end month to fetch from Mahadiscom'
+                      : 'Sync all 36 Maharashtra districts via https://kusum.mahaurja.com/cm_dashboard_api/getDistrictWiseData'}
                   </Typography>
-                </Stack>
-                <Typography variant="h4" fontWeight={800} color="#16a34a">
-                  {result.success_count || 0}
-                </Typography>
-              </Paper>
-            </Grid>
+                </Box>
+              </Stack>
 
-            <Grid item xs={12} sm={6} md={3}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
-                <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: '#fef2f2', color: '#ef4444' }}>
-                    <XCircle size={20} />
+              {/* MEDA CONTROLS */}
+              {selectedApi === 'MEDA' && (
+                <>
+                  {/* Quick Presets Bar */}
+                  <Box sx={{ mb: 3 }}>
+                    <Typography variant="caption" fontWeight={700} color="#64748b" sx={{ mb: 1, display: 'block' }}>
+                      QUICK PRESETS
+                    </Typography>
+                    <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                      {['2023', '2024', '2025', '2026', 'last12'].map((preset) => (
+                        <Chip
+                          key={preset}
+                          label={preset === 'last12' ? 'Last 12 Months' : `Full Year ${preset}`}
+                          clickable
+                          onClick={() => handlePreset(preset)}
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: '0.78rem',
+                            bgcolor: '#f1f5f9',
+                            color: '#334155',
+                            border: '1px solid #e2e8f0',
+                            '&:hover': { bgcolor: '#e2e8f0' }
+                          }}
+                        />
+                      ))}
+                    </Stack>
                   </Box>
-                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                    FAILED COUNT
-                  </Typography>
-                </Stack>
-                <Typography variant="h4" fontWeight={800} color="#ef4444">
-                  {result.failed_count || 0}
-                </Typography>
-              </Paper>
-            </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
-              <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
-                <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: '#f3e8ff', color: '#7c3aed' }}>
-                    <Clock size={20} />
-                  </Box>
-                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                    TOTAL DURATION
-                  </Typography>
-                </Stack>
-                <Typography variant="h4" fontWeight={800} color="#7c3aed">
-                  {result.duration || '0s'}
-                </Typography>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Stack>
-      )}
+                  {/* From / To Date Pickers */}
+                  <Grid container spacing={2.5} sx={{ mb: 3 }}>
+                    {/* FROM MONTH / YEAR */}
+                    <Grid item xs={12} sm={6}>
+                      <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                        <Typography variant="caption" fontWeight={700} color="#475569" sx={{ mb: 1.2, display: 'block' }}>
+                          FROM MONTH & YEAR
+                        </Typography>
+                        <Stack direction="row" spacing={1.5}>
+                          <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Month"
+                            value={fromMonth}
+                            onChange={(e) => setFromMonth(e.target.value)}
+                            sx={{ bgcolor: '#ffffff', borderRadius: 2 }}
+                          >
+                            {MONTHS.map((m) => (
+                              <MenuItem key={m.val} value={m.val}>{m.label}</MenuItem>
+                            ))}
+                          </TextField>
+                          <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Year"
+                            value={fromYear}
+                            onChange={(e) => setFromYear(e.target.value)}
+                            sx={{ bgcolor: '#ffffff', borderRadius: 2 }}
+                          >
+                            {YEARS.map((y) => (
+                              <MenuItem key={y} value={y}>{y}</MenuItem>
+                            ))}
+                          </TextField>
+                        </Stack>
+                      </Paper>
+                    </Grid>
 
-      {/* Snackbar Alert */}
+                    {/* TO MONTH / YEAR */}
+                    <Grid item xs={12} sm={6}>
+                      <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                        <Typography variant="caption" fontWeight={700} color="#475569" sx={{ mb: 1.2, display: 'block' }}>
+                          TO MONTH & YEAR
+                        </Typography>
+                        <Stack direction="row" spacing={1.5}>
+                          <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Month"
+                            value={toMonth}
+                            onChange={(e) => setToMonth(e.target.value)}
+                            sx={{ bgcolor: '#ffffff', borderRadius: 2 }}
+                          >
+                            {MONTHS.map((m) => (
+                              <MenuItem key={m.val} value={m.val}>{m.label}</MenuItem>
+                            ))}
+                          </TextField>
+                          <TextField
+                            select
+                            fullWidth
+                            size="small"
+                            label="Year"
+                            value={toYear}
+                            onChange={(e) => setToYear(e.target.value)}
+                            sx={{ bgcolor: '#ffffff', borderRadius: 2 }}
+                          >
+                            {YEARS.map((y) => (
+                              <MenuItem key={y} value={y}>{y}</MenuItem>
+                            ))}
+                          </TextField>
+                        </Stack>
+                      </Paper>
+                    </Grid>
+                  </Grid>
+                </>
+              )}
+
+              {/* KUSUM CONTROLS & INFO BOX */}
+              {selectedApi === 'KUSUM' && (
+                <Box sx={{ mb: 3 }}>
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 2.5,
+                      borderRadius: 3,
+                      bgcolor: 'rgba(245, 158, 11, 0.05)',
+                      borderColor: 'rgba(245, 158, 11, 0.25)',
+                      mb: 2.5
+                    }}
+                  >
+                    <Stack spacing={1.5}>
+                      <Stack direction="row" alignItems="center" spacing={1}>
+                        <SunMedium size={18} color="#d97706" />
+                        <Typography variant="subtitle2" fontWeight={800} color="#92400e">
+                          MAHAURJA KUSUM District-wise Live Feed
+                        </Typography>
+                      </Stack>
+                      <Typography variant="body2" color="#78350f" sx={{ fontSize: '0.85rem' }}>
+                        This action will connect to the official KUSUM dashboard API and retrieve up-to-the-minute metrics across all districts in Maharashtra:
+                      </Typography>
+                      <Stack direction="row" flexWrap="wrap" gap={1} sx={{ pt: 0.5 }}>
+                        <Chip size="small" label="📍 District" sx={{ bgcolor: '#ffffff', border: '1px solid #fcd34d', fontWeight: 700 }} />
+                        <Chip size="small" label="⚡ Scheme Type" sx={{ bgcolor: '#ffffff', border: '1px solid #fcd34d', fontWeight: 700 }} />
+                        <Chip size="small" label="🏢 Division" sx={{ bgcolor: '#ffffff', border: '1px solid #fcd34d', fontWeight: 700 }} />
+                        <Chip size="small" label="💰 Beneficiaries Paid" sx={{ bgcolor: '#ffffff', border: '1px solid #fcd34d', fontWeight: 700 }} />
+                        <Chip size="small" label="🚚 Selected by Suppliers" sx={{ bgcolor: '#ffffff', border: '1px solid #fcd34d', fontWeight: 700 }} />
+                        <Chip size="small" label="☀️ Established Pumps" sx={{ bgcolor: '#ffffff', border: '1px solid #fcd34d', fontWeight: 700 }} />
+                      </Stack>
+                    </Stack>
+                  </Paper>
+
+                  <Alert severity="info" sx={{ borderRadius: 2.5, fontSize: '0.82rem', fontWeight: 600 }}>
+                    Both <b>Raw JSON Records</b> and <b>Normalized Structured Tables</b> are saved automatically upon synchronization.
+                  </Alert>
+                </Box>
+              )}
+            </Box>
+
+            {/* Submit Action Button */}
+            <Box sx={{ pt: 2 }}>
+              <Button
+                fullWidth
+                variant="contained"
+                disabled={loading}
+                onClick={handleFetch}
+                startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <DownloadCloud size={18} />}
+                sx={{
+                  py: 1.5,
+                  borderRadius: 3,
+                  fontWeight: 800,
+                  fontSize: '0.95rem',
+                  textTransform: 'none',
+                  background: selectedApi === 'MEDA'
+                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                    : 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+                  boxShadow: selectedApi === 'MEDA'
+                    ? '0 4px 14px rgba(16, 185, 129, 0.3)'
+                    : '0 4px 14px rgba(217, 119, 6, 0.3)',
+                  '&:hover': {
+                    background: selectedApi === 'MEDA' ? '#059669' : '#b45309',
+                  }
+                }}
+              >
+                {loading ? 'Executing Synchronization...' : `Fetch & Synchronize ${selectedApi} Data`}
+              </Button>
+            </Box>
+          </Paper>
+        </Grid>
+
+        {/* RIGHT COLUMN: Execution & Result Summary Card */}
+        <Grid item xs={12} md={5}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: { xs: 2.5, sm: 3.5 },
+              borderRadius: 4,
+              border: '1.5px solid #e2e8f0',
+              bgcolor: '#ffffff',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.03)',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between'
+            }}
+          >
+            <Box>
+              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2.5 }}>
+                <Box 
+                  sx={{ 
+                    p: 1.2, 
+                    borderRadius: 2.5, 
+                    bgcolor: 'rgba(2, 132, 199, 0.1)', 
+                    color: '#0284c7',
+                    display: 'flex',
+                    alignItems: 'center' 
+                  }}
+                >
+                  <Activity size={20} />
+                </Box>
+                <Box>
+                  <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem' }}>
+                    Sync Execution Result
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                    Real-time status of the current fetch job
+                  </Typography>
+                </Box>
+              </Stack>
+
+              {loading && (
+                <Box sx={{ py: 6, textAlign: 'center' }}>
+                  <CircularProgress size={42} sx={{ color: selectedApi === 'MEDA' ? '#10b981' : '#d97706', mb: 2 }} />
+                  <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
+                    Calling {selectedApi} API Endpoints...
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Receiving payloads, writing raw logs, and parsing into SQL tables
+                  </Typography>
+                  <LinearProgress sx={{ mt: 3, borderRadius: 2, height: 6 }} />
+                </Box>
+              )}
+
+              {!loading && !result && (
+                <Box sx={{ py: 6, textAlign: 'center', color: '#94a3b8' }}>
+                  <Layers size={48} style={{ opacity: 0.35, marginBottom: 12 }} />
+                  <Typography variant="subtitle2" fontWeight={700} color="#64748b">
+                    No active job execution
+                  </Typography>
+                  <Typography variant="caption" color="#94a3b8">
+                    Select your parameters on the left and click "Fetch & Synchronize" to start.
+                  </Typography>
+                </Box>
+              )}
+
+              {!loading && result && (
+                <Stack spacing={2}>
+                  {/* Job Status Banner */}
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 2,
+                      borderRadius: 3,
+                      bgcolor: result.status === 'COMPLETED' ? '#f0fdf4' : (result.status === 'PARTIAL' ? '#fffbeb' : '#fef2f2'),
+                      borderColor: result.status === 'COMPLETED' ? '#bbf7d0' : (result.status === 'PARTIAL' ? '#fde68a' : '#fecaca'),
+                    }}
+                  >
+                    <Stack direction="row" justifyContent="space-between" alignItems="center">
+                      <Stack direction="row" alignItems="center" spacing={1.2}>
+                        {result.status === 'COMPLETED' ? (
+                          <CheckCircle2 size={20} color="#16a34a" />
+                        ) : (
+                          <XCircle size={20} color="#dc2626" />
+                        )}
+                        <Box>
+                          <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
+                            Sync Job #{result.id} [{result.api_source || selectedApi}]
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Status: <b>{result.status}</b>
+                          </Typography>
+                        </Box>
+                      </Stack>
+                      <Chip
+                        label={result.status}
+                        size="small"
+                        sx={{
+                          fontWeight: 800,
+                          bgcolor: result.status === 'COMPLETED' ? '#dcfce7' : '#fee2e2',
+                          color: result.status === 'COMPLETED' ? '#166534' : '#991b1b',
+                          fontSize: '0.72rem'
+                        }}
+                      />
+                    </Stack>
+                  </Paper>
+
+                  {/* Summary Metric Counters */}
+                  <Grid container spacing={1.5}>
+                    <Grid item xs={6}>
+                      <Paper variant="outlined" sx={{ p: 1.8, borderRadius: 2.5, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                        <Typography variant="caption" color="#64748b" fontWeight={700}>
+                          TOTAL RECORDS
+                        </Typography>
+                        <Typography variant="h6" fontWeight={800} color="#0f172a">
+                          {result.total_records || 0}
+                        </Typography>
+                      </Paper>
+                    </Grid>
+                    <Grid item xs={6}>
+                      <Paper variant="outlined" sx={{ p: 1.8, borderRadius: 2.5, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                        <Typography variant="caption" color="#64748b" fontWeight={700}>
+                          PARSED & STORED
+                        </Typography>
+                        <Typography variant="h6" fontWeight={800} color="#16a34a">
+                          {result.success_count || 0}
+                        </Typography>
+                      </Paper>
+                    </Grid>
+                    <Grid item xs={6}>
+                      <Paper variant="outlined" sx={{ p: 1.8, borderRadius: 2.5, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                        <Typography variant="caption" color="#64748b" fontWeight={700}>
+                          FAILED COUNT
+                        </Typography>
+                        <Typography variant="h6" fontWeight={800} color={result.failed_count > 0 ? "#dc2626" : "#64748b"}>
+                          {result.failed_count || 0}
+                        </Typography>
+                      </Paper>
+                    </Grid>
+                    <Grid item xs={6}>
+                      <Paper variant="outlined" sx={{ p: 1.8, borderRadius: 2.5, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                        <Typography variant="caption" color="#64748b" fontWeight={700}>
+                          TOTAL DURATION
+                        </Typography>
+                        <Typography variant="h6" fontWeight={800} color="#0284c7">
+                          {result.duration || '0s'}
+                        </Typography>
+                      </Paper>
+                    </Grid>
+                  </Grid>
+                </Stack>
+              )}
+            </Box>
+
+            {/* Quick Navigation Links */}
+            <Stack spacing={1.5} sx={{ pt: 3 }}>
+              <Button
+                variant="contained"
+                fullWidth
+                onClick={() => navigate('/meda/structured-data')}
+                endIcon={<ArrowRight size={16} />}
+                sx={{
+                  py: 1.2,
+                  borderRadius: 2.5,
+                  fontWeight: 800,
+                  textTransform: 'none',
+                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                  '&:hover': { background: '#0284c7' }
+                }}
+              >
+                View Structured Tables
+              </Button>
+              <Button
+                variant="outlined"
+                fullWidth
+                onClick={() => navigate('/meda/raw-data')}
+                endIcon={<ArrowRight size={16} />}
+                sx={{
+                  py: 1.2,
+                  borderRadius: 2.5,
+                  fontWeight: 700,
+                  textTransform: 'none',
+                  borderColor: '#cbd5e1',
+                  color: '#334155',
+                  '&:hover': { bgcolor: '#f8fafc', borderColor: '#94a3b8' }
+                }}
+              >
+                Inspect Raw Records
+              </Button>
+              <Button
+                variant="outlined"
+                fullWidth
+                onClick={() => navigate('/meda/sync-history')}
+                endIcon={<ArrowRight size={16} />}
+                sx={{
+                  py: 1.2,
+                  borderRadius: 2.5,
+                  fontWeight: 700,
+                  textTransform: 'none',
+                  borderColor: '#cbd5e1',
+                  color: '#334155',
+                  '&:hover': { bgcolor: '#f8fafc', borderColor: '#94a3b8' }
+                }}
+              >
+                View Sync History Logs
+              </Button>
+            </Stack>
+          </Paper>
+        </Grid>
+      </Grid>
+
+      {/* Snackbar Alerts */}
       <Snackbar
         open={snackbar.open}
-        autoHideDuration={4000}
+        autoHideDuration={4500}
         onClose={() => setSnackbar({ ...snackbar, open: false })}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       >
-        <Alert 
-          onClose={() => setSnackbar({ ...snackbar, open: false })} 
-          severity={snackbar.severity} 
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity}
           sx={{ width: '100%', borderRadius: 2.5, fontWeight: 600 }}
         >
           {snackbar.message}

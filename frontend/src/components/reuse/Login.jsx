@@ -217,7 +217,24 @@ const ENERGY_CAPACITY_BLOCKS = [
     icon: Sun, 
     iconColor: "#d97706", 
     iconBg: "rgba(245, 158, 11, 0.18)",
-    iconBorder: "rgba(245, 158, 11, 0.35)"
+    iconBorder: "rgba(245, 158, 11, 0.35)",
+    colSpan: "sm:col-span-2",
+    subItems: [
+      {
+        label: "GRID CONNECTED",
+        value: "20,477.82 MW",
+        icon: Zap,
+        iconColor: "#e11d48",
+        iconBg: "rgba(244, 63, 94, 0.12)",
+      },
+      {
+        label: "OFF GRID SOLAR",
+        value: "10,03,077 Pumps",
+        icon: Sun,
+        iconColor: "#d97706",
+        iconBg: "rgba(245, 158, 11, 0.15)",
+      },
+    ],
   },
   { 
     id: "wind", 
@@ -283,23 +300,29 @@ const ENERGY_CAPACITY_BLOCKS = [
 
 function EnergyCard({ block, index }) {
   const Icon = block.icon;
+  const hasSubItems = Array.isArray(block.subItems) && block.subItems.length > 0;
   return (
     <div
-      className="pop-in group relative flex h-[96px] w-full flex-col justify-between overflow-hidden rounded-xl border-2 border-white/90 bg-white p-0.5 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+      className={`pop-in group relative flex min-h-[96px] h-full w-full flex-col justify-between overflow-hidden rounded-xl border-2 border-white/90 bg-white p-0.5 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${block.colSpan || ""}`}
       style={{ animationDelay: `${0.1 + index * 0.04}s` }}
     >
       <div
         className="flex h-full w-full flex-col justify-between rounded-lg p-3 transition-all duration-300 relative"
         style={{ background: block.bgGradient || MINT_CARD_GRADIENT }}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-baseline gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
             <span className="mono text-[19px] font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-[21px]">
               {block.val}
             </span>
             <span className="text-[13px] font-bold text-slate-900 sm:text-[14px]">
               {block.unit}
             </span>
+            {hasSubItems && (
+              <span className="ml-1 text-[12px] font-medium text-slate-700 sm:text-[12.5px]">
+                · {block.title}
+              </span>
+            )}
           </div>
           {Icon && (
             <div 
@@ -315,9 +338,40 @@ function EnergyCard({ block, index }) {
           )}
         </div>
 
-        <h3 className="text-[12px] font-normal leading-snug text-slate-800 line-clamp-2 sm:text-[12.5px]">
-          {block.title}
-        </h3>
+        {hasSubItems ? (
+          <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            {block.subItems.map((sub) => {
+              const SubIcon = sub.icon;
+              return (
+                <div
+                  key={sub.label}
+                  className="flex items-center gap-2 rounded-lg border border-white/90 bg-white/80 px-2.5 py-1.5 shadow-2xs"
+                >
+                  {SubIcon && (
+                    <div
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                      style={{ background: sub.iconBg, color: sub.iconColor }}
+                    >
+                      <SubIcon size={12} strokeWidth={2.4} />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 leading-none">
+                      {sub.label}
+                    </div>
+                    <div className="mono mt-0.5 truncate text-[11.5px] font-extrabold text-slate-900 leading-tight">
+                      {sub.value}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <h3 className="text-[12px] font-normal leading-snug text-slate-800 line-clamp-2 sm:text-[12.5px]">
+            {block.title}
+          </h3>
+        )}
       </div>
     </div>
   );

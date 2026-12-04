@@ -1,8 +1,9 @@
 import io
+import os
 import datetime
 import openpyxl
 from decimal import Decimal
-from django.db import models
+from django.db import models, transaction
 from django.http import HttpResponse
 from rest_framework import status, permissions
 from rest_framework.views import APIView
@@ -599,13 +600,18 @@ def read_spreadsheet_rows(excel_file):
     raise ValueError("Could not read spreadsheet file. Please upload a valid Excel (.xlsx / .xls) or CSV file.")
 
 
+MAX_UPLOAD_FILE_BYTES = 20 * 1024 * 1024  # 20 MB
+ALLOWED_UPLOAD_EXTENSIONS = {'.xlsx', '.xls', '.csv'}
+
+
 class UploadExcelView(APIView):
     """
     Accepts an uploaded Excel file, parses it, and inserts/updates records for the selected energy type.
     Handles ANY column order in the uploaded Excel file.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
     parser_classes = [MultiPartParser, FormParser]
+    throttle_scope = 'upload'
 
     def post(self, request, energy_type):
         energy_type = energy_type.lower().replace('-', '_')
@@ -619,6 +625,19 @@ class UploadExcelView(APIView):
         if not excel_file:
             return Response(
                 {"error": "No file uploaded. Please upload a valid Excel (.xlsx / .xls) file."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        ext = os.path.splitext(excel_file.name or '')[1].lower()
+        if ext not in ALLOWED_UPLOAD_EXTENSIONS:
+            return Response(
+                {"error": "Unsupported file type. Only .xlsx, .xls, and .csv files are allowed."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if excel_file.size and excel_file.size > MAX_UPLOAD_FILE_BYTES:
+            return Response(
+                {"error": "Uploaded file exceeds the 20 MB maximum size limit."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -726,7 +745,8 @@ class UploadExcelView(APIView):
 
                 # Only save record if row contained at least one non-empty value
                 if has_some_data:
-                    model.objects.create(**record_data)
+                    with transaction.atomic():
+                        model.objects.create(**record_data)
                     success_count += 1
             except Exception as e:
                 failed_rows.append({
@@ -795,7 +815,7 @@ class EnergyAnalyticsView(APIView):
     Provides total projects (count of rows), total installed capacity MW,
     and district-wise distribution with counts, capacity, and percentage.
     """
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, energy_type):
         raw_key = energy_type.lower().replace('-', '_')

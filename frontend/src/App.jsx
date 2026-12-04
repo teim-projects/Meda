@@ -17,6 +17,8 @@ import MedaFetch from './components/meda/MedaFetch';
 import MedaSyncHistory from './components/meda/MedaSyncHistory';
 import MedaRawData from './components/meda/MedaRawData';
 import MedaApiLogs from './components/meda/MedaApiLogs';
+import MedaStructuredData from './components/meda/MedaStructuredData';
+import KusumDistrictDataView from './components/meda/KusumDistrictDataView';
 import { medaApi } from './services/medaApi';
 
 // Strict Protected Route Wrapper for Superuser Auth
@@ -28,7 +30,7 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-// Meda Access Guard: Only accessible when MEDA login/connection is active
+// Meda Access Guard: Only accessible when MEDA or KUSUM login/connection is active
 const MedaProtectedRoute = ({ children, isMedaConnected }) => {
   const token = localStorage.getItem('token');
   if (!token) {
@@ -54,9 +56,12 @@ function App() {
       }
     }
 
-    // Check MEDA connection status
-    medaApi.getStatus()
-      .then((res) => setIsMedaConnected(res.is_connected))
+    // Check MEDA & KUSUM connection status
+    Promise.allSettled([medaApi.getStatus(), medaApi.getKusumStatus()])
+      .then(([medaRes, kusumRes]) => {
+        const isConnected = Boolean(medaRes.value?.is_connected || kusumRes.value?.is_connected);
+        setIsMedaConnected(isConnected);
+      })
       .catch(() => setIsMedaConnected(false));
   }, []);
 
@@ -244,6 +249,30 @@ function App() {
             <MedaProtectedRoute isMedaConnected={isMedaConnected}>
               <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
                 <MedaApiLogs />
+              </Sidebar>
+            </MedaProtectedRoute>
+          } 
+        />
+
+        {/* 6. Structured Data Page (Both MEDA & KUSUM) */}
+        <Route 
+          path="/meda/structured-data" 
+          element={
+            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                <MedaStructuredData />
+              </Sidebar>
+            </MedaProtectedRoute>
+          } 
+        />
+
+        {/* Backward Compatibility: Kusum direct URL redirects/maps to Structured Data */}
+        <Route 
+          path="/meda/kusum-data" 
+          element={
+            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                <MedaStructuredData />
               </Sidebar>
             </MedaProtectedRoute>
           } 

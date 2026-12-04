@@ -20,8 +20,6 @@ class MedaFetchService:
         try:
             # Ensure valid JWT and Static Token from Auth Service
             jwt_token, static_token = MedaAuthService.get_valid_jwt()
-            logger.info(f"Using JWT (first 50 chars): {jwt_token[:50]}...")
-            logger.info(f"Using Static Token (first 10 chars): {static_token[:10]}...")
         except Exception as e:
             logger.error(f"Failed to get valid JWT: {e}")
             raise
@@ -45,14 +43,12 @@ class MedaFetchService:
 
         try:
             logger.info(f"Fetching MEDA credit notes for month: {month_str}")
-            logger.info(f"Request Headers: X-API-TOKEN={static_token[:10]}..., X-USER-API-KEY={jwt_token[:50]}...")
             
             response = requests.get(FETCH_CREDIT_NOTES_URL, headers=headers, params=params, timeout=60)
             elapsed_time = round(time.time() - start_time, 3)
             response_status = response.status_code
             
             logger.info(f"Response Status: {response_status}")
-            logger.info(f"Response Body (first 500 chars): {response.text[:500]}")
 
             # Handle 401 Unauthorized (Force re-login and retry once)
             if response_status == 401:
@@ -70,7 +66,7 @@ class MedaFetchService:
                         password=credentials['password']
                     )
                     
-                    logger.info(f"Re-login successful. New JWT (first 50 chars): {new_session.jwt_token[:50]}...")
+                    logger.info("Re-login successful.")
                     
                     # Update headers with new JWT
                     headers["X-USER-API-KEY"] = new_session.jwt_token
@@ -83,7 +79,6 @@ class MedaFetchService:
                     response_status = response.status_code
                     
                     logger.info(f"Retry Response Status: {response_status}")
-                    logger.info(f"Retry Response Body (first 500 chars): {response.text[:500]}")
                     
                 except Exception as e:
                     logger.error(f"Force re-login failed: {e}")
@@ -117,10 +112,10 @@ class MedaFetchService:
             error_message = f"Request Exception: {str(exc)}"
             logger.exception(f"Error fetching data for month {month_str}")
 
-        # Header log dictionary (masking secret keys slightly if needed)
+        # Header log dictionary (redacted)
         headers_log = {
-            "X-API-TOKEN": static_token[:4] + "***" if len(static_token) > 4 else static_token,
-            "X-USER-API-KEY": "Bearer *** (Server Managed)",
+            "X-API-TOKEN": "***REDACTED***",
+            "X-USER-API-KEY": "Bearer ***REDACTED*** (Server Managed)",
             "Accept": "application/json"
         }
 

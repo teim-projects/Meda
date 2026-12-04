@@ -43,6 +43,7 @@ const MedaRawData = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
+  const [apiSourceFilter, setApiSourceFilter] = useState('ALL'); // 'ALL' | 'MEDA' | 'KUSUM'
 
   const [selectedJson, setSelectedJson] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -51,10 +52,14 @@ const MedaRawData = () => {
   const fetchRawRecords = async () => {
     setLoading(true);
     try {
-      const data = await medaApi.getRawRecords({
+      const params = {
         page: page + 1,
         page_size: rowsPerPage,
-      });
+      };
+      if (apiSourceFilter !== 'ALL') {
+        params.api_source = apiSourceFilter;
+      }
+      const data = await medaApi.getRawRecords(params);
       setRecords(data.results || []);
       setTotalCount(data.count || 0);
     } catch (err) {
@@ -66,7 +71,7 @@ const MedaRawData = () => {
 
   useEffect(() => {
     fetchRawRecords();
-  }, [page, rowsPerPage]);
+  }, [page, rowsPerPage, apiSourceFilter]);
 
   const handleOpenJson = (rawRecord) => {
     setSelectedJson(rawRecord);
@@ -332,7 +337,7 @@ const MedaRawData = () => {
         </Paper>
       </Box>
 
-      {/* 🚀 FULL-WIDTH HIGH-END DATA TABLE */}
+      {/* 🚀 FILTER BAR & DATA TABLE */}
       <Paper 
         elevation={0} 
         sx={{ 
@@ -340,9 +345,44 @@ const MedaRawData = () => {
           borderRadius: 4, 
           overflow: 'hidden',
           bgcolor: '#ffffff',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.03)'
+          boxShadow: '0 10px 30px rgba(0,0,0,0.03)',
+          mb: 3
         }}
       >
+        {/* Table Top Controls & Filter Bar */}
+        <Box sx={{ p: 2, px: 3, borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
+            <Database size={18} color="#0284c7" />
+            <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
+              Raw Payload Ledger
+            </Typography>
+          </Stack>
+
+          <Stack direction="row" spacing={1}>
+            {['ALL', 'MEDA', 'KUSUM'].map((src) => (
+              <Chip
+                key={src}
+                label={src === 'ALL' ? 'All Sources' : (src === 'MEDA' ? 'MEDA API' : 'KUSUM API')}
+                clickable
+                onClick={() => setApiSourceFilter(src)}
+                sx={{
+                  fontWeight: 800,
+                  fontSize: '0.78rem',
+                  bgcolor: apiSourceFilter === src
+                    ? (src === 'KUSUM' ? '#d97706' : (src === 'MEDA' ? '#059669' : '#0f172a'))
+                    : '#f1f5f9',
+                  color: apiSourceFilter === src ? '#ffffff' : '#475569',
+                  '&:hover': {
+                    bgcolor: apiSourceFilter === src
+                      ? (src === 'KUSUM' ? '#b45309' : (src === 'MEDA' ? '#047857' : '#1e293b'))
+                      : '#e2e8f0'
+                  }
+                }}
+              />
+            ))}
+          </Stack>
+        </Box>
+
         <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
           <Table sx={{ minWidth: 800 }}>
             <TableHead>
@@ -353,7 +393,8 @@ const MedaRawData = () => {
                 }}
               >
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Record ID</TableCell>
-                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Month Parameter</TableCell>
+                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>API Source</TableCell>
+                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Parameter / Tag</TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Fetched Timestamp</TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Records Count</TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Status</TableCell>
@@ -363,7 +404,7 @@ const MedaRawData = () => {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                     <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
                       <CircularProgress size={24} color="success" />
                       <Typography variant="body2" color="text.secondary" fontWeight={600}>
@@ -374,11 +415,11 @@ const MedaRawData = () => {
                 </TableRow>
               ) : records.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6, color: '#64748b' }}>
+                  <TableCell colSpan={7} align="center" sx={{ py: 6, color: '#64748b' }}>
                     <Stack alignItems="center" spacing={1}>
                       <Database size={32} color="#94a3b8" />
                       <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
-                        No Raw JSON Records Found
+                        No Raw JSON Records Found {apiSourceFilter !== 'ALL' ? `for ${apiSourceFilter}` : ''}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         Click "Fetch Data" to run a synchronization job and store raw payloads.
@@ -396,7 +437,20 @@ const MedaRawData = () => {
                     }}
                   >
                     <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>#{rec.id}</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#0284c7' }}>{rec.month}</TableCell>
+                    <TableCell>
+                      <Chip
+                        label={rec.api_source || 'MEDA'}
+                        size="small"
+                        sx={{
+                          fontWeight: 800,
+                          fontSize: '0.68rem',
+                          bgcolor: rec.api_source === 'KUSUM' ? '#fef3c7' : '#ecfdf5',
+                          color: rec.api_source === 'KUSUM' ? '#b45309' : '#047857',
+                          border: rec.api_source === 'KUSUM' ? '1px solid #fde68a' : '1px solid #a7f3d0'
+                        }}
+                      />
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#0284c7' }}>{rec.month || 'LIVE'}</TableCell>
                     <TableCell sx={{ fontSize: '0.84rem', color: '#475569' }}>{formatDate(rec.created_at)}</TableCell>
                     <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>{rec.records_count}</TableCell>
                     <TableCell>

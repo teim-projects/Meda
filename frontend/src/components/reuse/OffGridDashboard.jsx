@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Sun, 
   Zap, 
@@ -13,8 +13,12 @@ import {
   Info,
   SlidersHorizontal
 } from 'lucide-react';
+import OfficialPrintReport, {
+  buildOffGridReportData,
+  triggerOfficialPdfPrint,
+} from './OfficialPrintReport';
 
-export const OffGridDashboard = ({ isEmbedded = false }) => {
+export const OffGridDashboard = ({ isEmbedded = false, onReportDataChange = null }) => {
   // Filter states (Agency, Capacity HP, Scheme)
   const [selectedAgency, setSelectedAgency] = useState('All'); // 'All' | 'MEDA' | 'MSEDCL'
   const [selectedHp, setSelectedHp] = useState('All'); // 'All' | '3 HP' | '5 HP' | '7.5 HP'
@@ -93,10 +97,6 @@ export const OffGridDashboard = ({ isEmbedded = false }) => {
     }, 500);
   };
 
-  const handleExport = () => {
-    window.print();
-  };
-
   const formatNum = (num) => {
     if (numberFormat === 'indian') {
       return Number(num).toLocaleString('en-IN');
@@ -128,8 +128,28 @@ export const OffGridDashboard = ({ isEmbedded = false }) => {
 
   const currentDisplayTotal = calculateFilteredTotal();
 
+  const reportData = buildOffGridReportData({
+    schemes: rawData.schemes,
+    selectedAgency,
+    selectedHp,
+    currentDisplayTotal,
+    formatNum,
+  });
+
+  useEffect(() => {
+    if (onReportDataChange) {
+      onReportDataChange(reportData);
+    }
+  }, [selectedAgency, selectedHp, numberFormat]);
+
+  const handleExport = () => {
+    triggerOfficialPdfPrint(reportData.docTitle);
+  };
+
   return (
     <div className="w-full font-sans antialiased text-slate-800 relative select-none">
+      {!isEmbedded && <OfficialPrintReport {...reportData} />}
+      <div className="no-print">
       {/* 1. STANDALONE DASHBOARD HEADER (Only shown on standalone /off-grid page) */}
       {!isEmbedded && (
         <div className="bg-white border border-slate-200/80 rounded-xl p-3 sm:p-4 mb-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -166,6 +186,15 @@ export const OffGridDashboard = ({ isEmbedded = false }) => {
                 10,03,077
               </button>
             </div>
+
+            <button
+              onClick={handleExport}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              title="Export PDF Commissioning Report"
+            >
+              <Download size={12} />
+              <span>Export PDF</span>
+            </button>
 
             <button
               onClick={handleRefresh}
@@ -535,6 +564,7 @@ export const OffGridDashboard = ({ isEmbedded = false }) => {
           </div>
         )}
 
+      </div>
       </div>
     </div>
   );

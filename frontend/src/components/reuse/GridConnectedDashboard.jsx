@@ -13,6 +13,10 @@ import {
   Layers
 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
+import OfficialPrintReport, {
+  buildGridConnectedReportData,
+  triggerOfficialPdfPrint,
+} from './OfficialPrintReport';
 
 // Helper to format capacity removing trailing .00
 const formatCapacityMw = (val) => {
@@ -21,7 +25,11 @@ const formatCapacityMw = (val) => {
   return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '');
 };
 
-export const GridConnectedDashboard = ({ isEmbedded = false, onNavigateTab = null }) => {
+export const GridConnectedDashboard = ({
+  isEmbedded = false,
+  onNavigateTab = null,
+  onReportDataChange = null,
+}) => {
   const navigate = useNavigate();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -91,10 +99,6 @@ export const GridConnectedDashboard = ({ isEmbedded = false, onNavigateTab = nul
         navigate(`/dashboard?tab=${scheme.tabId}`);
       }
     }
-  };
-
-  const handleExport = () => {
-    window.print();
   };
 
   // 8 Schemes Config Matching Screenshot Layout (Row 1: 3, Row 2: 3, Row 3: 2)
@@ -221,8 +225,22 @@ export const GridConnectedDashboard = ({ isEmbedded = false, onNavigateTab = nul
     }
   ];
 
+  const reportData = buildGridConnectedReportData(schemes, totalGridCapacityMw, formatCapacityMw);
+
+  useEffect(() => {
+    if (onReportDataChange) {
+      onReportDataChange(reportData);
+    }
+  }, [rePolicyMw, kusumMw, mskvyMw, rooftopMw, govtBuildingMw]);
+
+  const handleExport = () => {
+    triggerOfficialPdfPrint(reportData.docTitle);
+  };
+
   return (
     <div className="w-full font-sans antialiased text-slate-800 relative select-none">
+      {!isEmbedded && <OfficialPrintReport {...reportData} />}
+      <div className="no-print">
       {/* 1. STANDALONE DASHBOARD HEADER (Only displayed on standalone /grid-connected page) */}
       {!isEmbedded && (
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 mb-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -243,6 +261,14 @@ export const GridConnectedDashboard = ({ isEmbedded = false, onNavigateTab = nul
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={handleExport}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              title="Export PDF Commissioning Report"
+            >
+              <Download size={12} />
+              <span>Export PDF</span>
+            </button>
             <button
               onClick={loadDynamicData}
               disabled={isRefreshing}
@@ -329,6 +355,7 @@ export const GridConnectedDashboard = ({ isEmbedded = false, onNavigateTab = nul
           })}
         </div>
 
+      </div>
       </div>
     </div>
   );

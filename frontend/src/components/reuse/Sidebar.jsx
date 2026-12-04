@@ -301,8 +301,8 @@ const Sidebar = ({ children, currentUser, onLogout, isMedaConnected: propIsMedaC
     if (propIsMedaConnected !== undefined) {
       setIsMedaConnected(propIsMedaConnected);
     } else {
-      medaApi.getStatus()
-        .then((res) => setIsMedaConnected(res.is_connected))
+      Promise.allSettled([medaApi.getStatus(), medaApi.getKusumStatus()])
+        .then(([m, k]) => setIsMedaConnected(Boolean(m.value?.is_connected || k.value?.is_connected)))
         .catch(() => setIsMedaConnected(false));
     }
   }, [propIsMedaConnected]);
@@ -338,10 +338,11 @@ const Sidebar = ({ children, currentUser, onLogout, isMedaConnected: propIsMedaC
   ];
 
   const medaNavItems = [
-    { name: 'MEDA Login', path: '/meda/login', icon: Plug, requiresAuth: false },
+    { name: 'API Connect', path: '/meda/login', icon: Plug, requiresAuth: false },
     { name: 'Fetch Data', path: '/meda/fetch', icon: Download, requiresAuth: true },
     { name: 'Sync History', path: '/meda/sync-history', icon: History, requiresAuth: true },
     { name: 'Raw Data', path: '/meda/raw-data', icon: Database, requiresAuth: true },
+    { name: 'Structured Data', path: '/meda/structured-data', icon: FileSpreadsheet, requiresAuth: true },
     { name: 'API Logs', path: '/meda/api-logs', icon: Activity, requiresAuth: true },
   ];
 

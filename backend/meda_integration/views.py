@@ -1,4 +1,5 @@
 import logging
+from django.conf import settings
 from rest_framework import viewsets, status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -9,12 +10,18 @@ from meda_integration.models import (
     ApiSyncJob,
     ApiRequestLog,
     ApiRawRecord,
-    EnergyCreditNote
+    EnergyCreditNote,
+    KusumDistrictData,
+    MedaSession,
+    KusumSession
 )
 from meda_integration.serializers import (
     MedaConnectSerializer,
     MedaSessionStatusSerializer,
     FetchDataRequestSerializer,
+    KusumConnectSerializer,
+    KusumSessionStatusSerializer,
+    KusumDistrictDataSerializer,
     ApiSyncJobSerializer,
     ApiRequestLogSerializer,
     ApiRawRecordSerializer,
@@ -22,6 +29,8 @@ from meda_integration.serializers import (
 )
 from meda_integration.services.meda_auth_service import MedaAuthService
 from meda_integration.services.meda_sync_service import MedaSyncService
+from meda_integration.services.kusum_auth_service import KusumAuthService
+from meda_integration.services.kusum_sync_service import KusumSyncService
 
 logger = logging.getLogger(__name__)
 
@@ -31,13 +40,25 @@ class StandardResultsSetPagination(PageNumberPagination):
     max_page_size = 100
 
 
+class IsSuperUser(permissions.BasePermission):
+    """Restricts access strictly to authenticated Django superusers."""
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
+
+
+# ============================================================
+# MEDA VIEWS
+# ============================================================
+
 class ConnectMedaView(APIView):
     """
     Connects to MEDA API using Static Token, User ID, and Password.
-    Stores JWT securely on Django backend and returns success.
-    Requires Django Superuser JWT authentication.
+    Stores encrypted credentials and JWT on Django backend and returns success.
+    Requires Django Admin JWT authentication.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
+    throttle_scope = 'login'
 
     def post(self, request):
         serializer = MedaConnectSerializer(data=request.data)
@@ -67,10 +88,10 @@ class ConnectMedaView(APIView):
 
 class DisconnectMedaView(APIView):
     """
-    Disconnects active MEDA session.
-    Requires Django Superuser JWT authentication.
+    Disconnects active MEDA session and removes stored credentials.
+    Requires Django Admin JWT authentication.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
 
     def post(self, request):
         try:
@@ -86,7 +107,7 @@ class DisconnectMedaView(APIView):
 
 class MedaStatusView(APIView):
     """
-    Returns connection and token status details.
+    Returns connection and token status details for MEDA API.
     Requires Django Superuser JWT authentication.
     """
     permission_classes = [permissions.IsAuthenticated]
@@ -101,9 +122,10 @@ class FetchDataView(APIView):
     """
     Fetches credit notes from MEDA for requested month range (e.g., Jan 2026 to Apr 2026).
     Backend automatically manages MEDA JWT re-authentication if token is expired.
-    Requires Django Superuser JWT authentication.
+    Requires Django Admin JWT authentication.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
+    throttle_scope = 'sync'
 
     def post(self, request):
         serializer = FetchDataRequestSerializer(data=request.data)
@@ -136,47 +158,195 @@ class FetchDataView(APIView):
             logger.exception("Error executing fetch data job")
             return Response({
                 "success": False,
-                "message": f"Fetch process failed: {str(exc)}"
+                "message": f"Fetch process failed: {str(exc)}" if settings.DEBUG else "Fetch process failed due to an internal error."
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-class ApiSyncJobViewSet(viewsets.ReadOnlyModelViewSet):
+# ============================================================
+# KUSUM VIEWS
+# ============================================================
+
+class ConnectKusumView(APIView):
     """
-    ViewSet for viewing Sync History jobs.
+    Connects to KUSUM API using Username and Password.
+    Generates Bearer token, stores encrypted credentials on Django backend and returns success.
+    Requires Django Admin JWT authentication.
+    """
+    permission_classes = [permissions.IsAdminUser]
+    throttle_scope = 'login'
+
+    def post(self, request):
+        serializer = KusumConnectSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        data = serializer.validated_data
+        try:
+            session = KusumAuthService.connect_kusum(
+                username=data['username'],
+                password=data['password']
+            )
+            status_data = KusumAuthService.get_session_status()
+            return Response({
+                "success": True,
+                "message": "Connected to KUSUM API successfully.",
+                "status": status_data
+            }, status=status.HTTP_200_OK)
+        except Exception as e:
+            logger.exception("Error connecting to KUSUM API")
+            return Response({
+                "success": False,
+                "message": str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+
+class DisconnectKusumView(APIView):
+    """
+    Disconnects active KUSUM session and removes stored credentials.
+    Requires Django Admin JWT authentication.
+    """
+    permission_classes = [permissions.IsAdminUser]
+
+    def post(self, request):
+        try:
+            KusumAuthService.disconnect_kusum()
+            return Response({
+                "success": True,
+                "message": "KUSUM session disconnected successfully.",
+                "status": KusumAuthService.get_session_status()
+            }, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"success": False, "message": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class KusumStatusView(APIView):
+    """
+    Returns connection and token status details for KUSUM API.
     Requires Django Superuser JWT authentication.
     """
-    queryset = ApiSyncJob.objects.all().order_by('-created_at')
-    serializer_class = ApiSyncJobSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        status_data = KusumAuthService.get_session_status()
+        serializer = KusumSessionStatusSerializer(status_data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class FetchKusumDataView(APIView):
+    """
+    Fetches district-wise pumps and beneficiary data from KUSUM API.
+    Backend automatically manages KUSUM Bearer token re-authentication if token is expired.
+    Requires Django Admin JWT authentication.
+    """
+    permission_classes = [permissions.IsAdminUser]
+    throttle_scope = 'sync'
+
+    def post(self, request):
+        try:
+            sync_job = KusumSyncService.run_sync_job(
+                user=request.user if (request.user and request.user.is_authenticated) else None
+            )
+            job_serializer = ApiSyncJobSerializer(sync_job)
+            return Response({
+                "success": True,
+                "message": f"KUSUM district data fetched successfully ({sync_job.success_count} districts synchronized).",
+                "sync_job": job_serializer.data
+            }, status=status.HTTP_200_OK)
+        except PermissionError as perm_err:
+            return Response({
+                "success": False,
+                "message": str(perm_err),
+                "code": "AUTHENTICATION_REQUIRED"
+            }, status=status.HTTP_401_UNAUTHORIZED)
+        except Exception as exc:
+            logger.exception("Error executing KUSUM fetch job")
+            return Response({
+                "success": False,
+                "message": f"KUSUM fetch failed: {str(exc)}" if settings.DEBUG else "KUSUM fetch failed due to an internal error."
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class KusumDistrictDataViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    ViewSet for viewing Normalized KUSUM District-wise live data.
+    Requires Django Superuser JWT authentication.
+    """
+    queryset = KusumDistrictData.objects.all().order_by('division', 'district')
+    serializer_class = KusumDistrictDataSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    pagination_class = StandardResultsSetPagination
+    filter_backends = [SearchFilter, OrderingFilter]
+    search_fields = ['district', 'division', 'scheme_type']
+    ordering_fields = [
+        'id',
+        'district',
+        'division',
+        'beneficiaries_paid',
+        'beneficiaries_selected_by_suppliers',
+        'number_of_established_pumps',
+        'updated_at'
+    ]
+
+
+# ============================================================
+# SHARED VIEWSETS (AUDIT & RAW LOGS)
+# ============================================================
+
+class ApiSyncJobViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    ViewSet for viewing Sync History jobs (filtered optionally by api_source).
+    Requires Django Admin JWT authentication.
+    """
+    serializer_class = ApiSyncJobSerializer
+    permission_classes = [permissions.IsAdminUser]
     pagination_class = StandardResultsSetPagination
     filter_backends = [OrderingFilter]
     ordering_fields = ['id', 'created_at', 'status', 'total_records']
 
+    def get_queryset(self):
+        qs = ApiSyncJob.objects.all().order_by('-created_at')
+        api_source = self.request.query_params.get('api_source')
+        if api_source and api_source.upper() != 'ALL':
+            qs = qs.filter(api_source__iexact=api_source)
+        return qs
+
 
 class ApiRequestLogViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    ViewSet for viewing API Request Logs.
-    Requires Django Superuser JWT authentication.
+    ViewSet for viewing API Request Logs (filtered optionally by api_source).
+    Requires Django Admin JWT authentication.
     """
-    queryset = ApiRequestLog.objects.all().order_by('-created_at')
     serializer_class = ApiRequestLogSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
     pagination_class = StandardResultsSetPagination
     filter_backends = [OrderingFilter]
     ordering_fields = ['id', 'created_at', 'response_status', 'response_time']
 
+    def get_queryset(self):
+        qs = ApiRequestLog.objects.all().order_by('-created_at')
+        api_source = self.request.query_params.get('api_source')
+        if api_source and api_source.upper() != 'ALL':
+            qs = qs.filter(api_source__iexact=api_source)
+        return qs
+
 
 class ApiRawRecordViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    ViewSet for viewing Raw JSON Records exact as received from MEDA.
-    Requires Django Superuser JWT authentication.
+    ViewSet for viewing Raw JSON Records (filtered optionally by api_source).
+    Requires Django Admin JWT authentication.
     """
-    queryset = ApiRawRecord.objects.all().order_by('-created_at')
     serializer_class = ApiRawRecordSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
     pagination_class = StandardResultsSetPagination
     filter_backends = [OrderingFilter]
     ordering_fields = ['id', 'created_at', 'month', 'processed']
+
+    def get_queryset(self):
+        qs = ApiRawRecord.objects.all().order_by('-created_at')
+        api_source = self.request.query_params.get('api_source')
+        if api_source and api_source.upper() != 'ALL':
+            qs = qs.filter(api_source__iexact=api_source)
+        return qs
 
 
 class EnergyCreditNoteViewSet(viewsets.ReadOnlyModelViewSet):
@@ -188,7 +358,8 @@ class EnergyCreditNoteViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = EnergyCreditNoteSerializer
     permission_classes = [permissions.IsAuthenticated]
     pagination_class = StandardResultsSetPagination
-    filter_backends = [OrderingFilter]
+    filter_backends = [SearchFilter, OrderingFilter]
+    search_fields = ['agreement_id', 'generator_name', 'nce_generator_code', 'circle_name', 'zone_name', 'source']
     ordering_fields = [
         'id',
         'credit_note_from_date',
@@ -199,31 +370,30 @@ class EnergyCreditNoteViewSet(viewsets.ReadOnlyModelViewSet):
     ]
 
 
-
-# Add this at the end of your views.py file
-
 class MedaSessionDebugView(APIView):
     """
-    Debug endpoint to check session credentials.
-    Only for development!
+    Debug endpoint to check session status for administration.
+    Requires Django Superuser JWT authentication.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsSuperUser]
 
     def get(self, request):
-        from meda_integration.models import MedaSession
-        session = MedaSession.objects.filter(id=1).first()
-        if session:
-            return Response({
-                'exists': True,
-                'user_id': session.user_id,
-                'is_connected': session.is_connected,
-                'has_static_token': bool(session.static_token),
-                'has_password': bool(session.password),
-                'has_jwt': bool(session.jwt_token),
-                'jwt_expires_at': session.jwt_expires_at,
-                'last_login_at': session.last_login_at
-            })
-        return Response({'exists': False})
+        meda_sess = MedaSession.objects.filter(id=1).first()
+        kusum_sess = KusumSession.objects.filter(id=1).first()
+        return Response({
+            'meda': {
+                'exists': bool(meda_sess),
+                'user_id': meda_sess.user_id if meda_sess else None,
+                'is_connected': meda_sess.is_connected if meda_sess else False,
+                'has_jwt': bool(meda_sess.jwt_token) if meda_sess else False,
+            },
+            'kusum': {
+                'exists': bool(kusum_sess),
+                'username': kusum_sess.username if kusum_sess else None,
+                'is_connected': kusum_sess.is_connected if kusum_sess else False,
+                'has_token': bool(kusum_sess.bearer_token) if kusum_sess else False,
+            }
+        })
 
 
 class ReparseRawRecordsView(APIView):
@@ -232,7 +402,8 @@ class ReparseRawRecordsView(APIView):
     Optionally accepts clear=true to reset EnergyCreditNote first.
     Requires Django Superuser JWT authentication.
     """
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsSuperUser]
+    throttle_scope = 'sync'
 
     def post(self, request):
         from meda_integration.services.meda_parser import MedaParser
@@ -248,4 +419,7 @@ class ReparseRawRecordsView(APIView):
             }, status=status.HTTP_200_OK)
         except Exception as e:
             logger.exception("Error re-parsing raw records")
-            return Response({"success": False, "message": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response(
+                {"success": False, "message": str(e) if settings.DEBUG else "Failed to re-parse raw records."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

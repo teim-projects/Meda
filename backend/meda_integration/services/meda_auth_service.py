@@ -48,25 +48,20 @@ class MedaAuthService:
         }
 
         logger.info(f"Calling MEDA Login API for userId: {user_id}")
-        logger.info(f"Request Headers: {headers}")
-        logger.info(f"Request Body: userId={user_id}, password=***")
         
         try:
             response = requests.post(MEDA_LOGIN_URL, headers=headers, json=body, timeout=30)
             
             logger.info(f"Response Status: {response.status_code}")
-            logger.info(f"Response Headers: {dict(response.headers)}")
-            logger.info(f"Response Body (first 500 chars): {response.text[:500]}")
             
             if response.status_code != 200:
                 error_text = response.text
-                logger.error(f"MEDA Login API failed with status {response.status_code}: {error_text}")
+                logger.error(f"MEDA Login API failed with status {response.status_code}")
                 raise ValueError(f"MEDA Login Failed (Status {response.status_code}): {error_text[:200]}")
 
             # Extract JWT token from response
             token = None
             resp_json = response.json()
-            logger.info(f"Full Login Response: {resp_json}")
             
             # Try different response formats
             if isinstance(resp_json, dict):
@@ -103,10 +98,8 @@ class MedaAuthService:
                 if token.startswith('"') and token.endswith('"'):
                     token = token[1:-1]
 
-            logger.info(f"Extracted Token (first 50 chars): {token[:50] if token else 'None'}...")
-            
             if not token or len(token) < 10:
-                raise ValueError(f"MEDA Login response did not contain a valid token. Response: {response.text[:200]}")
+                raise ValueError("MEDA Login response did not contain a valid token.")
 
             return token.strip()
 
@@ -167,14 +160,18 @@ class MedaAuthService:
     @classmethod
     def disconnect_meda(cls):
         """
-        Disconnects MEDA session and invalidates stored JWT.
+        Disconnects MEDA session and clears all stored credentials and JWT tokens.
         """
         session = MedaSession.objects.filter(id=1).first()
         if session:
             session.is_connected = False
+            session.static_token = ""
+            session.user_id = ""
+            session.password = ""
             session.jwt_token = ""
+            session.jwt_expires_at = None
             session.save()
-            logger.info("MEDA Session disconnected.")
+            logger.info("MEDA Session disconnected and credentials removed.")
         return True
 
     @classmethod
@@ -184,7 +181,7 @@ class MedaAuthService:
         using stored credentials before returning token.
         """
         session = MedaSession.objects.filter(id=1, is_connected=True).first()
-        if not session or not session.jwt_token:
+        if not session or not session.jwt_token or not session.static_token or not session.password:
             raise PermissionError("No active MEDA session found. Please perform MEDA Login first.")
 
         now = django_timezone.now()
@@ -241,7 +238,7 @@ class MedaAuthService:
         Returns a dict with static_token, user_id, and password.
         """
         session = MedaSession.objects.filter(id=1, is_connected=True).first()
-        if not session:
+        if not session or not session.static_token or not session.password:
             raise PermissionError("No active MEDA session found. Please perform MEDA Login first.")
         
         return {

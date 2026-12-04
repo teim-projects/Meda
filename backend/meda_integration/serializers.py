@@ -1,11 +1,15 @@
 from rest_framework import serializers
 from meda_integration.models import (
     MedaSession,
+    KusumSession,
     ApiSyncJob,
     ApiRequestLog,
     ApiRawRecord,
-    EnergyCreditNote
+    EnergyCreditNote,
+    KusumDistrictData
 )
+
+# ==================== MEDA SERIALIZERS ====================
 
 class MedaConnectSerializer(serializers.Serializer):
     static_token = serializers.CharField(required=True, write_only=True)
@@ -26,6 +30,29 @@ class FetchDataRequestSerializer(serializers.Serializer):
     to_month = serializers.CharField(required=True, help_text="Format: MM-YYYY, e.g. 04-2026")
 
 
+# ==================== KUSUM SERIALIZERS ====================
+
+class KusumConnectSerializer(serializers.Serializer):
+    username = serializers.CharField(required=True, write_only=True)
+    password = serializers.CharField(required=True, write_only=True)
+
+
+class KusumSessionStatusSerializer(serializers.Serializer):
+    is_connected = serializers.BooleanField()
+    username = serializers.CharField(allow_blank=True)
+    last_login_time = serializers.DateTimeField(allow_null=True)
+    token_status = serializers.CharField()
+    token_expiry = serializers.DateTimeField(allow_null=True)
+
+
+class KusumDistrictDataSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = KusumDistrictData
+        fields = '__all__'
+
+
+# ==================== SHARED / AUDIT SERIALIZERS ====================
+
 class ApiSyncJobSerializer(serializers.ModelSerializer):
     created_by_name = serializers.CharField(source='created_by.username', read_only=True, default='Admin')
     duration = serializers.SerializerMethodField()
@@ -34,6 +61,7 @@ class ApiSyncJobSerializer(serializers.ModelSerializer):
         model = ApiSyncJob
         fields = [
             'id',
+            'api_source',
             'from_month',
             'to_month',
             'started_at',
@@ -61,6 +89,7 @@ class ApiRequestLogSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'sync_job',
+            'api_source',
             'month',
             'endpoint',
             'request_method',
@@ -83,6 +112,7 @@ class ApiRawRecordSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'request_log',
+            'api_source',
             'month',
             'raw_json',
             'processed',

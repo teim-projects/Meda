@@ -7,10 +7,30 @@ from .models import Category, Staff
 class AccountCategoryTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.admin = User.objects.create_superuser(
+            username='catadmin',
+            email='catadmin@meda.gov.in',
+            password='SecretPassword123'
+        )
+        self.regular_user = User.objects.create_user(
+            username='regularuser',
+            email='user@meda.gov.in',
+            password='SecretPassword123'
+        )
+        self.client.force_authenticate(user=self.admin)
         self.category = Category.objects.create(
             name='Solar Engineering',
             description='Solar project management'
         )
+
+    def test_categories_require_admin_auth(self):
+        anon_client = APIClient()
+        self.assertEqual(anon_client.get('/api/accounts/categories/').status_code, status.HTTP_401_UNAUTHORIZED)
+
+        user_client = APIClient()
+        user_client.force_authenticate(user=self.regular_user)
+        self.assertEqual(user_client.get('/api/accounts/categories/').status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(user_client.get('/api/accounts/staff/').status_code, status.HTTP_403_FORBIDDEN)
 
     def test_list_categories(self):
         response = self.client.get('/api/accounts/categories/')

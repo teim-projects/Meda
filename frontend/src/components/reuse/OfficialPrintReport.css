@@ -1,0 +1,289 @@
+/* Hidden on screen, visible only when printing/exporting PDF */
+.official-print-report {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm 8mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide sidebar, top navbar, dashboard header, tabs, and all on-screen dashboard views */
+  .meda-sidebar-root,
+  .top-navbar,
+  .dashboard-top-header,
+  .category-scroller-card,
+  .category-active-notice,
+  .category-view-container,
+  .print-hide,
+  .no-print {
+    display: none !important;
+  }
+
+  .content-white-pane {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+    border: none !important;
+  }
+
+  .meda-dashboard-wrap {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    display: block !important;
+  }
+
+  /* Display only the official commissioning report */
+  .official-print-report {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 2mm 4mm !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 1. Header Section (Centered) */
+  .report-header-section {
+    text-align: center !important;
+    margin-bottom: 20px !important;
+    padding-top: 6px !important;
+  }
+
+  .report-main-header {
+    font-size: 24px !important;
+    font-weight: 900 !important;
+    color: #0b2545 !important;
+    letter-spacing: -0.3px !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    margin: 0 0 8px 0 !important;
+  }
+
+  .report-date {
+    font-size: 13px !important;
+    color: #475569 !important;
+    text-align: center !important;
+    margin-bottom: 14px !important;
+  }
+
+  .report-date strong {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+
+  /* Dark Navy Divider Line */
+  .report-navy-divider {
+    height: 3.5px !important;
+    background: #0b2545 !important;
+    width: 100% !important;
+    margin: 12px auto 0 auto !important;
+    border-radius: 2px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 2. Highlight Green KPI Box */
+  .report-kpi-card {
+    border: 2px solid #86efac !important;
+    background: #f0fdf4 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    margin: 22px 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .rkc-accent-bar {
+    height: 5px !important;
+    background: #059669 !important;
+    width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .rkc-body {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 16px 24px !important;
+  }
+
+  .rkc-title {
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    color: #059669 !important;
+    letter-spacing: 0.6px !important;
+    text-transform: uppercase !important;
+  }
+
+  .rkc-sub {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    margin-top: 4px !important;
+  }
+
+  .rkc-metric {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+
+  .rkc-number {
+    font-size: 34px !important;
+    font-weight: 900 !important;
+    color: #064e3b !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    line-height: 1 !important;
+  }
+
+  .rkc-unit {
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    color: #059669 !important;
+    margin-left: 6px !important;
+  }
+
+  /* 3. Data Table (3 Columns, Spacious) */
+  .report-table-wrapper {
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    margin-bottom: 24px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .report-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 14px !important;
+  }
+
+  .report-table thead tr {
+    background: #082338 !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .report-table th {
+    padding: 13px 18px !important;
+    border-right: 1px solid #1e3a5f !important;
+  }
+
+  .report-table th:last-child {
+    border-right: none !important;
+  }
+
+  .th-sr { text-align: center !important; width: 12% !important; }
+  .th-tech { text-align: left !important; width: 52% !important; padding-left: 20px !important; }
+  .th-cap { text-align: right !important; width: 36% !important; padding-right: 20px !important; }
+
+  .report-table tbody tr {
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .report-table td {
+    padding: 12px 18px !important;
+    border-right: 1px solid #e2e8f0 !important;
+  }
+
+  .report-table.report-table-compact td {
+    padding: 9px 18px !important;
+  }
+
+  .report-table td:last-child {
+    border-right: none !important;
+  }
+
+  .td-sr { text-align: center !important; font-size: 14px !important; font-weight: 700 !important; color: #475569 !important; }
+  .td-tech { text-align: left !important; font-size: 14.5px !important; font-weight: 800 !important; color: #0f172a !important; padding-left: 20px !important; }
+  .td-cap { text-align: right !important; font-size: 15px !important; font-weight: 900 !important; color: #0f172a !important; font-family: ui-monospace, monospace !important; padding-right: 20px !important; }
+
+  .report-sub-row {
+    background: #f8fafc !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .report-sub-row .td-sr {
+    color: #94a3b8 !important;
+    font-size: 12px !important;
+  }
+
+  .report-sub-row .td-tech {
+    padding-left: 38px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+  }
+
+  .report-sub-row .td-cap {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+  }
+
+  .tfoot-total-row {
+    background: #f0fdf4 !important;
+    border-top: 2.5px solid #10b981 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .tfoot-total-row td {
+    padding: 14px 18px !important;
+    border-right: 1px solid #bbf7d0 !important;
+  }
+
+  .tfoot-total-row td:last-child {
+    border-right: none !important;
+  }
+
+  .total-check {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    color: #059669 !important;
+  }
+
+  .total-title {
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    color: #065f46 !important;
+    letter-spacing: 0.5px !important;
+    text-transform: uppercase !important;
+    padding-left: 20px !important;
+  }
+
+  .total-cap {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    color: #064e3b !important;
+    font-family: ui-monospace, monospace !important;
+    padding-right: 20px !important;
+  }
+}
