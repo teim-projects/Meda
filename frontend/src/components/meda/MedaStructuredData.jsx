@@ -15,8 +15,7 @@ import {
   CircularProgress,
   Stack,
   TextField,
-  InputAdornment,
-  Grid
+  InputAdornment
 } from '@mui/material';
 import { 
   Database, 
@@ -130,15 +129,15 @@ const MedaStructuredData = () => {
   const kusumTotalPumps = kusumData.reduce((acc, row) => acc + (row.number_of_established_pumps || 0), 0);
 
   return (
-    <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
+    <Box sx={{ width: '100%', maxWidth: '100%', overflowX: 'hidden', p: { xs: 1, sm: 1.5, md: 2 }, pb: { xs: 6, md: 8 } }}>
       
       {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 3, md: 3.5 },
-          mb: 3.5,
-          borderRadius: 4,
+          p: { xs: 2, sm: 3, md: 3.5 },
+          mb: { xs: 2.5, md: 3.5 },
+          borderRadius: { xs: 3, md: 4 },
           background: selectedApi === 'MEDA'
             ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)'
             : 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #d97706 100%)',
@@ -156,14 +155,14 @@ const MedaStructuredData = () => {
           direction={{ xs: 'column', md: 'row' }} 
           justifyContent="space-between" 
           alignItems={{ xs: 'flex-start', md: 'center' }} 
-          spacing={2.5} 
+          spacing={{ xs: 2, md: 2.5 }} 
           width="100%"
         >
-          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.2 }}>
+          <Box sx={{ zIndex: 1, flex: 1, minWidth: 0, pr: { md: 3 } }}>
+            <Stack direction="row" alignItems="center" spacing={1.25} flexWrap="wrap" useFlexGap sx={{ mb: 1.2 }}>
               <Box 
                 sx={{
-                  p: 1,
+                  p: { xs: 0.85, sm: 1 },
                   borderRadius: 2,
                   background: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.25)',
                   border: selectedApi === 'MEDA' ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid rgba(245, 158, 11, 0.45)',
@@ -171,9 +170,10 @@ const MedaStructuredData = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24',
+                  flexShrink: 0,
                 }}
               >
-                {selectedApi === 'MEDA' ? <Zap size={22} /> : <SunMedium size={22} />}
+                {selectedApi === 'MEDA' ? <Zap size={20} /> : <SunMedium size={20} />}
               </Box>
               <Chip 
                 icon={<Sparkles size={13} style={{ color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24' }} />}
@@ -184,7 +184,7 @@ const MedaStructuredData = () => {
                   color: selectedApi === 'MEDA' ? '#34d399 !important' : '#fbbf24 !important', 
                   border: selectedApi === 'MEDA' ? '1px solid rgba(52, 211, 153, 0.4)' : '1px solid rgba(251, 191, 36, 0.4)',
                   fontWeight: 800,
-                  fontSize: '0.72rem',
+                  fontSize: { xs: '0.68rem', sm: '0.72rem' },
                   letterSpacing: '0.5px'
                 }} 
               />
@@ -197,14 +197,15 @@ const MedaStructuredData = () => {
                 letterSpacing: '-0.5px', 
                 color: '#ffffff !important', 
                 mb: 0.8, 
-                fontSize: { xs: '1.35rem', sm: '1.65rem', md: '1.85rem' } 
+                fontSize: { xs: '1.25rem', sm: '1.6rem', md: '1.85rem' },
+                lineHeight: 1.25,
               }}
             >
               {selectedApi === 'MEDA' ? 'MEDA Structured Energy Credit Notes' : 'KUSUM Structured District-wise Live Data'}
             </Typography>
             <Typography 
               variant="body2" 
-              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}
+              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: { xs: '0.82rem', sm: '0.9rem' }, opacity: 0.9 }}
             >
               {selectedApi === 'MEDA'
                 ? 'Parsed row-and-column data from official Mahadiscom Credit Notes. Directly queryable and optimized for analytics.'
@@ -212,12 +213,15 @@ const MedaStructuredData = () => {
             </Typography>
           </Box>
 
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ zIndex: 1 }}>
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ zIndex: 1, width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}>
             <Button
               variant="contained"
               onClick={selectedApi === 'MEDA' ? fetchMedaData : fetchKusumData}
               startIcon={<RefreshCw size={16} />}
               sx={{
+                width: { xs: '100%', sm: 'auto' },
+                minHeight: 42,
+                px: 2.2,
                 bgcolor: 'rgba(255, 255, 255, 0.15)',
                 color: '#ffffff',
                 fontWeight: 800,
@@ -234,29 +238,31 @@ const MedaStructuredData = () => {
         </Stack>
       </Paper>
 
-      {/* 🧭 API SOURCE SWITCHER (TAB BAR) */}
+      {/* 🧭 API SOURCE SWITCHER (RESPONSIVE TAB BAR) */}
       <Paper
         elevation={0}
         sx={{
-          mb: 3.5,
-          p: 0.8,
-          borderRadius: 3.5,
+          mb: { xs: 2.5, md: 3.5 },
+          p: { xs: 0.75, sm: 0.9 },
+          borderRadius: { xs: 3, md: 3.5 },
           border: '1.5px solid #e2e8f0',
           bgcolor: '#ffffff',
           display: 'flex',
-          gap: 1.5
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: { xs: 1, sm: 1.5 }
         }}
       >
         <Button
           fullWidth
           onClick={() => setSelectedApi('MEDA')}
-          startIcon={<Zap size={18} />}
           sx={{
-            py: 1.4,
-            borderRadius: 3,
+            py: { xs: 1.25, sm: 1.4 },
+            px: { xs: 1.5, sm: 2 },
+            borderRadius: 2.5,
             fontWeight: 800,
-            fontSize: '0.92rem',
+            fontSize: { xs: '0.84rem', sm: '0.92rem' },
             textTransform: 'none',
+            justifyContent: { xs: 'space-between', sm: 'center' },
             background: selectedApi === 'MEDA'
               ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
               : 'transparent',
@@ -267,12 +273,19 @@ const MedaStructuredData = () => {
             }
           }}
         >
-          1. MEDA API (Energy Credit Notes) &nbsp;
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
+            <Zap size={17} style={{ flexShrink: 0 }} />
+            <Box component="span" sx={{ lineHeight: 1.25 }}>
+              1. MEDA API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes)</Box>
+            </Box>
+          </Box>
           <Chip 
             size="small" 
             label={`${medaTotalCount} Records`} 
             sx={{ 
-              height: 20, 
+              ml: { sm: 1 },
+              height: 22,
+              flexShrink: 0,
               fontSize: '0.68rem', 
               fontWeight: 800,
               bgcolor: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.25)' : '#f1f5f9',
@@ -284,13 +297,14 @@ const MedaStructuredData = () => {
         <Button
           fullWidth
           onClick={() => setSelectedApi('KUSUM')}
-          startIcon={<SunMedium size={18} />}
           sx={{
-            py: 1.4,
-            borderRadius: 3,
+            py: { xs: 1.25, sm: 1.4 },
+            px: { xs: 1.5, sm: 2 },
+            borderRadius: 2.5,
             fontWeight: 800,
-            fontSize: '0.92rem',
+            fontSize: { xs: '0.84rem', sm: '0.92rem' },
             textTransform: 'none',
+            justifyContent: { xs: 'space-between', sm: 'center' },
             background: selectedApi === 'KUSUM'
               ? 'linear-gradient(135deg, #d97706 0%, #b45309 100%)'
               : 'transparent',
@@ -301,12 +315,19 @@ const MedaStructuredData = () => {
             }
           }}
         >
-          2. KUSUM API (District-wise Pumps) &nbsp;
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
+            <SunMedium size={17} style={{ flexShrink: 0 }} />
+            <Box component="span" sx={{ lineHeight: 1.25 }}>
+              2. KUSUM API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District Pumps)</Box>
+            </Box>
+          </Box>
           <Chip 
             size="small" 
             label={`${kusumTotalCount} Districts`} 
             sx={{ 
-              height: 20, 
+              ml: { sm: 1 },
+              height: 22,
+              flexShrink: 0,
               fontSize: '0.68rem', 
               fontWeight: 800,
               bgcolor: selectedApi === 'KUSUM' ? 'rgba(251, 191, 36, 0.25)' : '#f1f5f9',
@@ -322,43 +343,43 @@ const MedaStructuredData = () => {
           sx={{ 
             width: '100%',
             display: 'grid', 
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, 
-            gap: 2.5,
-            mb: 3.5
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, 
+            gap: { xs: 1.5, sm: 2.25 },
+            mb: { xs: 2.5, md: 3.5 }
           }}
         >
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               TOTAL CREDIT NOTES
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#0f172a">
+            <Typography variant="h5" fontWeight={800} color="#0f172a" sx={{ fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
               {medaTotalCount} Notes
             </Typography>
           </Paper>
 
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               PAGE TOTAL UNITS (kWh)
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#0284c7">
+            <Typography variant="h5" fontWeight={800} color="#0284c7" sx={{ fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
               {medaTotalKwh.toLocaleString(undefined, { maximumFractionDigits: 1 })}
             </Typography>
           </Paper>
 
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               PAGE CHARGES AMOUNT (₹)
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#16a34a">
+            <Typography variant="h5" fontWeight={800} color="#16a34a" sx={{ fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
               ₹{medaTotalCharges.toLocaleString(undefined, { maximumFractionDigits: 2 })}
             </Typography>
           </Paper>
 
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               DATA STRUCTURE
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#7c3aed">
+            <Typography variant="h5" fontWeight={800} color="#7c3aed" sx={{ fontSize: { xs: '1.15rem', sm: '1.35rem' } }}>
               Power BI Normalized
             </Typography>
           </Paper>
@@ -368,43 +389,43 @@ const MedaStructuredData = () => {
           sx={{ 
             width: '100%',
             display: 'grid', 
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, 
-            gap: 2.5,
-            mb: 3.5
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, 
+            gap: { xs: 1.5, sm: 2.25 },
+            mb: { xs: 2.5, md: 3.5 }
           }}
         >
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               TOTAL DISTRICTS
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#0f172a">
+            <Typography variant="h5" fontWeight={800} color="#0f172a" sx={{ fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
               {kusumTotalCount} Districts
             </Typography>
           </Paper>
 
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               PAGE BENEFICIARIES PAID
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#0284c7">
+            <Typography variant="h5" fontWeight={800} color="#0284c7" sx={{ fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
               {kusumTotalPaid.toLocaleString()}
             </Typography>
           </Paper>
 
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               SELECTED BY SUPPLIERS
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#7c3aed">
+            <Typography variant="h5" fontWeight={800} color="#7c3aed" sx={{ fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
               {kusumTotalSelected.toLocaleString()}
             </Typography>
           </Paper>
 
-          <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
               ESTABLISHED PUMPS
             </Typography>
-            <Typography variant="h5" fontWeight={800} color="#16a34a">
+            <Typography variant="h5" fontWeight={800} color="#16a34a" sx={{ fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
               {kusumTotalPumps.toLocaleString()}
             </Typography>
           </Paper>
@@ -416,65 +437,163 @@ const MedaStructuredData = () => {
         elevation={0} 
         sx={{ 
           border: '1.5px solid #e2e8f0', 
-          borderRadius: 4, 
+          borderRadius: { xs: 3, md: 4 }, 
           overflow: 'hidden',
           bgcolor: '#ffffff',
           boxShadow: '0 10px 30px rgba(0,0,0,0.03)'
         }}
       >
         {/* Table Top Header & Search Bar */}
-        <Box sx={{ p: 2, px: 3, borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+        <Box
+          sx={{
+            p: { xs: 1.5, sm: 2 },
+            px: { xs: 1.75, sm: 3 },
+            borderBottom: '1px solid #e2e8f0',
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            justifyContent: 'space-between',
+            alignItems: { xs: 'stretch', md: 'center' },
+            gap: 1.5
+          }}
+        >
           {selectedApi === 'MEDA' ? (
-            <form onSubmit={handleMedaSearchSubmit} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <Box
+              component="form"
+              onSubmit={handleMedaSearchSubmit}
+              sx={{ display: 'flex', gap: 1, alignItems: 'center', width: { xs: '100%', md: 420 } }}
+            >
               <TextField
                 size="small"
+                fullWidth
                 placeholder="Search agreement, generator, circle..."
                 value={medaSearch}
                 onChange={(e) => setMedaSearch(e.target.value)}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Search size={18} color="#94a3b8" />
+                      <Search size={17} color="#94a3b8" />
                     </InputAdornment>
                   ),
                 }}
-                sx={{ width: { xs: 240, sm: 300 } }}
+                sx={{ flex: 1, minWidth: 0 }}
               />
-              <Button type="submit" variant="outlined" size="small" sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}>
+              <Button type="submit" variant="outlined" size="small" sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none', minHeight: 40, px: 2, flexShrink: 0 }}>
                 Search
               </Button>
-            </form>
+            </Box>
           ) : (
-            <form onSubmit={handleKusumSearchSubmit} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <Box
+              component="form"
+              onSubmit={handleKusumSearchSubmit}
+              sx={{ display: 'flex', gap: 1, alignItems: 'center', width: { xs: '100%', md: 420 } }}
+            >
               <TextField
                 size="small"
+                fullWidth
                 placeholder="Search district, division..."
                 value={kusumSearch}
                 onChange={(e) => setKusumSearch(e.target.value)}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Search size={18} color="#94a3b8" />
+                      <Search size={17} color="#94a3b8" />
                     </InputAdornment>
                   ),
                 }}
-                sx={{ width: { xs: 240, sm: 300 } }}
+                sx={{ flex: 1, minWidth: 0 }}
               />
-              <Button type="submit" variant="outlined" size="small" sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none' }}>
+              <Button type="submit" variant="outlined" size="small" sx={{ borderRadius: 2, fontWeight: 700, textTransform: 'none', minHeight: 40, px: 2, flexShrink: 0 }}>
                 Search
               </Button>
-            </form>
+            </Box>
           )}
 
-          <Typography variant="caption" color="text.secondary" fontWeight={600}>
+          <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ textAlign: { xs: 'left', md: 'right' } }}>
             Showing {selectedApi === 'MEDA' ? medaData.length : kusumData.length} of {selectedApi === 'MEDA' ? medaTotalCount : kusumTotalCount} structured rows
           </Typography>
         </Box>
 
-        {/* ==================== MEDA CREDIT NOTES TABLE ==================== */}
+        {/* ==================== MEDA CREDIT NOTES DATA ==================== */}
         {selectedApi === 'MEDA' && (
           <>
-            <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
+            {/* Mobile Card List (< md) */}
+            <Box sx={{ display: { xs: 'block', md: 'none' }, p: 1.5 }}>
+              {medaLoading ? (
+                <Box sx={{ display: 'flex', justifyContent: 'center', py: 5 }}>
+                  <CircularProgress size={26} color="success" />
+                </Box>
+              ) : medaData.length === 0 ? (
+                <Stack alignItems="center" spacing={1} sx={{ py: 5, px: 2, textAlign: 'center', color: '#64748b' }}>
+                  <Database size={32} color="#94a3b8" />
+                  <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
+                    No MEDA Credit Notes Found
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Run a MEDA sync job from the &quot;Fetch Data&quot; page to populate records.
+                  </Typography>
+                </Stack>
+              ) : (
+                <Stack spacing={1.5}>
+                  {medaData.map((row) => (
+                    <Paper
+                      key={row.id}
+                      variant="outlined"
+                      sx={{ p: 1.75, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1} sx={{ mb: 1 }}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="caption" color="#64748b" fontWeight={700}>
+                            AGREEMENT ID
+                          </Typography>
+                          <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ overflowWrap: 'anywhere' }}>
+                            {row.agreement_id}
+                          </Typography>
+                        </Box>
+                        <Chip
+                          label={row.source || row.credit_note_type || 'RE'}
+                          size="small"
+                          sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: '#ecfdf5', color: '#047857', flexShrink: 0 }}
+                        />
+                      </Stack>
+
+                      <Typography variant="body2" fontWeight={700} color="#334155" sx={{ mb: 1, overflowWrap: 'anywhere' }}>
+                        {row.generator_name || '-'}
+                      </Typography>
+
+                      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 1 }}>
+                        <Box sx={{ bgcolor: '#ffffff', p: 1, borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                          <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.65rem', display: 'block' }}>
+                            kWh UNIT
+                          </Typography>
+                          <Typography variant="body2" fontWeight={800} color="#0284c7">
+                            {parseFloat(row.kwh_unit || 0).toLocaleString()}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ bgcolor: '#ffffff', p: 1, borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                          <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.65rem', display: 'block' }}>
+                            CHARGES (₹)
+                          </Typography>
+                          <Typography variant="body2" fontWeight={800} color="#16a34a">
+                            ₹{parseFloat(row.kwh_charges || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </Typography>
+                        </Box>
+                      </Box>
+
+                      <Stack direction="row" justifyContent="space-between" flexWrap="wrap" gap={0.75} sx={{ fontSize: '0.75rem', color: '#64748b' }}>
+                        <span>{formatDate(row.credit_note_from_date)} &rarr; {formatDate(row.credit_note_to_date)}</span>
+                        <span>Rate: ₹{parseFloat(row.kwh_rate || 0).toFixed(4)}</span>
+                      </Stack>
+                      <Typography variant="caption" color="#64748b" sx={{ display: 'block', mt: 0.5 }}>
+                        Circle/Zone: {row.circle_name || row.zone_name || '-'}
+                      </Typography>
+                    </Paper>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+
+            {/* Desktop Table (>= md) */}
+            <TableContainer sx={{ display: { xs: 'none', md: 'block' }, maxWidth: '100%', overflowX: 'auto' }}>
               <Table sx={{ minWidth: 950 }}>
                 <TableHead>
                   <TableRow sx={{ background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)', borderBottom: '2px solid #cbd5e1' }}>
@@ -550,14 +669,98 @@ const MedaStructuredData = () => {
                 setMedaRowsPerPage(parseInt(e.target.value, 10));
                 setMedaPage(0);
               }}
+              sx={{
+                '.MuiTablePagination-toolbar': {
+                  flexWrap: 'wrap',
+                  justifyContent: { xs: 'center', sm: 'flex-end' },
+                  px: { xs: 1, sm: 2 },
+                  gap: 0.5,
+                },
+                '.MuiTablePagination-spacer': {
+                  display: { xs: 'none', sm: 'block' },
+                },
+              }}
             />
           </>
         )}
 
-        {/* ==================== KUSUM DISTRICT DATA TABLE ==================== */}
+        {/* ==================== KUSUM DISTRICT DATA ==================== */}
         {selectedApi === 'KUSUM' && (
           <>
-            <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
+            {/* Mobile Card List (< md) */}
+            <Box sx={{ display: { xs: 'block', md: 'none' }, p: 1.5 }}>
+              {kusumLoading ? (
+                <Box sx={{ display: 'flex', justifyContent: 'center', py: 5 }}>
+                  <CircularProgress size={26} color="warning" />
+                </Box>
+              ) : kusumData.length === 0 ? (
+                <Stack alignItems="center" spacing={1} sx={{ py: 5, px: 2, textAlign: 'center', color: '#64748b' }}>
+                  <SunMedium size={32} color="#94a3b8" />
+                  <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
+                    No KUSUM District Data Found
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Run a KUSUM sync job from the &quot;Fetch Data&quot; page to populate live records.
+                  </Typography>
+                </Stack>
+              ) : (
+                <Stack spacing={1.5}>
+                  {kusumData.map((row) => (
+                    <Paper
+                      key={row.id}
+                      variant="outlined"
+                      sx={{ p: 1.75, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1} sx={{ mb: 1 }}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
+                            {row.district}
+                          </Typography>
+                          <Typography variant="caption" color="#64748b" fontWeight={600}>
+                            Division: {row.division || '-'}
+                          </Typography>
+                        </Box>
+                        <Chip
+                          label={row.scheme_type}
+                          size="small"
+                          sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: '#fef3c7', color: '#b45309', flexShrink: 0 }}
+                        />
+                      </Stack>
+
+                      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
+                        <Box sx={{ bgcolor: '#ffffff', p: 1, borderRadius: 2, border: '1px solid #e2e8f0', textAlign: 'center' }}>
+                          <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.62rem', display: 'block' }}>
+                            PAID
+                          </Typography>
+                          <Typography variant="body2" fontWeight={800} color="#0284c7">
+                            {Number(row.beneficiaries_paid).toLocaleString()}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ bgcolor: '#ffffff', p: 1, borderRadius: 2, border: '1px solid #e2e8f0', textAlign: 'center' }}>
+                          <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.62rem', display: 'block' }}>
+                            SELECTED
+                          </Typography>
+                          <Typography variant="body2" fontWeight={800} color="#7c3aed">
+                            {Number(row.beneficiaries_selected_by_suppliers).toLocaleString()}
+                          </Typography>
+                        </Box>
+                        <Box sx={{ bgcolor: '#ffffff', p: 1, borderRadius: 2, border: '1px solid #e2e8f0', textAlign: 'center' }}>
+                          <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.62rem', display: 'block' }}>
+                            PUMPS
+                          </Typography>
+                          <Typography variant="body2" fontWeight={800} color="#16a34a">
+                            {Number(row.number_of_established_pumps).toLocaleString()}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Paper>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+
+            {/* Desktop Table (>= md) */}
+            <TableContainer sx={{ display: { xs: 'none', md: 'block' }, maxWidth: '100%', overflowX: 'auto' }}>
               <Table sx={{ minWidth: 850 }}>
                 <TableHead>
                   <TableRow sx={{ background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)', borderBottom: '2px solid #cbd5e1' }}>
@@ -624,6 +827,17 @@ const MedaStructuredData = () => {
               onRowsPerPageChange={(e) => {
                 setKusumRowsPerPage(parseInt(e.target.value, 10));
                 setKusumPage(0);
+              }}
+              sx={{
+                '.MuiTablePagination-toolbar': {
+                  flexWrap: 'wrap',
+                  justifyContent: { xs: 'center', sm: 'flex-end' },
+                  px: { xs: 1, sm: 2 },
+                  gap: 0.5,
+                },
+                '.MuiTablePagination-spacer': {
+                  display: { xs: 'none', sm: 'block' },
+                },
               }}
             />
           </>

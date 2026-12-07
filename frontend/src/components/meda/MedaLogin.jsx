@@ -7,7 +7,6 @@ import {
   Typography,
   TextField,
   Button,
-  Grid,
   Chip,
   Alert,
   CircularProgress,
@@ -244,15 +243,15 @@ const MedaLogin = ({ onConnectionChange }) => {
   const isCurrentConnected = activeStatus.is_connected;
 
   return (
-    <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
+    <Box sx={{ width: '100%', maxWidth: '100%', overflowX: 'hidden', p: { xs: 1, sm: 1.5, md: 2 }, pb: { xs: 6, md: 8 } }}>
       
       {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 3, md: 3.5 },
-          mb: 3.5,
-          borderRadius: 4,
+          p: { xs: 2, sm: 3, md: 3.5 },
+          mb: { xs: 2.5, md: 3.5 },
+          borderRadius: { xs: 3, md: 4 },
           background: selectedApi === 'MEDA'
             ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)'
             : 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #d97706 100%)',
@@ -270,14 +269,14 @@ const MedaLogin = ({ onConnectionChange }) => {
           direction={{ xs: 'column', md: 'row' }} 
           justifyContent="space-between" 
           alignItems={{ xs: 'flex-start', md: 'center' }} 
-          spacing={2.5} 
+          spacing={{ xs: 2, md: 2.5 }} 
           width="100%"
         >
-          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.2 }}>
+          <Box sx={{ zIndex: 1, flex: 1, minWidth: 0, pr: { md: 3 } }}>
+            <Stack direction="row" alignItems="center" spacing={1.25} flexWrap="wrap" useFlexGap sx={{ mb: 1.2 }}>
               <Box 
                 sx={{
-                  p: 1,
+                  p: { xs: 0.85, sm: 1 },
                   borderRadius: 2,
                   background: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.25)',
                   border: selectedApi === 'MEDA' ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid rgba(245, 158, 11, 0.45)',
@@ -285,9 +284,10 @@ const MedaLogin = ({ onConnectionChange }) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24',
+                  flexShrink: 0,
                 }}
               >
-                {selectedApi === 'MEDA' ? <Plug size={22} /> : <SunMedium size={22} />}
+                {selectedApi === 'MEDA' ? <Plug size={20} /> : <SunMedium size={20} />}
               </Box>
               <Chip 
                 icon={<Sparkles size={13} style={{ color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24' }} />}
@@ -298,7 +298,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                   color: selectedApi === 'MEDA' ? '#34d399 !important' : '#fbbf24 !important', 
                   border: selectedApi === 'MEDA' ? '1px solid rgba(52, 211, 153, 0.4)' : '1px solid rgba(251, 191, 36, 0.4)',
                   fontWeight: 800,
-                  fontSize: '0.72rem',
+                  fontSize: { xs: '0.68rem', sm: '0.72rem' },
                   letterSpacing: '0.5px'
                 }} 
               />
@@ -311,14 +311,15 @@ const MedaLogin = ({ onConnectionChange }) => {
                 letterSpacing: '-0.5px', 
                 color: '#ffffff !important', 
                 mb: 0.8, 
-                fontSize: { xs: '1.35rem', sm: '1.65rem', md: '1.85rem' } 
+                fontSize: { xs: '1.25rem', sm: '1.6rem', md: '1.85rem' },
+                lineHeight: 1.25,
               }}
             >
               {selectedApi === 'MEDA' ? 'MEDA API Gateway (Mahadiscom)' : 'KUSUM API Gateway (Mahaurja)'}
             </Typography>
             <Typography 
               variant="body2" 
-              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}
+              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: { xs: '0.82rem', sm: '0.9rem' }, opacity: 0.9 }}
             >
               {selectedApi === 'MEDA'
                 ? 'Connect Django backend securely to Mahadiscom MEDA API. Requires Static Token, User ID, and Password.'
@@ -330,7 +331,7 @@ const MedaLogin = ({ onConnectionChange }) => {
             direction="row" 
             spacing={1.5} 
             alignItems="center" 
-            sx={{ zIndex: 1, ml: { md: 'auto' }, flexShrink: 0 }}
+            sx={{ zIndex: 1, ml: { md: 'auto' }, flexShrink: 0, width: { xs: '100%', sm: 'auto' } }}
           >
             {isCurrentConnected ? (
               <Chip
@@ -341,8 +342,8 @@ const MedaLogin = ({ onConnectionChange }) => {
                   color: '#34d399 !important', 
                   border: '1px solid rgba(52, 211, 153, 0.5)',
                   fontWeight: 800,
-                  fontSize: '0.78rem',
-                  py: 2,
+                  fontSize: { xs: '0.72rem', sm: '0.78rem' },
+                  py: { xs: 1.6, sm: 2 },
                   px: 1,
                   borderRadius: 3,
                 }}
@@ -356,8 +357,8 @@ const MedaLogin = ({ onConnectionChange }) => {
                   color: '#f87171 !important', 
                   border: '1px solid rgba(248, 113, 113, 0.5)',
                   fontWeight: 800,
-                  fontSize: '0.78rem',
-                  py: 2,
+                  fontSize: { xs: '0.72rem', sm: '0.78rem' },
+                  py: { xs: 1.6, sm: 2 },
                   px: 1,
                   borderRadius: 3
                 }}
@@ -367,29 +368,31 @@ const MedaLogin = ({ onConnectionChange }) => {
         </Stack>
       </Paper>
 
-      {/* 🧭 API SELECTOR SWITCHER (TAB BAR) */}
+      {/* 🧭 API SELECTOR SWITCHER (RESPONSIVE TAB BAR) */}
       <Paper
         elevation={0}
         sx={{
-          mb: 3.5,
-          p: 0.8,
-          borderRadius: 3.5,
+          mb: { xs: 2.5, md: 3.5 },
+          p: { xs: 0.75, sm: 0.9 },
+          borderRadius: { xs: 3, md: 3.5 },
           border: '1.5px solid #e2e8f0',
           bgcolor: '#ffffff',
           display: 'flex',
-          gap: 1.5
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: { xs: 1, sm: 1.5 }
         }}
       >
         <Button
           fullWidth
           onClick={() => setSelectedApi('MEDA')}
-          startIcon={<Plug size={18} />}
           sx={{
-            py: 1.4,
-            borderRadius: 3,
+            py: { xs: 1.25, sm: 1.4 },
+            px: { xs: 1.5, sm: 2 },
+            borderRadius: 2.5,
             fontWeight: 800,
-            fontSize: '0.92rem',
+            fontSize: { xs: '0.84rem', sm: '0.92rem' },
             textTransform: 'none',
+            justifyContent: { xs: 'space-between', sm: 'center' },
             background: selectedApi === 'MEDA'
               ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
               : 'transparent',
@@ -400,12 +403,19 @@ const MedaLogin = ({ onConnectionChange }) => {
             }
           }}
         >
-          1. MEDA API (Credit Notes) &nbsp;
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
+            <Plug size={17} style={{ flexShrink: 0 }} />
+            <Box component="span" sx={{ lineHeight: 1.25 }}>
+              1. MEDA API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes)</Box>
+            </Box>
+          </Box>
           <Chip 
             size="small" 
             label={medaStatus.is_connected ? "Connected" : "Disconnected"} 
             sx={{ 
-              height: 20, 
+              ml: { sm: 1 },
+              height: 22,
+              flexShrink: 0,
               fontSize: '0.68rem', 
               fontWeight: 800,
               bgcolor: medaStatus.is_connected ? '#dcfce7' : '#fee2e2',
@@ -417,13 +427,14 @@ const MedaLogin = ({ onConnectionChange }) => {
         <Button
           fullWidth
           onClick={() => setSelectedApi('KUSUM')}
-          startIcon={<SunMedium size={18} />}
           sx={{
-            py: 1.4,
-            borderRadius: 3,
+            py: { xs: 1.25, sm: 1.4 },
+            px: { xs: 1.5, sm: 2 },
+            borderRadius: 2.5,
             fontWeight: 800,
-            fontSize: '0.92rem',
+            fontSize: { xs: '0.84rem', sm: '0.92rem' },
             textTransform: 'none',
+            justifyContent: { xs: 'space-between', sm: 'center' },
             background: selectedApi === 'KUSUM'
               ? 'linear-gradient(135deg, #d97706 0%, #b45309 100%)'
               : 'transparent',
@@ -434,12 +445,19 @@ const MedaLogin = ({ onConnectionChange }) => {
             }
           }}
         >
-          2. KUSUM API (District Pumps) &nbsp;
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
+            <SunMedium size={17} style={{ flexShrink: 0 }} />
+            <Box component="span" sx={{ lineHeight: 1.25 }}>
+              2. KUSUM API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District Pumps)</Box>
+            </Box>
+          </Box>
           <Chip 
             size="small" 
             label={kusumStatus.is_connected ? "Connected" : "Disconnected"} 
             sx={{ 
-              height: 20, 
+              ml: { sm: 1 },
+              height: 22,
+              flexShrink: 0,
               fontSize: '0.68rem', 
               fontWeight: 800,
               bgcolor: kusumStatus.is_connected ? '#dcfce7' : '#fee2e2',
@@ -449,16 +467,23 @@ const MedaLogin = ({ onConnectionChange }) => {
         </Button>
       </Paper>
 
-      {/* 🚀 MAIN CONTENT GRID (2 Column Responsive Deck) */}
-      <Grid container spacing={3.5} width="100%">
-        
+      {/* 🚀 MAIN CONTENT GRID (Responsive 1-col Mobile / 2-col Desktop Deck) */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', lg: '7fr 5fr' },
+          gap: { xs: 2.5, md: 3.5 },
+          width: '100%',
+          alignItems: 'stretch',
+        }}
+      >
         {/* LEFT COLUMN: Credentials Form Card */}
-        <Grid item xs={12} md={7}>
+        <Box sx={{ minWidth: 0 }}>
           <Paper
             elevation={0}
             sx={{
-              p: { xs: 2.5, sm: 3.5 },
-              borderRadius: 4,
+              p: { xs: 2, sm: 3, md: 3.5 },
+              borderRadius: { xs: 3, md: 4 },
               border: '1.5px solid #e2e8f0',
               bgcolor: '#ffffff',
               boxShadow: '0 10px 30px rgba(0,0,0,0.03)',
@@ -470,21 +495,22 @@ const MedaLogin = ({ onConnectionChange }) => {
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2 }}>
               <Box 
                 sx={{ 
-                  p: 1.2, 
+                  p: { xs: 1, sm: 1.2 }, 
                   borderRadius: 2.5, 
                   bgcolor: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)', 
                   color: selectedApi === 'MEDA' ? '#10b981' : '#f59e0b',
                   display: 'flex',
-                  alignItems: 'center' 
+                  alignItems: 'center',
+                  flexShrink: 0,
                 }}
               >
                 <Key size={20} />
               </Box>
-              <Box>
-                <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem' }}>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: { xs: '1.02rem', sm: '1.15rem' } }}>
                   {selectedApi === 'MEDA' ? 'MEDA API Credentials' : 'KUSUM API Credentials'}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ display: 'block', lineHeight: 1.35 }}>
                   {selectedApi === 'MEDA'
                     ? 'Static token + Mahadiscom credentials to initialize session'
                     : 'Username + Password only (generates Bearer token)'}
@@ -497,13 +523,18 @@ const MedaLogin = ({ onConnectionChange }) => {
               severity="info" 
               icon={<Zap size={18} color={selectedApi === 'MEDA' ? "#059669" : "#d97706"} />}
               sx={{ 
-                mb: 3, 
+                mb: 2.5, 
                 borderRadius: 3, 
                 bgcolor: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)', 
                 color: selectedApi === 'MEDA' ? '#065f46' : '#92400e',
                 border: selectedApi === 'MEDA' ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid rgba(245, 158, 11, 0.25)',
                 fontWeight: 600,
-                fontSize: '0.84rem'
+                fontSize: { xs: '0.78rem', sm: '0.84rem' },
+                '& .MuiAlert-message': {
+                  overflowWrap: 'anywhere',
+                  wordBreak: 'break-word',
+                  minWidth: 0,
+                }
               }}
             >
               {selectedApi === 'MEDA'
@@ -512,7 +543,7 @@ const MedaLogin = ({ onConnectionChange }) => {
             </Alert>
 
             <form onSubmit={handleConnect} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <Stack spacing={2.5}>
+              <Stack spacing={2.25}>
                 
                 {/* MEDA ONLY: Static Token Field */}
                 {selectedApi === 'MEDA' && (
@@ -614,18 +645,20 @@ const MedaLogin = ({ onConnectionChange }) => {
                 </Box>
 
                 {/* Action Buttons */}
-                <Stack direction="row" spacing={2} sx={{ pt: 1.5 }}>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ pt: 1 }}>
                   <Button
                     type="submit"
                     variant="contained"
                     disabled={loading || disconnectLoading}
                     startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <Plug size={18} />}
                     sx={{ 
-                      flex: 1, 
-                      py: 1.4, 
+                      flex: { sm: 1 },
+                      width: { xs: '100%', sm: 'auto' },
+                      minHeight: 46,
+                      py: 1.3, 
                       borderRadius: 3, 
                       fontWeight: 800,
-                      fontSize: '0.92rem',
+                      fontSize: { xs: '0.88rem', sm: '0.92rem' },
                       textTransform: 'none',
                       background: selectedApi === 'MEDA'
                         ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
@@ -649,7 +682,9 @@ const MedaLogin = ({ onConnectionChange }) => {
                       disabled={loading || disconnectLoading}
                       startIcon={disconnectLoading ? <CircularProgress size={18} color="inherit" /> : <Unplug size={18} />}
                       sx={{ 
-                        py: 1.4, 
+                        width: { xs: '100%', sm: 'auto' },
+                        minHeight: 46,
+                        py: 1.3, 
                         px: 3, 
                         borderRadius: 3, 
                         fontWeight: 700,
@@ -665,15 +700,15 @@ const MedaLogin = ({ onConnectionChange }) => {
               </Stack>
             </form>
           </Paper>
-        </Grid>
+        </Box>
 
         {/* RIGHT COLUMN: Session Status Deck */}
-        <Grid item xs={12} md={5}>
+        <Box sx={{ minWidth: 0 }}>
           <Paper
             elevation={0}
             sx={{
-              p: { xs: 2.5, sm: 3.5 },
-              borderRadius: 4,
+              p: { xs: 2, sm: 3, md: 3.5 },
+              borderRadius: { xs: 3, md: 4 },
               border: '1.5px solid #e2e8f0',
               bgcolor: '#ffffff',
               boxShadow: '0 10px 30px rgba(0,0,0,0.03)',
@@ -687,21 +722,22 @@ const MedaLogin = ({ onConnectionChange }) => {
               <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2.5 }}>
                 <Box 
                   sx={{ 
-                    p: 1.2, 
+                    p: { xs: 1, sm: 1.2 }, 
                     borderRadius: 2.5, 
                     bgcolor: 'rgba(2, 132, 199, 0.1)', 
                     color: '#0284c7',
                     display: 'flex',
-                    alignItems: 'center' 
+                    alignItems: 'center',
+                    flexShrink: 0,
                   }}
                 >
                   <Activity size={20} />
                 </Box>
-                <Box>
-                  <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem' }}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: { xs: '1.02rem', sm: '1.15rem' } }}>
                     {selectedApi} Live Status
                   </Typography>
-                  <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                  <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ display: 'block', lineHeight: 1.35 }}>
                     Active session token and server synchronization state
                   </Typography>
                 </Box>
@@ -712,9 +748,9 @@ const MedaLogin = ({ onConnectionChange }) => {
                   <CircularProgress size={36} sx={{ color: '#0284c7' }} />
                 </Box>
               ) : (
-                <Stack spacing={2}>
+                <Stack spacing={1.75}>
                   {/* Item 1: Connection Status */}
-                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                  <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
                       GATEWAY STATE
                     </Typography>
@@ -724,6 +760,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                           width: 10, 
                           height: 10, 
                           borderRadius: '50%', 
+                          flexShrink: 0,
                           bgcolor: isCurrentConnected ? '#10b981' : '#ef4444',
                           boxShadow: isCurrentConnected ? '0 0 8px #10b981' : 'none'
                         }} 
@@ -735,31 +772,42 @@ const MedaLogin = ({ onConnectionChange }) => {
                   </Paper>
 
                   {/* Item 2: User Identity */}
-                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                  <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
                       AUTHENTICATED ACCOUNT
                     </Typography>
-                    <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mt: 0.5, fontSize: '0.95rem' }}>
+                    <Typography
+                      variant="subtitle2"
+                      fontWeight={800}
+                      color="#0f172a"
+                      sx={{ mt: 0.5, fontSize: '0.95rem', overflowWrap: 'anywhere' }}
+                    >
                       {(selectedApi === 'MEDA' ? medaStatus.user_id : kusumStatus.username) || 'No active session'}
                     </Typography>
                   </Paper>
 
                   {/* Item 3: Last Login Time */}
-                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                  <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
                       LAST AUTHENTICATION TIMESTAMP
                     </Typography>
-                    <Typography variant="body2" fontWeight={600} color="#334155" sx={{ mt: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Clock size={15} color="#0284c7" /> {formatDate(activeStatus.last_login_time)}
+                    <Typography variant="body2" fontWeight={600} color="#334155" sx={{ mt: 0.5, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                      <Clock size={15} color="#0284c7" style={{ flexShrink: 0 }} /> {formatDate(activeStatus.last_login_time)}
                     </Typography>
                   </Paper>
 
                   {/* Item 4: Token Status & Expiry */}
-                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
+                  <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
                       TOKEN LIFECYCLE
                     </Typography>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: 0.8 }}>
+                    <Stack
+                      direction={{ xs: 'column', sm: 'row' }}
+                      justifyContent="space-between"
+                      alignItems={{ xs: 'flex-start', sm: 'center' }}
+                      spacing={1}
+                      sx={{ mt: 0.8 }}
+                    >
                       <Chip
                         label={activeStatus.token_status || 'Inactive'}
                         size="small"
@@ -770,7 +818,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                           fontSize: '0.72rem'
                         }}
                       />
-                      <Typography variant="caption" color="#64748b" fontWeight={600}>
+                      <Typography variant="caption" color="#64748b" fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>
                         Exp: {formatDate(activeStatus.token_expiry)}
                       </Typography>
                     </Stack>
@@ -782,10 +830,12 @@ const MedaLogin = ({ onConnectionChange }) => {
             {/* Quick Action Footer Button */}
             {isCurrentConnected && (
               <Button
+                fullWidth
                 variant="contained"
                 onClick={() => navigate('/meda/fetch')}
                 sx={{ 
                   mt: 3, 
+                  minHeight: 46,
                   py: 1.3,
                   borderRadius: 3, 
                   background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
@@ -800,8 +850,8 @@ const MedaLogin = ({ onConnectionChange }) => {
               </Button>
             )}
           </Paper>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
       {/* Snackbar Notification Alert */}
       <Snackbar
