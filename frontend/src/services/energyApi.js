@@ -122,7 +122,23 @@ export const normalizeApiResponse = (data) => {
   return data;
 };
 
+const ANALYTICS_TTL_MS = 20000;
+const analyticsCache = new Map();
+const analyticsInFlight = new Map();
+
+const invalidateAnalyticsCache = (energyType) => {
+  if (energyType) {
+    analyticsCache.delete(energyType);
+    analyticsInFlight.delete(energyType);
+  } else {
+    analyticsCache.clear();
+    analyticsInFlight.clear();
+  }
+};
+
 export const energyApi = {
+  invalidateAnalyticsCache,
+
   /**
    * Triggers the download of the blank Excel template.
    */
@@ -139,10 +155,11 @@ export const energyApi = {
   uploadExcel: async (energyType, file) => {
     const formData = new FormData();
     formData.append('file', file);
-    
+
     // Do not set explicit 'Content-Type': 'multipart/form-data' header;
     // let Axios and the browser generate the header automatically along with the boundary string.
     const response = await energyAxios.post(`/upload/${energyType}/`, formData);
+    invalidateAnalyticsCache();
     return normalizeApiResponse(response.data);
   },
 
@@ -166,10 +183,36 @@ export const energyApi = {
 
   /**
    * Fetches aggregated analytics for the selected energy type.
+   * Deduplicates concurrent requests and caches briefly to avoid redundant DB scans.
    */
-  getAnalytics: async (energyType) => {
-    const response = await energyAxios.get(`/analytics/${energyType}/`);
-    return normalizeApiResponse(response.data);
+  getAnalytics: (energyType, { force = false } = {}) => {
+    if (!force) {
+      const cached = analyticsCache.get(energyType);
+      if (cached && Date.now() < cached.expiresAt) {
+        return Promise.resolve(cached.data);
+      }
+      const pending = analyticsInFlight.get(energyType);
+      if (pending) {
+        return pending;
+      }
+    }
+
+    const req = energyAxios
+      .get(`/analytics/${energyType}/`)
+      .then((response) => {
+        const normalized = normalizeApiResponse(response.data);
+        analyticsCache.set(energyType, {
+          data: normalized,
+          expiresAt: Date.now() + ANALYTICS_TTL_MS,
+        });
+        return normalized;
+      })
+      .finally(() => {
+        analyticsInFlight.delete(energyType);
+      });
+
+    analyticsInFlight.set(energyType, req);
+    return req;
   },
 };
 

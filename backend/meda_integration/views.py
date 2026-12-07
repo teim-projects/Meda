@@ -304,7 +304,7 @@ class ApiSyncJobViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['id', 'created_at', 'status', 'total_records']
 
     def get_queryset(self):
-        qs = ApiSyncJob.objects.all().order_by('-created_at')
+        qs = ApiSyncJob.objects.select_related('created_by').order_by('-created_at')
         api_source = self.request.query_params.get('api_source')
         if api_source and api_source.upper() != 'ALL':
             qs = qs.filter(api_source__iexact=api_source)
@@ -323,7 +323,7 @@ class ApiRequestLogViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['id', 'created_at', 'response_status', 'response_time']
 
     def get_queryset(self):
-        qs = ApiRequestLog.objects.all().order_by('-created_at')
+        qs = ApiRequestLog.objects.select_related('sync_job').order_by('-created_at')
         api_source = self.request.query_params.get('api_source')
         if api_source and api_source.upper() != 'ALL':
             qs = qs.filter(api_source__iexact=api_source)
@@ -342,7 +342,7 @@ class ApiRawRecordViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['id', 'created_at', 'month', 'processed']
 
     def get_queryset(self):
-        qs = ApiRawRecord.objects.all().order_by('-created_at')
+        qs = ApiRawRecord.objects.select_related('request_log').order_by('-created_at')
         api_source = self.request.query_params.get('api_source')
         if api_source and api_source.upper() != 'ALL':
             qs = qs.filter(api_source__iexact=api_source)

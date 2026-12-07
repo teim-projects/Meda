@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Users, 
-  UserPlus, 
-  FolderPlus, 
-  Search, 
-  Filter, 
-  RefreshCw, 
-  Phone, 
-  Mail, 
-  CheckCircle2, 
+import {
+  Users,
+  UserPlus,
+  FolderPlus,
+  Search,
+  Filter,
+  RefreshCw,
+  Phone,
+  Mail,
+  CheckCircle2,
   XCircle,
   Briefcase,
   Layers,
@@ -90,7 +90,7 @@ const Accounts = () => {
       const token = localStorage.getItem('token');
       const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
       await axios.delete(`${API_BASE_URL}/api/accounts/categories/${catId}/`, config);
-      
+
       setCategories((prev) => prev.filter((c) => c.id !== catId));
       if (selectedCategory === String(catId)) {
         setSelectedCategory('ALL');
@@ -141,15 +141,15 @@ const Accounts = () => {
   };
 
   const filteredStaff = staffList.filter((staff) => {
-    const matchesSearch = 
+    const matchesSearch =
       staff.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       staff.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       staff.role?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       staff.category_name?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const sCatId = typeof staff.category === 'object' ? staff.category?.id : staff.category;
-    const matchesCategory = 
-      selectedCategory === 'ALL' || 
+    const matchesCategory =
+      selectedCategory === 'ALL' ||
       String(sCatId) === String(selectedCategory) ||
       staff.category_name === categories.find(c => String(c.id) === String(selectedCategory))?.name;
 
@@ -172,16 +172,16 @@ const Accounts = () => {
 
         {/* Top Right Actions */}
         <div className="ah-actions">
-          <button 
-            className="btn-outline-green" 
+          <button
+            className="btn-outline-green"
             onClick={() => setIsCategoryModalOpen(true)}
           >
             <FolderPlus size={16} />
             <span>Add Category</span>
           </button>
 
-          <button 
-            className="btn-primary" 
+          <button
+            className="btn-primary"
             onClick={() => setIsStaffModalOpen(true)}
           >
             <UserPlus size={16} />
@@ -196,18 +196,18 @@ const Accounts = () => {
           <Layers size={15} color="#10b981" /> <span>Categories ({categories.length}):</span>
         </div>
         <div className="category-pills">
-          <button 
+          <button
             className={`cat-pill ${selectedCategory === 'ALL' ? 'active' : ''}`}
             onClick={() => setSelectedCategory('ALL')}
           >
             All Staff ({staffList.length})
           </button>
           {categories.map((cat) => (
-            <div 
-              key={cat.id} 
+            <div
+              key={cat.id}
               className={`cat-pill-item ${selectedCategory === String(cat.id) ? 'active' : ''}`}
             >
-              <button 
+              <button
                 className="cat-pill-btn"
                 onClick={() => setSelectedCategory(String(cat.id))}
               >
@@ -215,15 +215,15 @@ const Accounts = () => {
                 <span className="cat-count">({getCategoryStaffCount(cat.id, cat.name)})</span>
               </button>
               <div className="cat-pill-actions">
-                <button 
-                  className="cat-act-icon edit" 
+                <button
+                  className="cat-act-icon edit"
                   onClick={(e) => handleEditCategoryClick(cat, e)}
                   title={`Edit category "${cat.name}"`}
                 >
                   <Edit size={12} />
                 </button>
-                <button 
-                  className="cat-act-icon delete" 
+                <button
+                  className="cat-act-icon delete"
                   onClick={(e) => handleDeleteCategory(cat.id, cat.name, e)}
                   title={`Delete category "${cat.name}"`}
                 >
@@ -239,9 +239,9 @@ const Accounts = () => {
       <div className="table-toolbar light-card">
         <div className="search-filter-box">
           <Search size={16} className="sf-icon" />
-          <input 
-            type="text" 
-            placeholder="Search staff by name, email, designation..." 
+          <input
+            type="text"
+            placeholder="Search staff by name, email, designation..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="input-field sf-input"
@@ -251,7 +251,7 @@ const Accounts = () => {
         <div className="toolbar-controls">
           <div className="filter-dropdown-wrap">
             <Filter size={15} className="fd-icon" />
-            <select 
+            <select
               className="select-filter"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -337,16 +337,16 @@ const Accounts = () => {
 
                     <td className="text-right">
                       <div className="action-buttons-cell">
-                        <button 
-                          className="btn-action edit" 
+                        <button
+                          className="btn-action edit"
                           onClick={() => handleEditClick(staff)}
                           title="Edit Staff Details"
                         >
                           <Edit size={14} />
                         </button>
 
-                        <button 
-                          className="btn-action danger" 
+                        <button
+                          className="btn-action danger"
                           onClick={() => handleDeleteStaff(staff.id)}
                           title="Remove Staff Member"
                         >
@@ -363,7 +363,7 @@ const Accounts = () => {
       </div>
 
       {/* Popups / Modals */}
-      <AddCategoryModal 
+      <AddCategoryModal
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
         onCategoryAdded={handleCategoryAdded}
@@ -376,7 +376,7 @@ const Accounts = () => {
         category={editingCategory}
       />
 
-      <AddStaffModal 
+      <AddStaffModal
         isOpen={isStaffModalOpen}
         onClose={() => setIsStaffModalOpen(false)}
         onStaffAdded={handleStaffAdded}

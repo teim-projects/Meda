@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import datetime
 import openpyxl
 from decimal import Decimal
@@ -10,7 +11,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
 
+from config.cache_utils import safe_cache_get, safe_cache_set
 from .models import Biomass, Bagasse, MSW, SHP, GovtSolarization, SolarGrid, SolarKusum, Wind, MSKVY
+from .signals import invalidate_energy_analytics_cache
 
 # Dynamic maps for energy types, including model references and exact header mapping
 CONFIG_MAP = {
@@ -702,7 +705,7 @@ class UploadExcelView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        success_count = 0
+        pending_records = []
         failed_rows = []
 
         # Process each data row starting after detected header row
@@ -745,15 +748,39 @@ class UploadExcelView(APIView):
 
                 # Only save record if row contained at least one non-empty value
                 if has_some_data:
-                    with transaction.atomic():
-                        model.objects.create(**record_data)
-                    success_count += 1
+                    pending_records.append((r_idx, record_data))
             except Exception as e:
                 failed_rows.append({
                     "row_number": r_idx,
                     "error": str(e),
                     "data": {k: str(v) for k, v in record_data.items()}
                 })
+
+        success_count = 0
+        if pending_records:
+            try:
+                with transaction.atomic():
+                    model.objects.bulk_create(
+                        [model(**rd) for _, rd in pending_records],
+                        batch_size=500,
+                    )
+                success_count = len(pending_records)
+            except Exception:
+                # Fallback to per-row savepoints so partial valid rows still save and bad rows are reported
+                for r_idx, rd in pending_records:
+                    try:
+                        with transaction.atomic():
+                            model.objects.create(**rd)
+                        success_count += 1
+                    except Exception as e:
+                        failed_rows.append({
+                            "row_number": r_idx,
+                            "error": str(e),
+                            "data": {k: str(v) for k, v in rd.items()}
+                        })
+
+        if success_count > 0:
+            invalidate_energy_analytics_cache(model)
 
         if success_count == 0:
             error_msg = "0 records were saved into the database."
@@ -847,8 +874,11 @@ class EnergyAnalyticsView(APIView):
         config = CONFIG_MAP[resolved_type]
         model = config['model']
 
-        total_projects = model.objects.count()
-        
+        cache_key = f'energy_analytics:{resolved_type}'
+        cached_payload = safe_cache_get(cache_key)
+        if cached_payload is not None:
+            return Response({**cached_payload, 'energy_type': energy_type}, status=status.HTTP_200_OK)
+
         mw_field = next((f.name for f in model._meta.fields if f.name in ('capacity_mw', 'commissioned_capacity_mw', 'installed_capacity_mw')), None)
         kw_field = next((f.name for f in model._meta.fields if f.name in ('capacity_kw', 'commissioned_capacity_kw')), None)
         date_field = next((f.name for f in model._meta.fields if f.name in ('standardized_date', 'date_of_commissioned', 'commissioned_date', 'commission_date', 'date_of_commissioning')), None)
@@ -856,76 +886,144 @@ class EnergyAnalyticsView(APIView):
         has_district = any(f.name == 'district' for f in model._meta.fields)
         has_division = any(f.name == 'division' for f in model._meta.fields)
         has_type = any(f.name == 'type' for f in model._meta.fields)
+        has_source = any(f.name == 'source' for f in model._meta.fields)
 
-        agg = {}
+        # Query 1: single aggregate for row count + MW/kW totals
+        agg = {'total_projects': models.Count('id')}
         if mw_field:
             agg['total_mw'] = models.Sum(mw_field)
         if kw_field:
             agg['total_kw'] = models.Sum(kw_field)
 
-        agg_res = model.objects.aggregate(**agg) if agg else {}
+        agg_res = model.objects.aggregate(**agg)
+        total_projects = int(agg_res.get('total_projects') or 0)
         total_mw = float(agg_res.get('total_mw') or 0.0)
         total_kw = float(agg_res.get('total_kw') or 0.0)
 
-        # Type breakdown (e.g. for Solar Kusum: KUSUM A vs KUSUM C)
-        type_breakdown = {}
-        if has_type and mw_field:
-            for t_item in model.objects.values('type').annotate(mw=models.Sum(mw_field), count=models.Count('id')):
-                t_label = str(t_item.get('type') or 'General').strip()
-                type_breakdown[t_label] = {
-                    'type': t_label,
-                    'capacity_mw': round(float(t_item['mw'] or 0.0), 2),
-                    'count': t_item['count']
-                }
+        # Query 2: single streaming scan across needed columns for district, timeline, division, type, and source
+        scan_fields = []
+        for f in (mw_field, date_field, year_field):
+            if f and f not in scan_fields:
+                scan_fields.append(f)
+        if has_district and 'district' not in scan_fields:
+            scan_fields.append('district')
+        if has_division and 'division' not in scan_fields:
+            scan_fields.append('division')
+        if has_type and 'type' not in scan_fields:
+            scan_fields.append('type')
+        if has_source and 'source' not in scan_fields:
+            scan_fields.append('source')
 
-        # Source breakdown (e.g. for MSKVY: MSKVY 1.0 vs MSKVY 2.0)
-        source_breakdown = {}
-        has_source = any(f.name == 'source' for f in model._meta.fields)
-        if has_source and mw_field:
-            for s_item in model.objects.values('source').annotate(mw=models.Sum(mw_field), count=models.Count('id')):
-                s_label = str(s_item.get('source') or 'General').strip()
-                source_breakdown[s_label] = {
-                    'source': s_label,
-                    'capacity_mw': round(float(s_item['mw'] or 0.0), 2),
-                    'count': s_item['count']
-                }
+        raw_type_counts = {}
+        raw_source_counts = {}
+        raw_district_counts = {}
+        yearly_map = {}
+        raw_div_counts = {}
+
+        if scan_fields and total_projects > 0:
+            for r in model.objects.values(*scan_fields).iterator(chunk_size=2000):
+                mw_val_row = 0.0
+                if mw_field and r.get(mw_field) is not None:
+                    try:
+                        mw_val_row = float(r[mw_field])
+                    except (ValueError, TypeError):
+                        mw_val_row = 0.0
+
+                if has_type and mw_field:
+                    t_label = str(r.get('type') or 'General').strip()
+                    if t_label not in raw_type_counts:
+                        raw_type_counts[t_label] = {'capacity_mw': 0.0, 'count': 0}
+                    raw_type_counts[t_label]['count'] += 1
+                    raw_type_counts[t_label]['capacity_mw'] += mw_val_row
+
+                if has_source and mw_field:
+                    s_label = str(r.get('source') or 'General').strip()
+                    if s_label not in raw_source_counts:
+                        raw_source_counts[s_label] = {'capacity_mw': 0.0, 'count': 0}
+                    raw_source_counts[s_label]['count'] += 1
+                    raw_source_counts[s_label]['capacity_mw'] += mw_val_row
+
+                if has_district:
+                    raw_dist = str(r.get('district') or '').strip()
+                    if raw_dist:
+                        d_norm = raw_dist.title().rstrip(' ,;.')
+                        d_lower = d_norm.lower()
+                        if 'sambhajinagar' in d_lower or 'aurangabad' in d_lower:
+                            d_norm = 'Chhatrapati Sambhajinagar'
+                        elif 'ahmednagar' in d_lower or 'ahemadnagar' in d_lower or 'ahmadnagar' in d_lower or 'ahilyanagar' in d_lower or 'ahilya' in d_lower:
+                            d_norm = 'Ahilyanagar'
+                        elif 'osmanabad' in d_lower or 'usmanabad' in d_lower or 'dharashiv' in d_lower:
+                            d_norm = 'Dharashiv'
+                        elif d_lower in ('sangli', 'sangali'):
+                            d_norm = 'Sangli'
+                        elif d_lower in ('amravati', 'amaravati'):
+                            d_norm = 'Amravati'
+                        elif d_lower in ('nandurbar', 'nadurbar'):
+                            d_norm = 'Nandurbar'
+
+                        if d_norm not in raw_district_counts:
+                            raw_district_counts[d_norm] = {'count': 0, 'capacity_mw': 0.0}
+                        raw_district_counts[d_norm]['count'] += 1
+                        raw_district_counts[d_norm]['capacity_mw'] += mw_val_row
+
+                if (date_field or year_field) and mw_field:
+                    d_val = r.get(date_field) if date_field else None
+                    yr = None
+                    if d_val and hasattr(d_val, 'year'):
+                        yr = d_val.year
+                    elif d_val:
+                        try:
+                            yr = int(str(d_val)[:4])
+                        except (ValueError, TypeError):
+                            yr = None
+
+                    if (yr is None or not (1950 <= yr <= 2035)) and year_field:
+                        y_val = r.get(year_field)
+                        if y_val:
+                            try:
+                                match = re.search(r'\b(19\d\d|20\d\d)\b', str(y_val).strip())
+                                if match:
+                                    yr = int(match.group(1))
+                            except Exception:
+                                yr = None
+
+                    if yr and 1950 <= yr <= 2035:
+                        if yr not in yearly_map:
+                            yearly_map[yr] = {'added_mw': 0.0, 'count': 0}
+                        yearly_map[yr]['added_mw'] += mw_val_row
+                        yearly_map[yr]['count'] += 1
+
+                if has_division:
+                    raw_div = str(r.get('division') or '').strip()
+                    if raw_div:
+                        div_norm = raw_div.title()
+                        if 'chha' in div_norm.lower() or 'sambhajinagar' in div_norm.lower() or 'aurangabad' in div_norm.lower():
+                            div_norm = 'Chhatrapati Sambhajinagar'
+                        if div_norm not in raw_div_counts:
+                            raw_div_counts[div_norm] = {'count': 0, 'capacity_mw': 0.0}
+                        raw_div_counts[div_norm]['count'] += 1
+                        raw_div_counts[div_norm]['capacity_mw'] += mw_val_row
+
+        type_breakdown = {
+            t_label: {
+                'type': t_label,
+                'capacity_mw': round(stats['capacity_mw'], 2),
+                'count': stats['count'],
+            }
+            for t_label, stats in raw_type_counts.items()
+        }
+
+        source_breakdown = {
+            s_label: {
+                'source': s_label,
+                'capacity_mw': round(stats['capacity_mw'], 2),
+                'count': stats['count'],
+            }
+            for s_label, stats in raw_source_counts.items()
+        }
 
         district_data = []
         if has_district:
-            raw_district_counts = {}
-            query_fields = ['district']
-            if mw_field:
-                query_fields.append(mw_field)
-
-            for r in model.objects.values(*query_fields):
-                raw_dist = str(r.get('district') or '').strip()
-                if not raw_dist:
-                    continue
-                d_norm = raw_dist.title().rstrip(' ,;.')
-                d_lower = d_norm.lower()
-                if 'sambhajinagar' in d_lower or 'aurangabad' in d_lower:
-                    d_norm = 'Chhatrapati Sambhajinagar'
-                elif 'ahmednagar' in d_lower or 'ahemadnagar' in d_lower or 'ahmadnagar' in d_lower or 'ahilyanagar' in d_lower or 'ahilya' in d_lower:
-                    d_norm = 'Ahilyanagar'
-                elif 'osmanabad' in d_lower or 'usmanabad' in d_lower or 'dharashiv' in d_lower:
-                    d_norm = 'Dharashiv'
-                elif d_lower in ('sangli', 'sangali'):
-                    d_norm = 'Sangli'
-                elif d_lower in ('amravati', 'amaravati'):
-                    d_norm = 'Amravati'
-                elif d_lower in ('nandurbar', 'nadurbar'):
-                    d_norm = 'Nandurbar'
-                
-                if d_norm not in raw_district_counts:
-                    raw_district_counts[d_norm] = {'count': 0, 'capacity_mw': 0.0}
-                raw_district_counts[d_norm]['count'] += 1
-                if mw_field and r.get(mw_field) is not None:
-                    try:
-                        raw_district_counts[d_norm]['capacity_mw'] += float(r[mw_field])
-                    except (ValueError, TypeError):
-                        pass
-
-            # Sort by count for govt-solarization, or by capacity_mw for energy projects
             is_count_primary = resolved_type in ('govt_solarization', 'government_building_solarization')
             sorted_districts = sorted(
                 raw_district_counts.items(),
@@ -966,47 +1064,8 @@ class EnergyAnalyticsView(APIView):
                     'color': palette[idx % len(palette)]
                 })
 
-        # Timeline aggregation (Capacity over years strictly from database)
         timeline_data = []
-        if (date_field or year_field) and mw_field:
-            yearly_map = {}
-            query_fields_tl = [mw_field]
-            if date_field:
-                query_fields_tl.append(date_field)
-            if year_field and year_field != date_field:
-                query_fields_tl.append(year_field)
-
-            for r in model.objects.values(*query_fields_tl):
-                d_val = r.get(date_field) if date_field else None
-                yr = None
-                if d_val and hasattr(d_val, 'year'):
-                    yr = d_val.year
-                elif d_val:
-                    try:
-                        yr = int(str(d_val)[:4])
-                    except (ValueError, TypeError):
-                        yr = None
-
-                # Fallback to year_field if date_field was empty or out of bounds
-                if (yr is None or not (1950 <= yr <= 2035)) and year_field:
-                    y_val = r.get(year_field)
-                    if y_val:
-                        try:
-                            match = re.search(r'\b(19\d\d|20\d\d)\b', str(y_val).strip())
-                            if match:
-                                yr = int(match.group(1))
-                        except Exception:
-                            yr = None
-
-                if yr and 1950 <= yr <= 2035:
-                    if yr not in yearly_map:
-                        yearly_map[yr] = {'added_mw': 0.0, 'count': 0}
-                    try:
-                        yearly_map[yr]['added_mw'] += float(r.get(mw_field) or 0.0)
-                        yearly_map[yr]['count'] += 1
-                    except (ValueError, TypeError):
-                        pass
-
+        if yearly_map:
             cum_mw = 0.0
             cum_cnt = 0
             for yr in sorted(yearly_map.keys()):
@@ -1022,28 +1081,6 @@ class EnergyAnalyticsView(APIView):
 
         division_data = []
         if has_division:
-            raw_div_counts = {}
-            query_fields_div = ['division']
-            if mw_field:
-                query_fields_div.append(mw_field)
-            
-            for r in model.objects.values(*query_fields_div):
-                raw_div = str(r.get('division') or '').strip()
-                if not raw_div:
-                    continue
-                div_norm = raw_div.title()
-                if 'chha' in div_norm.lower() or 'sambhajinagar' in div_norm.lower() or 'aurangabad' in div_norm.lower():
-                    div_norm = 'Chhatrapati Sambhajinagar'
-                
-                if div_norm not in raw_div_counts:
-                    raw_div_counts[div_norm] = {'count': 0, 'capacity_mw': 0.0}
-                raw_div_counts[div_norm]['count'] += 1
-                if mw_field and r.get(mw_field) is not None:
-                    try:
-                        raw_div_counts[div_norm]['capacity_mw'] += float(r[mw_field])
-                    except (ValueError, TypeError):
-                        pass
-
             sorted_divisions = sorted(
                 raw_div_counts.items(),
                 key=lambda x: x[1]['capacity_mw'],
@@ -1060,7 +1097,7 @@ class EnergyAnalyticsView(APIView):
                     'percentage': pct
                 })
 
-        return Response({
+        payload = {
             'success': True,
             'energy_type': energy_type,
             'display_name': config['display_name'],
@@ -1072,5 +1109,7 @@ class EnergyAnalyticsView(APIView):
             'timeline': timeline_data,
             'types': type_breakdown,
             'sources': source_breakdown
-        }, status=status.HTTP_200_OK)
+        }
+        safe_cache_set(cache_key, payload, timeout=300)
+        return Response(payload, status=status.HTTP_200_OK)
 

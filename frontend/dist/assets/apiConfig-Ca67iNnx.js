@@ -1,0 +1,1 @@
+var e=(()=>{let e=`https://teimsafety.com`;return e.endsWith(`/`)?e.slice(0,-1):e})();export{e as t};

@@ -434,6 +434,77 @@ class EnergyTemplatesTests(TestCase):
         self.assertEqual(res_kusum['types']['KUSUM A']['capacity_mw'], 2.0)
 
 
+class EnergyAnalyticsOptimizationTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        from rest_framework.test import APIClient
+
+        cache.clear()
+        self.user = User.objects.create_superuser(
+            username='optadmin',
+            email='optadmin@example.com',
+            password='OptPassword123!'
+        )
+        self.api_client = APIClient()
+        self.api_client.force_authenticate(user=self.user)
+
+    def test_analytics_caching_query_count_and_invalidation(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        Biomass.objects.create(district='Pune', capacity_mw=Decimal('10.000'), name_of_developer='Dev 1')
+        Biomass.objects.create(district='Nagpur', capacity_mw=Decimal('5.500'), name_of_developer='Dev 2')
+        Biomass.objects.create(district='Satara', capacity_mw=Decimal('4.500'), name_of_developer='Dev 3')
+
+        url = reverse('energy-analytics', kwargs={'energy_type': 'biomass'})
+
+        # Uncached request should run in <= 2 DB queries (1 aggregate + 1 values iterator scan)
+        with CaptureQueriesContext(connection) as uncached_queries:
+            res_uncached = self.api_client.get(url)
+        self.assertEqual(res_uncached.status_code, 200)
+        self.assertLessEqual(len(uncached_queries), 2)
+        payload = res_uncached.json()
+        self.assertEqual(payload['total_projects'], 3)
+        self.assertEqual(payload['total_capacity_mw'], 20.0)
+
+        # Second request hits cache with 0 DB queries
+        with CaptureQueriesContext(connection) as cached_queries:
+            res_cached = self.api_client.get(url)
+        self.assertEqual(res_cached.status_code, 200)
+        self.assertEqual(len(cached_queries), 0)
+        self.assertEqual(res_cached.json(), payload)
+
+        # Model write invalidates cache via signal
+        Biomass.objects.create(district='Pune', capacity_mw=Decimal('2.000'), name_of_developer='Dev 4')
+        res_after_write = self.api_client.get(url)
+        self.assertEqual(res_after_write.status_code, 200)
+        self.assertEqual(res_after_write.json()['total_projects'], 4)
+        self.assertEqual(res_after_write.json()['total_capacity_mw'], 22.0)
+
+        # Excel upload also invalidates cache cleanly
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(['District', 'Capacity (MW)', 'Name of Developer'])
+        ws.append(['Kolhapur', 3.0, 'Dev 5'])
+        excel_file = io.BytesIO()
+        wb.save(excel_file)
+        excel_file.seek(0)
+        excel_file.name = 'biomass_opt.xlsx'
+
+        upload_res = self.api_client.post(
+            reverse('energy-template-upload', kwargs={'energy_type': 'biomass'}),
+            {'file': excel_file},
+        )
+        self.assertEqual(upload_res.status_code, 200)
+        self.assertTrue(upload_res.json()['success'])
+
+        res_after_upload = self.api_client.get(url)
+        self.assertEqual(res_after_upload.status_code, 200)
+        self.assertEqual(res_after_upload.json()['total_projects'], 5)
+        self.assertEqual(res_after_upload.json()['total_capacity_mw'], 25.0)
+
+
+
 
 
 

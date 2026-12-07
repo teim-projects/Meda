@@ -76,3 +76,54 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.data)
         self.assertEqual(response.data['user']['username'], 'adminuser')
+
+
+class AccountOptimizationTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.admin = User.objects.create_superuser(
+            username='opt_cat_admin',
+            email='optcat@meda.gov.in',
+            password='SecretPassword123'
+        )
+        self.client.force_authenticate(user=self.admin)
+
+        for idx in range(8):
+            cat = Category.objects.create(name=f'OptCat {idx}', description=f'Dept {idx}')
+            for s_idx in range(3):
+                Staff.objects.create(
+                    name=f'Member {idx}-{s_idx}',
+                    email=f'member_{idx}_{s_idx}@meda.gov.in',
+                    category=cat,
+                    role='Engineer',
+                    status='Active',
+                )
+
+    def test_categories_and_staff_no_n_plus_one_and_search(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as cat_queries:
+            cat_res = self.client.get('/api/accounts/categories/')
+        self.assertEqual(cat_res.status_code, status.HTTP_200_OK)
+        self.assertIsInstance(cat_res.data, list)
+        self.assertEqual(len(cat_res.data), 8)
+        self.assertEqual(cat_res.data[0]['staff_count'], 3)
+        self.assertLessEqual(len(cat_queries), 2)
+
+        cat_search = self.client.get('/api/accounts/categories/?search=OptCat 5&limit=2')
+        self.assertEqual(cat_search.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(cat_search.data), 1)
+        self.assertEqual(cat_search.data[0]['name'], 'OptCat 5')
+
+        with CaptureQueriesContext(connection) as staff_queries:
+            staff_res = self.client.get('/api/accounts/staff/')
+        self.assertEqual(staff_res.status_code, status.HTTP_200_OK)
+        self.assertIsInstance(staff_res.data, list)
+        self.assertEqual(len(staff_res.data), 24)
+        self.assertTrue(staff_res.data[0]['category_name'].startswith('OptCat'))
+        self.assertLessEqual(len(staff_queries), 2)
+
+        staff_search = self.client.get('/api/accounts/staff/?search=Member 3&limit=2')
+        self.assertEqual(staff_search.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(staff_search.data), 2)

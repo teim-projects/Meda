@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, Wind, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
+import MaharashtraGisMap from './MaharashtraGisMap';
 
 const PALETTE = [
   '#2563eb', '#1e3a8a', '#ea580c', '#4f46e5', '#059669',
@@ -625,6 +626,18 @@ export const WindDashboard = () => {
           )}
         </div>
       </div>
+
+      {/* MAHARASHTRA GIS MAP (Dynamic District-wise Wind Power Distribution) */}
+      <MaharashtraGisMap
+        districts={districts}
+        totalProjects={totalProjects}
+        totalCapacityMw={totalCapacityMw}
+        selectedDistrictName={activeBox.district}
+        onSelectDistrict={(d) => setInspectedDistrict(d)}
+        title="Maharashtra GIS Map — District-wise Wind Power Distribution"
+        countLabel="turbines"
+        mwDecimals={1}
+      />
 
       <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">

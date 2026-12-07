@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { RefreshCw, Building, Zap, Award, Layers, ChevronRight, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
+import MaharashtraGisMap from './MaharashtraGisMap';
 
 // Harmonious, distinct executive palette
 const PALETTE = [
@@ -557,6 +558,18 @@ export const GovtSolarDashboard = () => {
         </div>
 
       </div>
+
+      {/* MAHARASHTRA GIS MAP (Dynamic District-wise Government Building Solar Distribution) */}
+      <MaharashtraGisMap
+        districts={districts}
+        totalProjects={totalProjects}
+        totalCapacityMw={totalCapacityMw}
+        selectedDistrictName={activeBox.district}
+        onSelectDistrict={(d) => setInspectedDistrict(d)}
+        title="Maharashtra GIS Map — District-wise Government Building Solar Distribution"
+        primaryMetric="count"
+        mwDecimals={2}
+      />
 
       <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">

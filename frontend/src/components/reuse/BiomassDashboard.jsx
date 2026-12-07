@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, Flame, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
+import MaharashtraGisMap from './MaharashtraGisMap';
 
 const PALETTE = [
   '#2563eb', '#1e3a8a', '#ea580c', '#4f46e5', '#059669',
@@ -627,6 +628,17 @@ export const BiomassDashboard = () => {
         </div>
 
       </div>
+
+      {/* MAHARASHTRA GIS MAP (Dynamic District-wise Biomass Power Distribution) */}
+      <MaharashtraGisMap
+        districts={districts}
+        totalProjects={totalProjects}
+        totalCapacityMw={totalCapacityMw}
+        selectedDistrictName={activeBox.district}
+        onSelectDistrict={(d) => setInspectedDistrict(d)}
+        title="Maharashtra GIS Map — District-wise Biomass Power Distribution"
+        mwDecimals={2}
+      />
 
       {/* 3. AESTHETIC BOTTOM GRAPH: REGIONAL BIOMASS HUBS */}
       <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">

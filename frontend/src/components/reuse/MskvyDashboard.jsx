@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BarChart2, Sun, Zap, Award } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
+import MaharashtraGisMap from './MaharashtraGisMap';
 
 const PALETTE = [
   '#0072ff', '#0b1b7a', '#e65100', '#6a1b9a', '#d81b60',
@@ -657,6 +658,17 @@ export const MskvyDashboard = () => {
         </div>
 
       </div>
+
+      {/* MAHARASHTRA GIS MAP (Dynamic District-wise MSKVY Solar Distribution) */}
+      <MaharashtraGisMap
+        districts={districts}
+        totalProjects={totalProjects}
+        totalCapacityMw={totalMskvyMw}
+        selectedDistrictName={activeBox.district}
+        onSelectDistrict={(d) => setInspectedDistrict(d)}
+        title="Maharashtra GIS Map — District-wise MSKVY Solar Distribution"
+        mwDecimals={1}
+      />
     </div>
   );
 };

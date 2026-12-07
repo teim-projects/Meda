@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, Sun, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
+import MaharashtraGisMap from './MaharashtraGisMap';
 
 const PALETTE = [
   '#0072ff', '#0b1b7a', '#e65100', '#6a1b9a', '#d81b60',
@@ -674,6 +675,17 @@ export const SolarKusumDashboard = () => {
         </div>
 
       </div>
+
+      {/* MAHARASHTRA GIS MAP (Dynamic District-wise PM-KUSUM Solar Distribution) */}
+      <MaharashtraGisMap
+        districts={districts}
+        totalProjects={totalProjects}
+        totalCapacityMw={totalCapacityMw}
+        selectedDistrictName={activeBox.district}
+        onSelectDistrict={(d) => setInspectedDistrict(d)}
+        title="Maharashtra GIS Map — District-wise PM-KUSUM Solar Distribution"
+        mwDecimals={1}
+      />
 
       {/* 3. AESTHETIC BOTTOM GRAPH: REGIONAL KUSUM HUBS */}
       <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">

@@ -165,3 +165,67 @@ class ApiProtectionTests(TestCase):
         fake_file.seek(0)
         res = self.staff_client.post('/api/energy/upload/biomass/', {'file': fake_file}, format='multipart')
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class MedaViewSetOptimizationTests(TestCase):
+    def setUp(self):
+        from meda_integration.models import ApiSyncJob, EnergyCreditNote, KusumDistrictData
+
+        self.staff_user = User.objects.create_user(username='meda_staff', password='Password123!', is_staff=True)
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.staff_user)
+
+        for idx in range(10):
+            ApiSyncJob.objects.create(
+                api_source='MEDA',
+                from_month='01-2026',
+                to_month='02-2026',
+                status='COMPLETED',
+                total_records=idx,
+                created_by=self.staff_user,
+            )
+
+        KusumDistrictData.objects.create(
+            district='Pune',
+            division='Pune Division',
+            scheme_type='MAHAURJA-KUSUM',
+            beneficiaries_paid=120,
+            number_of_established_pumps=95,
+        )
+        KusumDistrictData.objects.create(
+            district='Nagpur',
+            division='Nagpur Division',
+            scheme_type='MAHAURJA-KUSUM',
+            beneficiaries_paid=80,
+            number_of_established_pumps=60,
+        )
+
+        EnergyCreditNote.objects.create(
+            agreement_id='AG-001',
+            nce_generator_code='NCE-101',
+            generator_name='Sahyadri Solar',
+            circle_name='Pune Circle',
+            zone_name='West Zone',
+            source='Solar',
+        )
+
+    def test_sync_jobs_no_n_plus_one_and_search_endpoints(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as job_queries:
+            res_jobs = self.client.get('/api/meda/sync-jobs/')
+        self.assertEqual(res_jobs.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_jobs.data['count'], 10)
+        # Paginated list with count + joined created_by select_related should stay <= 3 queries
+        self.assertLessEqual(len(job_queries), 3)
+
+        res_kusum = self.client.get('/api/meda/kusum/district-data/?search=Pune')
+        self.assertEqual(res_kusum.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_kusum.data['count'], 1)
+        self.assertEqual(res_kusum.data['results'][0]['district'], 'Pune')
+
+        res_credit = self.client.get('/api/meda/credit-notes/?search=Sahyadri')
+        self.assertEqual(res_credit.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_credit.data['count'], 1)
+        self.assertEqual(res_credit.data['results'][0]['agreement_id'], 'AG-001')

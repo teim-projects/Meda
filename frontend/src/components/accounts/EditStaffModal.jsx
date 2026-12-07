@@ -67,7 +67,7 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
       const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 
       const response = await axios.put(`${API_BASE_URL}/api/accounts/staff/${staff.id}/`, updatedData, config);
-      
+
       setSuccess('Staff member updated successfully!');
       setTimeout(() => {
         setSuccess('');
@@ -123,9 +123,9 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
           <div className="form-grid">
             <div className="form-group">
               <label className="form-label">Full Name *</label>
-              <input 
-                type="text" 
-                className="input-field" 
+              <input
+                type="text"
+                className="input-field"
                 placeholder="e.g. Rahul Sharma"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -136,9 +136,9 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
 
             <div className="form-group">
               <label className="form-label">Email Address *</label>
-              <input 
-                type="email" 
-                className="input-field" 
+              <input
+                type="email"
+                className="input-field"
                 placeholder="rahul@meda.in"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -148,9 +148,9 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
 
             <div className="form-group">
               <label className="form-label">Phone Number</label>
-              <input 
-                type="text" 
-                className="input-field" 
+              <input
+                type="text"
+                className="input-field"
                 placeholder="+91 98765 43210"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -159,9 +159,9 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
 
             <div className="form-group">
               <label className="form-label">Role / Designation</label>
-              <input 
-                type="text" 
-                className="input-field" 
+              <input
+                type="text"
+                className="input-field"
                 placeholder="e.g. Senior Solar Engineer"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
@@ -170,7 +170,7 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
 
             <div className="form-group">
               <label className="form-label">Assigned Category</label>
-              <select 
+              <select
                 className="input-field select"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -186,7 +186,7 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
 
             <div className="form-group">
               <label className="form-label">Status</label>
-              <select 
+              <select
                 className="input-field select"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}

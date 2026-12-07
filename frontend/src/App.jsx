@@ -1,25 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Sidebar from './components/reuse/Sidebar';
-import Dashboard from './components/reuse/Dashboard';
 import Login from './components/reuse/Login';
-import Accounts from './components/accounts/Accounts';
-import Templates from './components/templates/Templates';
-import ShowData from './components/templates/ShowData';
-import Settings from './components/settings/Settings';
-import OffGridDashboard from './components/reuse/OffGridDashboard';
-import RooftopDashboard from './components/reuse/RooftopDashboard';
-import GridConnectedDashboard from './components/reuse/GridConnectedDashboard';
-
-// MEDA Integration Page Imports
-import MedaLogin from './components/meda/MedaLogin';
-import MedaFetch from './components/meda/MedaFetch';
-import MedaSyncHistory from './components/meda/MedaSyncHistory';
-import MedaRawData from './components/meda/MedaRawData';
-import MedaApiLogs from './components/meda/MedaApiLogs';
-import MedaStructuredData from './components/meda/MedaStructuredData';
-import KusumDistrictDataView from './components/meda/KusumDistrictDataView';
 import { medaApi } from './services/medaApi';
+import { energyApi } from './services/energyApi';
+
+// Lazy-loaded layout & route pages to keep initial Login bundle tiny
+const Sidebar = lazy(() => import('./components/reuse/Sidebar'));
+const Dashboard = lazy(() => import('./components/reuse/Dashboard'));
+const Accounts = lazy(() => import('./components/accounts/Accounts'));
+const Templates = lazy(() => import('./components/templates/Templates'));
+const ShowData = lazy(() => import('./components/templates/ShowData'));
+const Settings = lazy(() => import('./components/settings/Settings'));
+
+// MEDA Integration Lazy Page Imports
+const MedaLogin = lazy(() => import('./components/meda/MedaLogin'));
+const MedaFetch = lazy(() => import('./components/meda/MedaFetch'));
+const MedaSyncHistory = lazy(() => import('./components/meda/MedaSyncHistory'));
+const MedaRawData = lazy(() => import('./components/meda/MedaRawData'));
+const MedaApiLogs = lazy(() => import('./components/meda/MedaApiLogs'));
+const MedaStructuredData = lazy(() => import('./components/meda/MedaStructuredData'));
+const KusumDistrictDataView = lazy(() => import('./components/meda/KusumDistrictDataView'));
+
+const RouteFallback = () => (
+  <div className="flex min-h-screen w-full items-center justify-center bg-slate-50 text-sm font-semibold text-slate-500">
+    Loading portal...
+  </div>
+);
 
 // Strict Protected Route Wrapper for Superuser Auth
 const ProtectedRoute = ({ children }) => {
@@ -46,6 +52,19 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isMedaConnected, setIsMedaConnected] = useState(false);
 
+  const refreshConnectionStatus = () => {
+    if (!localStorage.getItem('token')) {
+      setIsMedaConnected(false);
+      return;
+    }
+    Promise.allSettled([medaApi.getStatus(), medaApi.getKusumStatus()])
+      .then(([medaRes, kusumRes]) => {
+        const isConnected = Boolean(medaRes.value?.is_connected || kusumRes.value?.is_connected);
+        setIsMedaConnected(isConnected);
+      })
+      .catch(() => setIsMedaConnected(false));
+  };
+
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
@@ -55,22 +74,20 @@ function App() {
         console.error('Error parsing session user', e);
       }
     }
-
-    // Check MEDA & KUSUM connection status
-    Promise.allSettled([medaApi.getStatus(), medaApi.getKusumStatus()])
-      .then(([medaRes, kusumRes]) => {
-        const isConnected = Boolean(medaRes.value?.is_connected || kusumRes.value?.is_connected);
-        setIsMedaConnected(isConnected);
-      })
-      .catch(() => setIsMedaConnected(false));
+    refreshConnectionStatus();
   }, []);
 
   const handleLoginSuccess = (user) => {
     setCurrentUser(user);
+    medaApi.clearStatusCache();
+    energyApi.invalidateAnalyticsCache();
+    refreshConnectionStatus();
   };
 
   const handleLogout = () => {
     localStorage.clear();
+    medaApi.clearStatusCache();
+    energyApi.invalidateAnalyticsCache();
     setCurrentUser(null);
     setIsMedaConnected(false);
   };
@@ -85,205 +102,207 @@ function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Root Route -> Opens /login by default if unauthenticated */}
-        <Route 
-          path="/" 
-          element={<Navigate to={isAuthenticated() ? "/dashboard" : "/login"} replace />} 
-        />
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          {/* Root Route -> Opens /login by default if unauthenticated */}
+          <Route
+            path="/"
+            element={<Navigate to={isAuthenticated() ? "/dashboard" : "/login"} replace />}
+          />
 
-        {/* Public Login Route */}
-        <Route 
-          path="/login" 
-          element={
-            isAuthenticated() ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <Login onLoginSuccess={handleLoginSuccess} />
-            )
-          } 
-        />
+          {/* Public Login Route */}
+          <Route
+            path="/login"
+            element={
+              isAuthenticated() ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <Login onLoginSuccess={handleLoginSuccess} />
+              )
+            }
+          />
 
-        {/* Protected Dashboard Route */}
-        <Route 
-          path="/dashboard" 
-          element={
-            <ProtectedRoute>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <Dashboard currentUser={currentUser} />
-              </Sidebar>
-            </ProtectedRoute>
-          } 
-        />
+          {/* Protected Dashboard Route */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <Dashboard currentUser={currentUser} />
+                </Sidebar>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Navigation Shortcuts keeping all dashboard headers & category tabs active */}
-        <Route 
-          path="/off-grid" 
-          element={<Navigate to="/dashboard?tab=solar-offgrid-sum" replace />} 
-        />
-        <Route 
-          path="/rooftop" 
-          element={<Navigate to="/dashboard?tab=solar-rooftop" replace />} 
-        />
-        <Route 
-          path="/grid-connected" 
-          element={<Navigate to="/dashboard?tab=solar-grid-conn" replace />} 
-        />
+          {/* Navigation Shortcuts keeping all dashboard headers & category tabs active */}
+          <Route
+            path="/off-grid"
+            element={<Navigate to="/dashboard?tab=solar-offgrid-sum" replace />}
+          />
+          <Route
+            path="/rooftop"
+            element={<Navigate to="/dashboard?tab=solar-rooftop" replace />}
+          />
+          <Route
+            path="/grid-connected"
+            element={<Navigate to="/dashboard?tab=solar-grid-conn" replace />}
+          />
 
-        {/* Protected Accounts Route (Staff & Category Management) */}
-        <Route 
-          path="/accounts" 
-          element={
-            <ProtectedRoute>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <Accounts />
-              </Sidebar>
-            </ProtectedRoute>
-          } 
-        />
+          {/* Protected Accounts Route (Staff & Category Management) */}
+          <Route
+            path="/accounts"
+            element={
+              <ProtectedRoute>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <Accounts />
+                </Sidebar>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Protected Energy Templates Route */}
-        <Route 
-          path="/energy-templates" 
-          element={
-            <ProtectedRoute>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <Templates />
-              </Sidebar>
-            </ProtectedRoute>
-          } 
-        />
+          {/* Protected Energy Templates Route */}
+          <Route
+            path="/energy-templates"
+            element={
+              <ProtectedRoute>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <Templates />
+                </Sidebar>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Protected Energy Show Data Route */}
-        <Route 
-          path="/show-data" 
-          element={
-            <ProtectedRoute>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <ShowData />
-              </Sidebar>
-            </ProtectedRoute>
-          } 
-        />
+          {/* Protected Energy Show Data Route */}
+          <Route
+            path="/show-data"
+            element={
+              <ProtectedRoute>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <ShowData />
+                </Sidebar>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Protected Analytics Route */}
-        <Route 
-          path="/analytics" 
-          element={
-            <ProtectedRoute>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <Dashboard currentUser={currentUser} />
-              </Sidebar>
-            </ProtectedRoute>
-          } 
-        />
+          {/* Protected Analytics Route */}
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <Dashboard currentUser={currentUser} />
+                </Sidebar>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Protected Settings Route */}
-        <Route 
-          path="/settings" 
-          element={
-            <ProtectedRoute>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <Settings currentUser={currentUser} />
-              </Sidebar>
-            </ProtectedRoute>
-          } 
-        />
+          {/* Protected Settings Route */}
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <Settings currentUser={currentUser} />
+                </Sidebar>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ========================================================= */}
-        {/* MEDA INTEGRATION MODULE ROUTES                            */}
-        {/* ========================================================= */}
+          {/* ========================================================= */}
+          {/* MEDA INTEGRATION MODULE ROUTES                            */}
+          {/* ========================================================= */}
 
-        {/* 1. MEDA Login Page */}
-        <Route 
-          path="/meda/login" 
-          element={
-            <ProtectedRoute>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <MedaLogin onConnectionChange={handleMedaConnectionChange} />
-              </Sidebar>
-            </ProtectedRoute>
-          } 
-        />
+          {/* 1. MEDA Login Page */}
+          <Route
+            path="/meda/login"
+            element={
+              <ProtectedRoute>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <MedaLogin onConnectionChange={handleMedaConnectionChange} />
+                </Sidebar>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* 2. Fetch Data Page */}
-        <Route 
-          path="/meda/fetch" 
-          element={
-            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <MedaFetch />
-              </Sidebar>
-            </MedaProtectedRoute>
-          } 
-        />
+          {/* 2. Fetch Data Page */}
+          <Route
+            path="/meda/fetch"
+            element={
+              <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <MedaFetch />
+                </Sidebar>
+              </MedaProtectedRoute>
+            }
+          />
 
-        {/* 3. Sync History Page */}
-        <Route 
-          path="/meda/sync-history" 
-          element={
-            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <MedaSyncHistory />
-              </Sidebar>
-            </MedaProtectedRoute>
-          } 
-        />
+          {/* 3. Sync History Page */}
+          <Route
+            path="/meda/sync-history"
+            element={
+              <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <MedaSyncHistory />
+                </Sidebar>
+              </MedaProtectedRoute>
+            }
+          />
 
-        {/* 4. Raw Data Page */}
-        <Route 
-          path="/meda/raw-data" 
-          element={
-            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <MedaRawData />
-              </Sidebar>
-            </MedaProtectedRoute>
-          } 
-        />
+          {/* 4. Raw Data Page */}
+          <Route
+            path="/meda/raw-data"
+            element={
+              <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <MedaRawData />
+                </Sidebar>
+              </MedaProtectedRoute>
+            }
+          />
 
-        {/* 5. API Logs Page */}
-        <Route 
-          path="/meda/api-logs" 
-          element={
-            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <MedaApiLogs />
-              </Sidebar>
-            </MedaProtectedRoute>
-          } 
-        />
+          {/* 5. API Logs Page */}
+          <Route
+            path="/meda/api-logs"
+            element={
+              <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <MedaApiLogs />
+                </Sidebar>
+              </MedaProtectedRoute>
+            }
+          />
 
-        {/* 6. Structured Data Page (Both MEDA & KUSUM) */}
-        <Route 
-          path="/meda/structured-data" 
-          element={
-            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <MedaStructuredData />
-              </Sidebar>
-            </MedaProtectedRoute>
-          } 
-        />
+          {/* 6. Structured Data Page (Both MEDA & KUSUM) */}
+          <Route
+            path="/meda/structured-data"
+            element={
+              <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <MedaStructuredData />
+                </Sidebar>
+              </MedaProtectedRoute>
+            }
+          />
 
-        {/* Backward Compatibility: Kusum direct URL redirects/maps to Structured Data */}
-        <Route 
-          path="/meda/kusum-data" 
-          element={
-            <MedaProtectedRoute isMedaConnected={isMedaConnected}>
-              <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
-                <MedaStructuredData />
-              </Sidebar>
-            </MedaProtectedRoute>
-          } 
-        />
+          {/* Backward Compatibility: Kusum direct URL redirects/maps to Structured Data */}
+          <Route
+            path="/meda/kusum-data"
+            element={
+              <MedaProtectedRoute isMedaConnected={isMedaConnected}>
+                <Sidebar currentUser={currentUser} onLogout={handleLogout} isMedaConnected={isMedaConnected}>
+                  <MedaStructuredData />
+                </Sidebar>
+              </MedaProtectedRoute>
+            }
+          />
 
-        {/* Security Catch-All Wildcard Route */}
-        <Route 
-          path="*" 
-          element={<Navigate to={isAuthenticated() ? "/dashboard" : "/login"} replace />} 
-        />
-      </Routes>
+          {/* Security Catch-All Wildcard Route */}
+          <Route
+            path="*"
+            element={<Navigate to={isAuthenticated() ? "/dashboard" : "/login"} replace />}
+          />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

@@ -13,14 +13,14 @@ const medaAxios = axios.create({
 const getToken = () => {
   // Try multiple possible token keys
   const tokenKeys = ['token', 'access_token', 'jwt', 'accessToken', 'jwtToken'];
-  
+
   for (const key of tokenKeys) {
     const token = localStorage.getItem(key);
     if (token) {
       return token;
     }
   }
-  
+
   // Also try sessionStorage
   for (const key of tokenKeys) {
     const token = sessionStorage.getItem(key);
@@ -28,7 +28,7 @@ const getToken = () => {
       return token;
     }
   }
-  
+
   return null;
 };
 
@@ -91,22 +91,60 @@ medaAxios.interceptors.response.use(
   }
 );
 
+const STATUS_TTL_MS = 15000;
+const statusCache = {
+  meda: { data: null, expiresAt: 0, inFlight: null },
+  kusum: { data: null, expiresAt: 0, inFlight: null },
+};
+
+const clearStatusCache = (key) => {
+  const keys = key ? [key] : ['meda', 'kusum'];
+  keys.forEach((k) => {
+    statusCache[k].data = null;
+    statusCache[k].expiresAt = 0;
+    statusCache[k].inFlight = null;
+  });
+};
+
+const fetchCachedStatus = (key, url) => {
+  const slot = statusCache[key];
+  const now = Date.now();
+  if (slot.data && now < slot.expiresAt) {
+    return Promise.resolve(slot.data);
+  }
+  if (slot.inFlight) {
+    return slot.inFlight;
+  }
+  slot.inFlight = medaAxios
+    .get(url)
+    .then((res) => {
+      slot.data = res.data;
+      slot.expiresAt = Date.now() + STATUS_TTL_MS;
+      return res.data;
+    })
+    .finally(() => {
+      slot.inFlight = null;
+    });
+  return slot.inFlight;
+};
+
 export const medaApi = {
+  clearStatusCache,
+
   // Connection & Status endpoints
   connect: async (credentials) => {
     const res = await medaAxios.post('/auth/connect/', credentials);
+    clearStatusCache('meda');
     return res.data;
   },
 
   disconnect: async () => {
     const res = await medaAxios.post('/auth/disconnect/', {});
+    clearStatusCache('meda');
     return res.data;
   },
 
-  getStatus: async () => {
-    const res = await medaAxios.get('/auth/status/');
-    return res.data;
-  },
+  getStatus: () => fetchCachedStatus('meda', '/auth/status/'),
 
   // Fetch Data endpoint
   fetchData: async (monthRange) => {
@@ -152,18 +190,17 @@ export const medaApi = {
   // ==================== KUSUM API ENDPOINTS ====================
   connectKusum: async (credentials) => {
     const res = await medaAxios.post('/kusum/auth/connect/', credentials);
+    clearStatusCache('kusum');
     return res.data;
   },
 
   disconnectKusum: async () => {
     const res = await medaAxios.post('/kusum/auth/disconnect/', {});
+    clearStatusCache('kusum');
     return res.data;
   },
 
-  getKusumStatus: async () => {
-    const res = await medaAxios.get('/kusum/auth/status/');
-    return res.data;
-  },
+  getKusumStatus: () => fetchCachedStatus('kusum', '/kusum/auth/status/'),
 
   fetchKusumData: async () => {
     const res = await medaAxios.post('/kusum/fetch/', {});
@@ -184,10 +221,10 @@ export const debugAuth = () => {
     console.log('Token preview:', token.substring(0, 30) + '...');
     console.log('Token length:', token.length);
   }
-  
+
   // Check all localStorage keys
   console.log('All localStorage keys:', Object.keys(localStorage));
-  
+
   return { tokenExists: !!token, token };
 };
 

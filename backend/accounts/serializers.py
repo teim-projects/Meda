@@ -51,6 +51,8 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'description', 'staff_count', 'created_at']
 
     def get_staff_count(self, obj):
+        if hasattr(obj, 'staff_count_annotated'):
+            return obj.staff_count_annotated
         return obj.staff_members.count()
 
 class StaffSerializer(serializers.ModelSerializer):

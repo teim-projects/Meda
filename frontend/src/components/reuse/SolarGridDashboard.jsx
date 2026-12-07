@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, Sun, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
+import MaharashtraGisMap from './MaharashtraGisMap';
 
 const PALETTE = [
   '#2563eb', '#1e3a8a', '#ea580c', '#4f46e5', '#059669',
@@ -635,7 +636,16 @@ export const SolarGridDashboard = () => {
 
       </div>
 
-      {/* 3. AESTHETIC BOTTOM GRAPH: REGIONAL SOLAR GRID PARKS & HUBS */}
+      {/* 3. MAHARASHTRA GIS MAP (Dynamic District-wise Solar Grid Visualization) */}
+      <MaharashtraGisMap
+        districts={districts}
+        totalProjects={totalProjects}
+        totalCapacityMw={totalCapacityMw}
+        selectedDistrictName={activeBox.district}
+        onSelectDistrict={(d) => setInspectedDistrict(d)}
+      />
+
+      {/* 4. AESTHETIC BOTTOM GRAPH: REGIONAL SOLAR GRID PARKS & HUBS */}
       <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
