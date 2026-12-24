@@ -230,9 +230,10 @@ export const MskvyDashboard = () => {
   return (
     <div className="w-full bg-[#f4f7fb] p-2 sm:p-4 md:p-6 font-sans text-slate-800 antialiased space-y-6 animate-fade-in">
       
-      {/* 1. TOP 3 KPI METRIC CARDS IN ONE LINE (Executive Dark Navy matching Screenshot 2) */}
+      {/*
+      {-- 1. TOP 3 KPI METRIC CARDS IN ONE LINE (Executive Dark Navy matching Screenshot 2) --}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Card 1: Total MSKVY */}
+        {-- Card 1: Total MSKVY --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
             {Number(totalMskvyMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')}{' '}
@@ -243,7 +244,7 @@ export const MskvyDashboard = () => {
           </div>
         </div>
 
-        {/* Card 2: MSKVY 1.0 */}
+        {-- Card 2: MSKVY 1.0 --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
             {Number(mskvy1Mw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')}{' '}
@@ -254,7 +255,7 @@ export const MskvyDashboard = () => {
           </div>
         </div>
 
-        {/* Card 3: MSKVY 2.0 (Dynamic from Database) */}
+        {-- Card 3: MSKVY 2.0 (Dynamic from Database) --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
             {Number(mskvy2Mw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')}{' '}
@@ -266,13 +267,13 @@ export const MskvyDashboard = () => {
         </div>
       </div>
 
-      {/* 2. MAIN VISUALIZATION SECTION: BAR CHART + TIMELINE (LEFT 7 COLS) & DONUT CHART (RIGHT 5 COLS) */}
+      {-- 2. MAIN VISUALIZATION SECTION: BAR CHART + TIMELINE (LEFT 7 COLS) & DONUT CHART (RIGHT 5 COLS) --}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
-        {/* ===================== LEFT SIDE (7 Cols) ===================== */}
+        {-- ===================== LEFT SIDE (7 Cols) ===================== --}
         <div className="lg:col-span-7 flex flex-col gap-6">
           
-          {/* BAR CHART: District wise Installed by MW */}
+          {-- BAR CHART: District wise Installed by MW --}
           <div className="bg-white rounded-2xl border border-slate-700/80 p-5 shadow-sm flex flex-col justify-between relative">
             
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -285,7 +286,7 @@ export const MskvyDashboard = () => {
                 </p>
               </div>
 
-              {/* STATIONARY IN-PLACE BREAKDOWN INSPECTION BOX */}
+              {-- STATIONARY IN-PLACE BREAKDOWN INSPECTION BOX --}
               <div className="bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2 min-w-[210px] shadow-sm flex items-center gap-3">
                 <div
                   className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm"
@@ -309,7 +310,7 @@ export const MskvyDashboard = () => {
               </div>
             </div>
 
-            {/* Plot area */}
+            {-- Plot area --}
             {districts.length === 0 ? (
               <div className="py-16 text-center flex flex-col items-center justify-center bg-slate-50/60 rounded-xl border border-dashed border-slate-200 my-2">
                 <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
@@ -378,7 +379,7 @@ export const MskvyDashboard = () => {
                   </div>
                 </div>
 
-                {/* Rotated district labels */}
+                {-- Rotated district labels --}
                 <div className="flex items-start ml-[45px] overflow-x-auto min-h-[85px] pt-1">
                   <div className="flex items-start min-w-max px-2 gap-[11px]">
                     {districts.map((item, idx) => {
@@ -412,7 +413,7 @@ export const MskvyDashboard = () => {
             )}
           </div>
 
-          {/* TIMELINE GRAPH: Capacity Installed (MW) over years */}
+          {-- TIMELINE GRAPH: Capacity Installed (MW) over years --}
           <div className="bg-white rounded-2xl border border-slate-700/80 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-sm font-bold text-slate-900">
@@ -486,7 +487,7 @@ export const MskvyDashboard = () => {
 
         </div>
 
-        {/* ===================== RIGHT SIDE: DONUT CHART (5 Cols) ===================== */}
+        {-- ===================== RIGHT SIDE: DONUT CHART (5 Cols) ===================== --}
         <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-700/80 p-5 shadow-sm flex flex-col justify-between">
           
           <div className="text-center mb-1">
@@ -498,7 +499,7 @@ export const MskvyDashboard = () => {
             </p>
           </div>
 
-          {/* PAGINATION & VIEW TABS */}
+          {-- PAGINATION & VIEW TABS --}
           {districts.length > PAGE_SIZE && (
             <div className="flex items-center justify-between gap-1.5 my-2 px-1">
               <div className="inline-flex items-center p-1 bg-slate-100/90 rounded-xl border border-slate-200/90 shadow-xs gap-1">
@@ -603,7 +604,7 @@ export const MskvyDashboard = () => {
                     })}
                   </g>
 
-                  {/* Donut Center Hole & Dynamic Info */}
+                  {-- Donut Center Hole & Dynamic Info --}
                   <circle cx="140" cy="140" r="66" fill="#ffffff" />
                   <g className="pointer-events-none select-none">
                     <text x="140" y="125" fontSize="10" fontWeight="700" fill="#64748b" textAnchor="middle">
@@ -619,7 +620,7 @@ export const MskvyDashboard = () => {
                 </svg>
               </div>
 
-              {/* District List Breakdown */}
+              {-- District List Breakdown --}
               <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
                 {simplifiedPieItems.map((item, idx) => {
                   const isHovered = activePieHover?.title === item.district;
@@ -658,6 +659,8 @@ export const MskvyDashboard = () => {
         </div>
 
       </div>
+
+      */}
 
       {/* MAHARASHTRA GIS MAP (Dynamic District-wise MSKVY Solar Distribution) */}
       <MaharashtraGisMap

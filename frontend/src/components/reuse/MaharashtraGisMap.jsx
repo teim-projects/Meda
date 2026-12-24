@@ -110,6 +110,7 @@ export const MaharashtraGisMap = ({
   countLabel = 'projects',
   mwDecimals = 1,
   primaryMetric = 'mw', // 'mw' | 'count'
+  colorScheme = 'default', // 'default' | 'subtle' | 'bagasse' | 'biomass' | 'smallHydro'
 }) => {
   const [hoveredId, setHoveredId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -205,37 +206,117 @@ export const MaharashtraGisMap = ({
     [hoveredId, mapDistricts]
   );
 
-  // Logarithmic choropleth color scale matching dashboard bar chart metric
+  // Logarithmic choropleth color schemes mapped uniformly by scheme key
+  const MULTI_COLOR_SCHEME = {
+    badgeClass: 'text-indigo-900 bg-indigo-50 border-indigo-200',
+    accentClass: 'text-indigo-700',
+    activeDotColor: '#3730a3',
+    empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
+    tiers: [
+      { minRatio: 0, label: 'Low', fill: '#fef3c7', hover: '#fde68a', text: '#334155' },
+      { minRatio: 0.38, label: 'Moderate', fill: '#a7f3d0', hover: '#6ee7b7', text: '#1e293b' },
+      { minRatio: 0.56, label: 'High', fill: '#60a5fa', hover: '#3b82f6', text: '#0f172a' },
+      { minRatio: 0.74, label: 'Major Cluster', fill: '#be185d', hover: '#9d174d', text: '#ffffff' },
+      { minRatio: 0.88, label: 'Leading Hub', fill: '#1e1b4b', hover: '#312e81', text: '#ffffff' },
+    ],
+    innerStroke: '#cbd5e1',
+    outerStroke: '#0f172a',
+    highlightStroke: '#f59e0b',
+    dotFill: '#fbbf24',
+    dotActiveFill: '#f59e0b',
+    dotStroke: '#0f172a',
+    tooltipBg: '#1e1b4b',
+    tooltipBorder: '#a5b4fc',
+  };
+
+  const COLOR_SCHEMES = {
+    subtle: {
+      badgeClass: 'text-emerald-800 bg-emerald-50 border-emerald-200',
+      accentClass: 'text-emerald-700',
+      activeDotColor: '#059669',
+      empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
+      tiers: [
+        { minRatio: 0, label: 'Low', fill: '#e6f4ea', hover: '#cfead6', text: '#1e293b' },
+        { minRatio: 0.34, label: 'Moderate', fill: '#a7dfc0', hover: '#8fd3ad', text: '#0f172a' },
+        { minRatio: 0.58, label: 'High', fill: '#49a87d', hover: '#38946b', text: '#ffffff' },
+        { minRatio: 0.82, label: 'Leading Hub', fill: '#1b6b4c', hover: '#14553c', text: '#ffffff' },
+      ],
+      innerStroke: '#dce5df',
+      outerStroke: '#0f2e22',
+      highlightStroke: '#d97706',
+      dotFill: '#ffffff',
+      dotActiveFill: '#fef3c7',
+      dotStroke: '#0f2e22',
+      tooltipBg: '#064e3b',
+      tooltipBorder: '#6ee7b7',
+    },
+    bagasse: {
+      badgeClass: 'text-stone-800 bg-stone-100 border-stone-300',
+      accentClass: 'text-amber-800',
+      activeDotColor: '#a67546',
+      empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
+      tiers: [
+        { minRatio: 0, label: 'Low', fill: '#f6efe5', hover: '#ede2d2', text: '#334155' },
+        { minRatio: 0.45, label: 'Moderate', fill: '#e8d5b9', hover: '#dec5a1', text: '#1e293b' },
+        { minRatio: 0.62, label: 'High', fill: '#cfa978', hover: '#c29861', text: '#0f172a' },
+        { minRatio: 0.78, label: 'Major Cluster', fill: '#a67546', hover: '#926336', text: '#ffffff' },
+        { minRatio: 0.91, label: 'Leading Hub', fill: '#6b4526', hover: '#56361c', text: '#ffffff' },
+      ],
+      innerStroke: '#e5ddd3',
+      outerStroke: '#3f2a1d',
+      highlightStroke: '#0369a1',
+      dotFill: '#ffffff',
+      dotActiveFill: '#f6efe5',
+      dotStroke: '#3f2a1d',
+      tooltipBg: '#3f2a1d',
+      tooltipBorder: '#d6b88d',
+    },
+    biomass: {
+      badgeClass: 'text-teal-900 bg-teal-50 border-teal-200',
+      accentClass: 'text-teal-700',
+      activeDotColor: '#5ea39b',
+      empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
+      tiers: [
+        { minRatio: 0, label: 'Low', fill: '#edf7f6', hover: '#dff1ef', text: '#334155' },
+        { minRatio: 0.42, label: 'Moderate', fill: '#cde8e4', hover: '#baded9', text: '#1e293b' },
+        { minRatio: 0.60, label: 'High', fill: '#9ad0c9', hover: '#85c4bc', text: '#0f172a' },
+        { minRatio: 0.77, label: 'Major Cluster', fill: '#5ea39b', hover: '#4d928a', text: '#ffffff' },
+        { minRatio: 0.90, label: 'Leading Hub', fill: '#2e6b65', hover: '#245752', text: '#ffffff' },
+      ],
+      innerStroke: '#d9e7e5',
+      outerStroke: '#143835',
+      highlightStroke: '#d97706',
+      dotFill: '#ffffff',
+      dotActiveFill: '#edf7f6',
+      dotStroke: '#143835',
+      tooltipBg: '#143835',
+      tooltipBorder: '#9ad0c9',
+    },
+    smallHydro: MULTI_COLOR_SCHEME,
+    default: MULTI_COLOR_SCHEME,
+  };
+
+  const CHOROPLETH = COLOR_SCHEMES[colorScheme] || COLOR_SCHEMES.default;
+
   const getDistrictStyle = (d, isHovered, isSelected) => {
     const metricVal = primaryMetric === 'count' ? d.count : d.capacity_mw;
     if (!d.hasData || metricVal <= 0) {
       return {
-        fill: isHovered ? '#e2e8f0' : '#f1f5f9',
-        textColor: '#64748b',
+        fill: isHovered ? CHOROPLETH.empty.hover : CHOROPLETH.empty.fill,
+        textColor: CHOROPLETH.empty.text,
       };
     }
     const ratio = Math.log10(metricVal + 1) / Math.log10(maxMetric + 1);
-    if (ratio >= 0.82) {
-      return {
-        fill: isHovered || isSelected ? '#1d4ed8' : '#0e294b',
-        textColor: '#ffffff',
-      };
-    }
-    if (ratio >= 0.58) {
-      return {
-        fill: isHovered || isSelected ? '#1d4ed8' : '#2563eb',
-        textColor: '#ffffff',
-      };
-    }
-    if (ratio >= 0.34) {
-      return {
-        fill: isHovered || isSelected ? '#3b82f6' : '#60a5fa',
-        textColor: '#0f172a',
-      };
+    let tier = CHOROPLETH.tiers[0];
+    for (let i = CHOROPLETH.tiers.length - 1; i >= 0; i -= 1) {
+      if (ratio >= CHOROPLETH.tiers[i].minRatio) {
+        tier = CHOROPLETH.tiers[i];
+        break;
+      }
     }
     return {
-      fill: isHovered || isSelected ? '#93c5fd' : '#bfdbfe',
-      textColor: '#0f172a',
+      fill: isHovered || isSelected ? tier.hover : tier.fill,
+      textColor: tier.text,
     };
   };
 
@@ -277,10 +358,12 @@ export const MaharashtraGisMap = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-1.5">
-              <MapPin size={15} className="text-blue-600" />
+              <MapPin size={15} className={CHOROPLETH.accentClass} />
               <span>{title}</span>
             </h2>
-            <span className="text-[10.5px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+            <span
+              className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full border ${CHOROPLETH.badgeClass}`}
+            >
               {matchedApiRows.length} / 36 Districts Active
             </span>
           </div>
@@ -350,7 +433,7 @@ export const MaharashtraGisMap = ({
                     key={d.id}
                     d={d.path}
                     fill={fill}
-                    stroke="#cbd5e1"
+                    stroke={CHOROPLETH.innerStroke}
                     strokeWidth={0.85}
                     strokeLinejoin="round"
                     className="cursor-pointer transition-all duration-150"
@@ -368,7 +451,7 @@ export const MaharashtraGisMap = ({
               <path
                 d={MAHARASHTRA_OUTER_BORDER}
                 fill="none"
-                stroke="#0f172a"
+                stroke={CHOROPLETH.outerStroke}
                 strokeWidth={2.2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -383,7 +466,7 @@ export const MaharashtraGisMap = ({
                     key={`hl-${d.id}`}
                     d={d.path}
                     fill="none"
-                    stroke="#f59e0b"
+                    stroke={CHOROPLETH.highlightStroke}
                     strokeWidth={2.2}
                     strokeLinejoin="round"
                     className="pointer-events-none"
@@ -413,8 +496,8 @@ export const MaharashtraGisMap = ({
                         cx={d.cx}
                         cy={d.cy - 5}
                         r={isHovered || isSelected ? 3.4 : 2.3}
-                        fill={isHovered || isSelected ? '#f59e0b' : '#fbbf24'}
-                        stroke="#0f172a"
+                        fill={isHovered || isSelected ? CHOROPLETH.dotActiveFill : CHOROPLETH.dotFill}
+                        stroke={CHOROPLETH.dotStroke}
                         strokeWidth="0.6"
                       />
                     )}
@@ -461,8 +544,8 @@ export const MaharashtraGisMap = ({
                       width={tipW}
                       height={tipH}
                       rx="8"
-                      fill="#0b1b3d"
-                      stroke="#3b82f6"
+                      fill={CHOROPLETH.tooltipBg}
+                      stroke={CHOROPLETH.tooltipBorder}
                       strokeWidth="1"
                       opacity="0.96"
                     />
@@ -486,29 +569,19 @@ export const MaharashtraGisMap = ({
           <div className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 border-t border-slate-200/80 text-[11px] text-slate-600">
             <div className="flex items-center gap-3 flex-wrap">
               <span className="font-semibold text-slate-700 flex items-center gap-1">
-                <Layers size={12} className="text-blue-600" />
+                <Layers size={12} className={CHOROPLETH.accentClass} />
                 {primaryMetric === 'count' ? 'Project Scale:' : 'Capacity Scale:'}
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-xs bg-[#f1f5f9] border border-slate-300" />
+                <span className="w-3 h-3 rounded-xs border border-slate-300" style={{ backgroundColor: CHOROPLETH.empty.fill }} />
                 {primaryMetric === 'count' ? '0' : '0 MW'}
               </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-xs bg-[#bfdbfe]" />
-                Low
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-xs bg-[#60a5fa]" />
-                Moderate
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-xs bg-[#2563eb]" />
-                High
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-xs bg-[#0e294b]" />
-                Leading Hub
-              </span>
+              {CHOROPLETH.tiers.map((t) => (
+                <span key={t.label} className="inline-flex items-center gap-1">
+                  <span className="w-3 h-3 rounded-xs border border-slate-300/60" style={{ backgroundColor: t.fill }} />
+                  {t.label}
+                </span>
+              ))}
             </div>
             <span className="text-[10.5px] text-slate-500">
               Hover or click any district to inspect

@@ -258,8 +258,48 @@ const Dashboard = ({ currentUser }) => {
     (kusumSummary.rawCount || 0) +
     (mskvySummary.rawCount || 0);
 
+  const scrollerCardRef = useRef(null);
+  const solarBtnRef = useRef(null);
+  const [solarMenuOpen, setSolarMenuOpen] = useState(false);
+  const [solarMenuPos, setSolarMenuPos] = useState({ left: 120 });
+
+  useEffect(() => {
+    if (!solarMenuOpen) return;
+    const handleOutside = (e) => {
+      if (
+        solarBtnRef.current?.contains(e.target) ||
+        e.target.closest?.('.solar-dropdown-menu')
+      ) {
+        return;
+      }
+      setSolarMenuOpen(false);
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setSolarMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [solarMenuOpen]);
+
+  const toggleSolarMenu = () => {
+    if (!solarMenuOpen && scrollerCardRef.current && solarBtnRef.current) {
+      const cardRect = scrollerCardRef.current.getBoundingClientRect();
+      const btnRect = solarBtnRef.current.getBoundingClientRect();
+      const menuWidth = Math.min(315, Math.max(220, cardRect.width - 16));
+      const maxLeft = Math.max(8, cardRect.width - menuWidth - 8);
+      setSolarMenuPos({
+        left: Math.min(Math.max(8, btnRect.left - cardRect.left), maxLeft),
+      });
+    }
+    setSolarMenuOpen((prev) => !prev);
+  };
+
   const CATEGORIES = [
-    { id: 'summary', label: 'Summary', icon: LayoutGrid, count: dynamicTotalProjectsCount.toLocaleString('en-IN'), capacity: `${formatCapacityMw(dynamicTotalCapacityMw)} MW`, color: '#059669', bg: '#dcfce7' },
+    { id: 'summary', label: 'Summary', icon: LayoutGrid, count: '', capacity: `${formatCapacityMw(dynamicTotalCapacityMw)} MW`, color: '#059669', bg: '#dcfce7' },
     { id: 'solar-grid-conn', label: 'Grid Connected', icon: Sun, count: '', capacity: `${formatCapacityMw(dynamicGridConnectedMw)} MW`, color: '#ea580c', bg: '#ffedd5' },
     { id: 'solar-offgrid-sum', label: 'Off Grid', icon: Sun, count: '10,03,077', capacity: '43.42 Lakh HP', color: '#ca8a04', bg: '#fef9c3' },
     { id: 'kusum-ac', label: 'KUSUM', icon: Zap, count: kusumSummary.count, capacity: kusumSummary.capacity, color: '#d97706', bg: '#fef3c7' },
@@ -274,7 +314,46 @@ const Dashboard = ({ currentUser }) => {
     { id: 'municipal-waste', label: 'Municipal Solid Waste', icon: Trash2, count: mswSummary.count, capacity: mswSummary.capacity, color: '#7c3aed', bg: '#f3e8ff' }
   ];
 
-  const currentCategory = CATEGORIES.find(c => c.id === activeTab) || CATEGORIES[0];
+  const TAB_ALIAS_MAP = {
+    'solar-grid-conn-summary': 'solar-grid-conn',
+    'pm-kusum': 'kusum-ac',
+    'solar-kusum': 'kusum-ac',
+    'mskvy-2': 'mskvy',
+    'solar-mskvy-sum': 'mskvy',
+    'rooftop': 'solar-rooftop',
+    'shp': 'small-hydro',
+    'msw': 'municipal-waste',
+  };
+
+  const GRID_CONNECTED_SUB_TABS = new Set([
+    'kusum-ac', 'pm-kusum', 'solar-kusum',
+    'mskvy', 'mskvy-2', 'solar-mskvy-sum',
+    'solar-rooftop', 'rooftop',
+    'solar-grid',
+    'govt-building-solar',
+  ]);
+  const SOLAR_TAB_IDS = new Set([
+    'solar-grid-conn',
+    'solar-grid-conn-summary',
+    'solar-offgrid-sum',
+    ...GRID_CONNECTED_SUB_TABS,
+  ]);
+
+  const isSolarActive = SOLAR_TAB_IDS.has(activeTab);
+  const isGridSubPage = GRID_CONNECTED_SUB_TABS.has(activeTab);
+  const isGridOptionActive =
+    activeTab === 'solar-grid-conn' ||
+    activeTab === 'solar-grid-conn-summary' ||
+    isGridSubPage;
+  const isOffGridOptionActive = activeTab === 'solar-offgrid-sum';
+
+  const summaryCategory = CATEGORIES[0];
+  const nonSolarScrollerCategories = CATEGORIES.filter((cat) =>
+    ['wind', 'bagasse', 'biomass', 'small-hydro', 'municipal-waste'].includes(cat.id)
+  );
+
+  const resolvedCategoryId = TAB_ALIAS_MAP[activeTab] || activeTab;
+  const currentCategory = CATEGORIES.find(c => c.id === resolvedCategoryId) || CATEGORIES[0];
   const CurrentIcon = currentCategory.icon;
 
   // Filters State
@@ -448,7 +527,7 @@ const Dashboard = ({ currentUser }) => {
       </div>
 
       {/* 2. HORIZONTAL SCROLLABLE CATEGORY TABS BAR */}
-      <div className="category-scroller-card light-card">
+      <div ref={scrollerCardRef} className="category-scroller-card light-card">
         <button
           type="button"
           onClick={() => handleScroll('left')}
@@ -458,15 +537,58 @@ const Dashboard = ({ currentUser }) => {
           <ChevronLeft size={16} />
         </button>
 
-        <div ref={scrollRef} className="category-tabs-track">
-          {CATEGORIES.map((cat) => {
+        <div
+          ref={scrollRef}
+          className="category-tabs-track"
+          onScroll={() => solarMenuOpen && setSolarMenuOpen(false)}
+        >
+          {/* 1. Summary Pill */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab(summaryCategory.id);
+              setSolarMenuOpen(false);
+            }}
+            className={`cat-tab-pill ${activeTab === summaryCategory.id ? 'active' : ''}`}
+          >
+            <LayoutGrid size={14} className="cat-icon" />
+            <span className="cat-label">{summaryCategory.label}</span>
+            {summaryCategory.count ? (
+              <span className={`cat-count-badge ${activeTab === summaryCategory.id ? 'active-badge' : ''}`}>
+                {summaryCategory.count}
+              </span>
+            ) : null}
+          </button>
+
+          {/* 2. Solar Dropdown Pill (Grid Connected & Off Grid) */}
+          <button
+            ref={solarBtnRef}
+            type="button"
+            onClick={toggleSolarMenu}
+            aria-expanded={solarMenuOpen}
+            aria-haspopup="menu"
+            className={`cat-tab-pill ${isSolarActive ? 'active' : ''}`}
+          >
+            <Sun size={14} className="cat-icon" />
+            <span className="cat-label">Solar</span>
+            <ChevronDown
+              size={14}
+              className={`transition-transform duration-200 ${solarMenuOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {/* 3. Remaining Energy Category Pills */}
+          {nonSolarScrollerCategories.map((cat) => {
             const Icon = cat.icon;
             const isActive = activeTab === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setActiveTab(cat.id)}
+                onClick={() => {
+                  setActiveTab(cat.id);
+                  setSolarMenuOpen(false);
+                }}
                 className={`cat-tab-pill ${isActive ? 'active' : ''}`}
               >
                 <Icon size={14} className="cat-icon" />
@@ -479,6 +601,51 @@ const Dashboard = ({ currentUser }) => {
           })}
         </div>
 
+        {/* Floating Solar Dropdown Menu (Rendered outside overflow-x track so it never clips) */}
+        {solarMenuOpen && (
+          <div
+            role="menu"
+            className="solar-dropdown-menu"
+            style={{ left: `${solarMenuPos.left}px` }}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setActiveTab('solar-grid-conn');
+                setSolarMenuOpen(false);
+              }}
+              className={`solar-dropdown-item ${isGridOptionActive ? 'active' : ''}`}
+            >
+              <div className="sdi-left">
+                <div className="sdi-icon grid-icon">
+                  <Zap size={15} />
+                </div>
+                <span className="sdi-title">Grid Connected Solar</span>
+              </div>
+              <span className="sdi-badge">{formatCapacityMw(dynamicGridConnectedMw)} MW</span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setActiveTab('solar-offgrid-sum');
+                setSolarMenuOpen(false);
+              }}
+              className={`solar-dropdown-item ${isOffGridOptionActive ? 'active' : ''}`}
+            >
+              <div className="sdi-left">
+                <div className="sdi-icon offgrid-icon">
+                  <Sun size={15} />
+                </div>
+                <span className="sdi-title">Off Grid Solar</span>
+              </div>
+              <span className="sdi-badge">10,03,077 Pumps</span>
+            </button>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={() => handleScroll('right')}
@@ -489,369 +656,397 @@ const Dashboard = ({ currentUser }) => {
         </button>
       </div>
 
-      {/* Category Tab Notice Header for active category */}
-      <div className="category-active-notice light-card">
-        <div className="can-left">
-          <div className="can-icon-box" style={{ background: currentCategory.bg, color: currentCategory.color }}>
-            <CurrentIcon size={20} />
-          </div>
-          <div>
-            <h3 className="can-title">{currentCategory.label} Dashboard View</h3>
-            <p className="can-sub">Monitoring infrastructure, feeders, and commissioning metrics for {currentCategory.label}.</p>
-          </div>
-        </div>
+      {/* Category Tab Notice Header (Executive Dark Forest Hero on Summary, Light Banner on Sector Tabs) */}
+      {activeTab === 'summary' ? (
+        <div
+          className="print-hide rounded-2xl px-5 py-5 sm:px-7 sm:py-6 relative overflow-hidden shadow-md border border-emerald-950/30 text-white"
+          style={{
+            background: 'linear-gradient(125deg, #1b2f24 0%, #263e31 55%, #182820 100%)',
+          }}
+        >
+          {/* Decorative Right Ascending Trend Graphic */}
+          <svg
+            viewBox="0 0 420 150"
+            className="pointer-events-none select-none absolute right-0 top-0 h-full w-auto opacity-75 hidden sm:block"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="medaHeroArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#6ee7b7" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="medaHeroLine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#a7f3d0" stopOpacity="0.1" />
+                <stop offset="60%" stopColor="#d1fae5" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.7" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 40 130 L 125 96 L 195 112 L 285 48 L 355 72 L 420 22 L 420 150 L 40 150 Z"
+              fill="url(#medaHeroArea)"
+            />
+            <path
+              d="M 30 134 L 125 96 L 195 112 L 285 48 L 355 72 L 420 22"
+              fill="none"
+              stroke="url(#medaHeroLine)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M 75 138 L 155 114 L 235 84 L 315 96 L 420 42"
+              fill="none"
+              stroke="rgba(255,255,255,0.16)"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
 
-        <div className="can-right">
-          <div className="can-stat-pill">
-            <span className="csp-lbl">CATEGORY CAPACITY</span>
-            <span className="csp-val" style={{ color: currentCategory.color }}>{currentCategory.capacity}</span>
-          </div>
-          {currentCategory.count ? (
-            <>
-              <div className="can-divider" />
-              <div className="can-stat-pill">
-                <span className="csp-lbl">TOTAL PROJECTS</span>
-                <span className="csp-val">{currentCategory.count}</span>
+          <div className="relative z-10">
+            <div className="flex items-start gap-3">
+              <div className="h-9 w-9 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-emerald-200 shrink-0 mt-0.5">
+                <LayoutGrid size={17} />
               </div>
-            </>
-          ) : null}
+              <div>
+                <h3 className="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-white leading-snug">
+                  RENEWABLE ENERGY INSTALLED CAPACITY OVERVIEW
+                </h3>
+                <p className="text-[11px] sm:text-xs font-medium text-emerald-100/75 mt-0.5">
+                  Monitoring infrastructure, feeders, and commissioning metrics across all renewable energy projects.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <div className="text-[10px] font-bold tracking-[0.12em] uppercase text-emerald-200/80 mb-1">
+                CUMULATIVE CAPACITY
+              </div>
+              <div className="text-3xl sm:text-[2.45rem] font-black tracking-tight text-white leading-none font-mono">
+                {formatCapacityMw(dynamicTotalCapacityMw)}
+                <span className="text-base sm:text-xl font-bold text-emerald-200/90 ml-1.5">MW</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="category-active-notice light-card">
+          <div className="can-left">
+            <div className="can-icon-box" style={{ background: currentCategory.bg, color: currentCategory.color }}>
+              <CurrentIcon size={20} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="can-title">{currentCategory.label} Dashboard View</h3>
+                {isGridSubPage && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('solar-grid-conn')}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-md transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft size={12} />
+                    <span>Back to Grid Connected</span>
+                  </button>
+                )}
+              </div>
+              <p className="can-sub">Monitoring infrastructure, feeders, and commissioning metrics for {currentCategory.label}.</p>
+            </div>
+          </div>
+
+          <div className="can-right">
+            <div className="can-stat-pill">
+              <span className="csp-lbl">CATEGORY CAPACITY</span>
+              <span className="csp-val" style={{ color: currentCategory.color }}>{currentCategory.capacity}</span>
+            </div>
+            {currentCategory.count ? (
+              <>
+                <div className="can-divider" />
+                <div className="can-stat-pill">
+                  <span className="csp-lbl">TOTAL PROJECTS</span>
+                  <span className="csp-val">{currentCategory.count}</span>
+                </div>
+              </>
+            ) : null}
+          </div>
+        </div>
+      )}
 
       {/* CONDITIONAL DASHBOARD VIEWS BASED ON ACTIVE TAB */}
       <Suspense fallback={<div className="py-16 text-center text-sm font-semibold text-slate-500">Loading dashboard view...</div>}>
         {activeTab === 'summary' ? (
-          /* SUMMARY VIEW - Executive Grid Connected Theme & Full Page Balanced Layout */
-          <div className="category-view-container summary-view-wrapper animate-fade-in">
-            <div className="summary-full-grid">
-              {/* Card 1: Solar Energy Projects (Grid Connected & Off Grid) - Spans 2 cols */}
-              <div
-                className="summary-card card-gridconn-solar col-span-1 md:col-span-2 rounded-2xl p-5 border relative overflow-hidden transition-all duration-300 hover:shadow-lg"
-                style={{
-                  background: 'linear-gradient(135deg, #fff5f5 0%, #ffe4e6 50%, #fecdd3 100%)',
-                  borderColor: '#fda4af',
-                  boxShadow: '0 4px 16px -2px rgba(253, 164, 175, 0.35)'
-                }}
-              >
-                {/* Soft gloss highlight line */}
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
+          /* SUMMARY VIEW - Compact Subtle-Tint Bento Layout */
+          (() => {
+            const mswDisplayMw = mswSummary.rawMw > 0 ? formatCapacityMw(mswSummary.rawMw) : '59.79';
+            const sectorCards = [
+              {
+                id: 'wind',
+                tab: 'wind',
+                eyebrow: 'WIND POWER',
+                title: 'Wind Power Project',
+                displayMw: formatCapacityMw(windSummary.rawMw),
+                gradient: 'linear-gradient(145deg, #ffffff 0%, #f3faff 60%, #e4f2fe 100%)',
+                borderColor: '#bae0fc',
+                dividerColor: 'rgba(186, 224, 252, 0.7)',
+                accent: '#0369a1',
+                titleColor: '#0c4a6e',
+                iconBg: '#e0f2fe',
+                iconBorder: '#bae6fd',
+                Icon: Wind,
+              },
+              {
+                id: 'bagasse',
+                tab: 'bagasse',
+                eyebrow: 'BAGASSE CO-GEN',
+                title: 'Bagasse Power Project',
+                displayMw: formatCapacityMw(bagasseSummary.rawMw),
+                gradient: 'linear-gradient(145deg, #ffffff 0%, #f4fbf6 60%, #e4f7eb 100%)',
+                borderColor: '#bce6cb',
+                dividerColor: 'rgba(188, 230, 203, 0.7)',
+                accent: '#15803d',
+                titleColor: '#14532d',
+                iconBg: '#dcfce7',
+                iconBorder: '#bbf7d0',
+                Icon: Leaf,
+              },
+              {
+                id: 'large-hydro',
+                tab: null,
+                eyebrow: 'LARGE HYDRO',
+                title: 'Large Hydro Power Projects',
+                displayMw: '3,061',
+                tag: 'State Dams',
+                gradient: 'linear-gradient(145deg, #ffffff 0%, #fff8f2 60%, #feecdc 100%)',
+                borderColor: '#fbd5b5',
+                dividerColor: 'rgba(251, 213, 181, 0.7)',
+                accent: '#c2410c',
+                titleColor: '#7c2d12',
+                iconBg: '#ffedd5',
+                iconBorder: '#fed7aa',
+                Icon: Layers,
+              },
+              {
+                id: 'small-hydro',
+                tab: 'small-hydro',
+                eyebrow: 'HYDRO POWER',
+                title: 'Small Hydro Projects',
+                displayMw: formatCapacityMw(shpSummary.rawMw),
+                gradient: 'linear-gradient(145deg, #ffffff 0%, #f2fcfb 60%, #dff8f5 100%)',
+                borderColor: '#aeeae2',
+                dividerColor: 'rgba(174, 234, 226, 0.7)',
+                accent: '#0f766e',
+                titleColor: '#134e4a',
+                iconBg: '#ccfbf1',
+                iconBorder: '#99f6e4',
+                Icon: Droplets,
+              },
+              {
+                id: 'municipal-waste',
+                tab: 'municipal-waste',
+                eyebrow: 'SOLID WASTE',
+                title: 'Municipal Solid Waste',
+                displayMw: mswDisplayMw,
+                gradient: 'linear-gradient(145deg, #ffffff 0%, #f9f6ff 60%, #efe8fe 100%)',
+                borderColor: '#d9ccfc',
+                dividerColor: 'rgba(217, 204, 252, 0.7)',
+                accent: '#6d28d9',
+                titleColor: '#4c1d95',
+                iconBg: '#ede9fe',
+                iconBorder: '#ddd6fe',
+                Icon: Trash2,
+              },
+              {
+                id: 'biomass',
+                tab: 'biomass',
+                eyebrow: 'BIOMASS POWER',
+                title: 'Biomass Power Project',
+                displayMw: formatCapacityMw(biomassSummary.rawMw),
+                gradient: 'linear-gradient(145deg, #ffffff 0%, #fffbf2 60%, #fdf0d6 100%)',
+                borderColor: '#f3d9a4',
+                dividerColor: 'rgba(243, 217, 164, 0.7)',
+                accent: '#b45309',
+                titleColor: '#78350f',
+                iconBg: '#fef3c7',
+                iconBorder: '#fde68a',
+                Icon: Flame,
+              },
+            ];
 
-                {/* Top Row: Capacity & Portfolio Header */}
-                <div className="flex items-start justify-between gap-3 mb-2.5">
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                      <span className="text-[11px] font-black tracking-wider uppercase text-rose-800">
-                        Solar Energy Portfolio
-                      </span>
-                    </div>
-                    <div className="text-3xl sm:text-4xl font-black text-rose-950 tracking-tight leading-none font-mono">
-                      {formatCapacityMw(dynamicGridConnectedMw)}{' '}
-                      <span className="text-base sm:text-lg font-bold text-rose-700">MW</span>
-                    </div>
-                  </div>
-
-                  <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-white/90 border border-rose-200/90 shadow-2xs flex items-center justify-center shrink-0 text-rose-600">
-                    <Sun size={24} strokeWidth={2.3} />
-                  </div>
-                </div>
-
-                {/* Bottom Row: 2 Premium Interactive KPI Tiles (Grid Connected & Off Grid) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('solar-grid-conn')}
-                    className="group bg-white/90 hover:bg-white border border-rose-200/90 hover:border-rose-300 rounded-xl p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex items-center justify-between"
-                    title="Navigate to Grid Connected Dashboard"
+            return (
+              <div className="category-view-container summary-view-wrapper animate-fade-in">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
+                  {/* Solar Energy Portfolio (2 Cols, Compact) */}
+                  <div
+                    className="md:col-span-2 rounded-xl p-4 border relative overflow-hidden shadow-xs flex flex-col justify-between transition-all duration-200 hover:shadow-md"
+                    style={{
+                      background: 'linear-gradient(145deg, #ffffff 0%, #fffcf2 58%, #fef3d6 100%)',
+                      borderColor: '#f5d996',
+                    }}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-8.5 w-8.5 rounded-lg bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-600 shrink-0 group-hover:scale-105 transition-transform">
-                        <Zap size={18} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
-                          Grid Connected
-                        </div>
-                        <div className="text-[15px] font-black text-slate-900 group-hover:text-rose-700 transition-colors font-mono truncate">
-                          {formatCapacityMw(dynamicGridConnectedMw)} MW
-                        </div>
-                      </div>
-                    </div>
-                    <div className="h-7.5 w-7.5 rounded-lg bg-rose-50 group-hover:bg-rose-600 text-rose-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 ml-2 shadow-2xs">
-                      <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('solar-offgrid-sum')}
-                    className="group bg-white/90 hover:bg-white border border-rose-200/90 hover:border-rose-300 rounded-xl p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex items-center justify-between"
-                    title="Navigate to Off Grid Dashboard"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-8.5 w-8.5 rounded-lg bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-600 shrink-0 group-hover:scale-105 transition-transform">
-                        <Sun size={18} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
-                          Off Grid Solar
-                        </div>
-                        <div className="text-[13.5px] font-black text-slate-900 group-hover:text-amber-700 transition-colors truncate">
-                          10,03,077 Pumps • 43.42 L HP
+                    <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent" />
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-amber-100/80 text-amber-900 border border-amber-200/80 mb-1.5">
+                          <Sun size={11} className="text-amber-600" />
+                          <span>Solar Energy Portfolio</span>
+                        </span>
+                        <div className="text-2xl sm:text-[1.75rem] font-black text-slate-900 tracking-tight leading-none font-mono">
+                          {formatCapacityMw(dynamicGridConnectedMw)}
+                          <span className="text-sm font-bold text-amber-700 ml-1.5">MW</span>
                         </div>
                       </div>
+                      <div className="h-9 w-9 rounded-lg bg-white/90 border border-amber-200 flex items-center justify-center text-amber-600 shadow-2xs shrink-0">
+                        <Sun size={18} strokeWidth={2.2} />
+                      </div>
                     </div>
-                    <div className="h-7.5 w-7.5 rounded-lg bg-amber-50 group-hover:bg-amber-600 text-amber-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0 ml-2 shadow-2xs">
-                      <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+
+                    {/* Compact Interactive Sub-Tiles (Grid Connected & Off Grid Solar) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('solar-grid-conn')}
+                        className="group bg-white/90 hover:bg-white border border-amber-200/90 hover:border-orange-300 rounded-lg px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs cursor-pointer flex items-center justify-between gap-2"
+                        title="Navigate to Grid Connected Dashboard"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="h-8 w-8 rounded-md bg-orange-50 border border-orange-200/80 flex items-center justify-center text-orange-600 shrink-0">
+                            <Zap size={15} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                              Grid Connected
+                            </div>
+                            <div className="text-sm font-black text-slate-900 group-hover:text-orange-700 transition-colors font-mono truncate">
+                              {formatCapacityMw(dynamicGridConnectedMw)} MW
+                            </div>
+                          </div>
+                        </div>
+                        <span className="h-6.5 w-6.5 rounded-md bg-orange-50 group-hover:bg-orange-600 text-orange-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+                          <ArrowUpRight size={13} />
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('solar-offgrid-sum')}
+                        className="group bg-white/90 hover:bg-white border border-amber-200/90 hover:border-amber-400 rounded-lg px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs cursor-pointer flex items-center justify-between gap-2"
+                        title="Navigate to Off Grid Dashboard"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="h-8 w-8 rounded-md bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-600 shrink-0">
+                            <Sun size={15} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                              Off Grid Solar
+                            </div>
+                            <div className="text-[13px] font-black text-slate-900 group-hover:text-amber-700 transition-colors truncate">
+                              10,03,077 Pumps • 43.42 L HP
+                            </div>
+                          </div>
+                        </div>
+                        <span className="h-6.5 w-6.5 rounded-md bg-amber-50 group-hover:bg-amber-500 text-amber-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+                          <ArrowUpRight size={13} />
+                        </span>
+                      </button>
                     </div>
-                  </button>
+                  </div>
+
+                  {/* Compact Subtle-Tint Sector Cards */}
+                  {sectorCards.map((card) => {
+                    const CardIcon = card.Icon;
+                    const isClickable = Boolean(card.tab);
+                    return (
+                      <div
+                        key={card.id}
+                        className={`group rounded-xl p-4 border relative overflow-hidden shadow-xs flex flex-col justify-between transition-all duration-200 ${
+                          isClickable ? 'hover:shadow-md hover:-translate-y-0.5 cursor-pointer' : 'hover:shadow-sm'
+                        }`}
+                        onClick={isClickable ? () => setActiveTab(card.tab) : undefined}
+                        onKeyDown={
+                          isClickable
+                            ? (e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setActiveTab(card.tab);
+                                }
+                              }
+                            : undefined
+                        }
+                        role={isClickable ? 'button' : undefined}
+                        tabIndex={isClickable ? 0 : undefined}
+                        title={isClickable ? `Navigate to ${card.title}` : card.title}
+                        style={{
+                          background: card.gradient,
+                          borderColor: card.borderColor,
+                        }}
+                      >
+                        <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent" />
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wider uppercase border"
+                            style={{
+                              backgroundColor: card.iconBg,
+                              borderColor: card.iconBorder,
+                              color: card.accent,
+                            }}
+                          >
+                            <CardIcon size={11} />
+                            <span>{card.eyebrow}</span>
+                          </span>
+                          <span
+                            className={`h-8 w-8 rounded-lg bg-white/90 border flex items-center justify-center shrink-0 shadow-2xs transition-transform ${
+                              isClickable ? 'group-hover:scale-105' : ''
+                            }`}
+                            style={{
+                              borderColor: card.iconBorder,
+                              color: card.accent,
+                            }}
+                          >
+                            <CardIcon size={15} />
+                          </span>
+                        </div>
+
+                        <div className="my-1.5">
+                          <div
+                            className="text-2xl font-black tracking-tight leading-none font-mono"
+                            style={{ color: card.titleColor }}
+                          >
+                            {card.displayMw}
+                            <span className="text-xs font-bold ml-1.5" style={{ color: card.accent }}>
+                              MW
+                            </span>
+                          </div>
+                        </div>
+
+                        <div
+                          className="flex items-center justify-between gap-2 pt-2.5 mt-2 border-t text-xs font-bold"
+                          style={{ borderColor: card.dividerColor, color: card.titleColor }}
+                        >
+                          <span className="truncate">{card.title}</span>
+                          {card.tag ? (
+                            <span
+                              className="text-[10px] font-bold bg-white/85 px-2 py-0.5 rounded border shrink-0"
+                              style={{ borderColor: card.iconBorder, color: card.accent }}
+                            >
+                              {card.tag}
+                            </span>
+                          ) : (
+                            <span
+                              className="text-[11px] font-bold flex items-center gap-0.5 shrink-0"
+                              style={{ color: card.accent }}
+                            >
+                              Explore <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-
-              {/* Card 2: Wind Power Project - Pastel Sky Blue */}
-              <div
-                className="summary-card card-gridconn-wind cursor-pointer group rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-                onClick={() => setActiveTab('wind')}
-                role="button"
-                tabIndex={0}
-                title="Navigate to Wind Power Project"
-                style={{
-                  background: 'linear-gradient(135deg, #f8fafc 0%, #f0f9ff 50%, #e0f2fe 100%)',
-                  borderColor: '#bae6fd',
-                  boxShadow: '0 3px 12px -2px rgba(186, 230, 253, 0.4)'
-                }}
-              >
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
-
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-sky-100 text-sky-900 border-sky-300/80 flex items-center gap-1.5 shadow-2xs">
-                    <Wind size={13} className="text-sky-600" />
-                    <span>WIND POWER</span>
-                  </span>
-
-                  <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-sky-200 flex items-center justify-center text-sky-600 group-hover:scale-110 transition-transform shadow-2xs">
-                    <Wind size={18} />
-                  </div>
-                </div>
-
-                <div className="my-2">
-                  <div className="text-2xl sm:text-3xl font-black text-sky-950 tracking-tight leading-none font-mono">
-                    {formatCapacityMw(windSummary.rawMw)}{' '}
-                    <span className="text-sm font-bold text-sky-700">MW</span>
-                  </div>
-                </div>
-
-                <div className="text-xs font-black tracking-tight text-sky-950 flex items-center justify-between pt-2 border-t border-sky-200/60 mt-2">
-                  <span>Wind Power Project</span>
-                  <span className="text-[10.5px] font-bold text-sky-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                    Explore <ChevronRight size={14} />
-                  </span>
-                </div>
-              </div>
-
-              {/* Card 3: Bagasse Power Project - Pastel Mint Emerald */}
-              <div
-                className="summary-card card-gridconn-bagasse cursor-pointer group rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-                onClick={() => setActiveTab('bagasse')}
-                role="button"
-                tabIndex={0}
-                title="Navigate to Bagasse Power Project"
-                style={{
-                  background: 'linear-gradient(135deg, #fbfdfc 0%, #f0fdf4 50%, #dcfce7 100%)',
-                  borderColor: '#bbf7d0',
-                  boxShadow: '0 3px 12px -2px rgba(187, 247, 208, 0.4)'
-                }}
-              >
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
-
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-emerald-100 text-emerald-900 border-emerald-300/80 flex items-center gap-1.5 shadow-2xs">
-                    <Leaf size={13} className="text-emerald-600" />
-                    <span>BAGASSE CO-GEN</span>
-                  </span>
-
-                  <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-emerald-200 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform shadow-2xs">
-                    <Leaf size={18} />
-                  </div>
-                </div>
-
-                <div className="my-2">
-                  <div className="text-2xl sm:text-3xl font-black text-emerald-950 tracking-tight leading-none font-mono">
-                    {formatCapacityMw(bagasseSummary.rawMw)}{' '}
-                    <span className="text-sm font-bold text-emerald-700">MW</span>
-                  </div>
-                </div>
-
-                <div className="text-xs font-black tracking-tight text-emerald-950 flex items-center justify-between pt-2 border-t border-emerald-200/60 mt-2">
-                  <span>Bagasse Power Project</span>
-                  <span className="text-[10.5px] font-bold text-emerald-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                    Explore <ChevronRight size={14} />
-                  </span>
-                </div>
-              </div>
-
-              {/* Card 4: Large Hydro Power Projects - Pastel Warm Peach */}
-              <div
-                className="summary-card card-gridconn-largehydro rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-                title="Large Hydro Power Projects"
-                style={{
-                  background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%)',
-                  borderColor: '#fed7aa',
-                  boxShadow: '0 3px 12px -2px rgba(254, 215, 170, 0.4)'
-                }}
-              >
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
-
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-orange-100 text-orange-900 border-orange-300/80 flex items-center gap-1.5 shadow-2xs">
-                    <Layers size={13} className="text-orange-600" />
-                    <span>LARGE HYDRO</span>
-                  </span>
-
-                  <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-orange-200 flex items-center justify-center text-orange-600 shadow-2xs">
-                    <Layers size={18} />
-                  </div>
-                </div>
-
-                <div className="my-2">
-                  <div className="text-2xl sm:text-3xl font-black text-orange-950 tracking-tight leading-none font-mono">
-                    3,061{' '}
-                    <span className="text-sm font-bold text-orange-700">MW</span>
-                  </div>
-                </div>
-
-                <div className="text-xs font-black tracking-tight text-orange-950 flex items-center justify-between pt-2 border-t border-orange-200/60 mt-2">
-                  <span>Large Hydro Power Projects</span>
-                  <span className="text-[10.5px] font-bold text-orange-700 bg-orange-100/90 px-2 py-0.5 rounded-md border border-orange-200">
-                    State Dams
-                  </span>
-                </div>
-              </div>
-
-              {/* Card 5: Small Hydro Projects - Pastel Fresh Aqua Teal */}
-              <div
-                className="summary-card card-gridconn-hydro cursor-pointer group rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-                onClick={() => setActiveTab('small-hydro')}
-                role="button"
-                tabIndex={0}
-                title="Navigate to Small Hydro Projects"
-                style={{
-                  background: 'linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 50%, #99f6e4 100%)',
-                  borderColor: '#99f6e4',
-                  boxShadow: '0 3px 12px -2px rgba(153, 246, 228, 0.4)'
-                }}
-              >
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
-
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-teal-100 text-teal-900 border-teal-300/80 flex items-center gap-1.5 shadow-2xs">
-                    <Droplets size={13} className="text-teal-600" />
-                    <span>HYDRO POWER</span>
-                  </span>
-
-                  <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-teal-200 flex items-center justify-center text-teal-600 group-hover:scale-110 transition-transform shadow-2xs">
-                    <Droplets size={18} />
-                  </div>
-                </div>
-
-                <div className="my-2">
-                  <div className="text-2xl sm:text-3xl font-black text-teal-950 tracking-tight leading-none font-mono">
-                    {formatCapacityMw(shpSummary.rawMw)}{' '}
-                    <span className="text-sm font-bold text-teal-700">MW</span>
-                  </div>
-                </div>
-
-                <div className="text-xs font-black tracking-tight text-teal-950 flex items-center justify-between pt-2 border-t border-teal-200/60 mt-2">
-                  <span>Small Hydro Projects</span>
-                  <span className="text-[10.5px] font-bold text-teal-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                    Explore <ChevronRight size={14} />
-                  </span>
-                </div>
-              </div>
-
-              {/* Card 5: Municipal Solid Waste - Pastel Lavender Purple */}
-              <div
-                className="summary-card card-gridconn-msw cursor-pointer group rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-                onClick={() => setActiveTab('municipal-waste')}
-                role="button"
-                tabIndex={0}
-                title="Navigate to Municipal Solid Waste"
-                style={{
-                  background: 'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%)',
-                  borderColor: '#d8b4fe',
-                  boxShadow: '0 3px 12px -2px rgba(216, 180, 254, 0.4)'
-                }}
-              >
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
-
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-purple-100 text-purple-900 border-purple-300/80 flex items-center gap-1.5 shadow-2xs">
-                    <Trash2 size={13} className="text-purple-600" />
-                    <span>SOLID WASTE</span>
-                  </span>
-
-                  <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-purple-200 flex items-center justify-center text-purple-600 group-hover:scale-110 transition-transform shadow-2xs">
-                    <Trash2 size={18} />
-                  </div>
-                </div>
-
-                <div className="my-2">
-                  <div className="text-2xl sm:text-3xl font-black text-purple-950 tracking-tight leading-none font-mono">
-                    {mswSummary.rawMw > 0 ? formatCapacityMw(mswSummary.rawMw) : '59.79'}{' '}
-                    <span className="text-sm font-bold text-purple-700">MW</span>
-                  </div>
-                </div>
-
-                <div className="text-xs font-black tracking-tight text-purple-950 flex items-center justify-between pt-2 border-t border-purple-200/60 mt-2">
-                  <span>Municipal Solid Waste</span>
-                  <span className="text-[10.5px] font-bold text-purple-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                    Explore <ChevronRight size={14} />
-                  </span>
-                </div>
-              </div>
-
-              {/* Card 6: Biomass Power Project - Pastel Warm Vanilla Amber */}
-              <div
-                className="summary-card card-gridconn-biomass cursor-pointer group rounded-2xl p-5 border relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-                onClick={() => setActiveTab('biomass')}
-                role="button"
-                tabIndex={0}
-                title="Navigate to Biomass Power Project"
-                style={{
-                  background: 'linear-gradient(135deg, #fffdf0 0%, #fef9c3 50%, #fef08a 100%)',
-                  borderColor: '#fde047',
-                  boxShadow: '0 3px 12px -2px rgba(254, 240, 138, 0.4)'
-                }}
-              >
-                <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent"></div>
-
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="font-black text-[10.5px] tracking-wider uppercase px-2.5 py-1 rounded-lg border shrink-0 bg-amber-100 text-amber-900 border-amber-300/80 flex items-center gap-1.5 shadow-2xs">
-                    <Flame size={13} className="text-amber-600" />
-                    <span>BIOMASS POWER</span>
-                  </span>
-
-                  <div className="h-9.5 w-9.5 rounded-xl bg-white/85 border border-amber-200 flex items-center justify-center text-amber-600 group-hover:scale-110 transition-transform shadow-2xs">
-                    <Flame size={18} />
-                  </div>
-                </div>
-
-                <div className="my-2">
-                  <div className="text-2xl sm:text-3xl font-black text-amber-950 tracking-tight leading-none font-mono">
-                    {formatCapacityMw(biomassSummary.rawMw)}{' '}
-                    <span className="text-sm font-bold text-amber-700">MW</span>
-                  </div>
-                </div>
-
-                <div className="text-xs font-black tracking-tight text-amber-950 flex items-center justify-between pt-2 border-t border-amber-200/60 mt-2">
-                  <span>Biomass Power Project</span>
-                  <span className="text-[10.5px] font-bold text-amber-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                    Explore <ChevronRight size={14} />
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+            );
+          })()
         ) : (activeTab === 'solar-grid-conn' || activeTab === 'solar-grid-conn-summary') ? (
           <div className="category-view-container animate-fade-in">
             <GridConnectedDashboard
@@ -1147,7 +1342,7 @@ const Dashboard = ({ currentUser }) => {
         )}
       </Suspense>
       <style>{`
-        /* Modern Large Summary Dashboard Grid with Grid Connected Pastel Palette */
+        /* Modern Pure White Executive Summary Dashboard Grid */
         .summary-view-wrapper {
           display: flex;
           flex-direction: column;
@@ -1173,7 +1368,8 @@ const Dashboard = ({ currentUser }) => {
         }
 
         .summary-card {
-          border-radius: 18px;
+          background: #ffffff;
+          border-radius: 16px;
           padding: 20px 22px;
           position: relative;
           overflow: hidden;
@@ -1182,15 +1378,15 @@ const Dashboard = ({ currentUser }) => {
           justify-content: space-between;
           border-width: 1px;
           border-style: solid;
-          transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
           box-sizing: border-box;
           user-select: none;
-          min-height: 190px;
+          min-height: 176px;
         }
 
         .summary-card.cursor-pointer:hover {
           transform: translateY(-2px);
-          box-shadow: 0 8px 18px -3px rgba(15, 23, 42, 0.12) !important;
+          box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.12) !important;
         }
 
         /* Backwards-compatibility for reference cards if reused */
@@ -1597,6 +1793,105 @@ const Dashboard = ({ currentUser }) => {
         .cat-tab-pill.active .cat-count-badge {
           background: rgba(255, 255, 255, 0.25);
           color: #ffffff;
+        }
+
+        /* Solar Dropdown Menu */
+        .solar-dropdown-menu {
+          position: absolute;
+          top: calc(100% + 8px);
+          width: min(315px, calc(100% - 16px));
+          background: #ffffff;
+          border: 1.5px solid #cbd5e1;
+          border-radius: 14px;
+          padding: 6px;
+          box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(0, 0, 0, 0.05);
+          z-index: 60;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .solar-dropdown-item {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 9px 10px;
+          border-radius: 10px;
+          border: 1px solid transparent;
+          background: transparent;
+          cursor: pointer;
+          text-align: left;
+          transition: all 0.15s ease;
+        }
+
+        .solar-dropdown-item:hover {
+          background: #f8fafc;
+          border-color: #e2e8f0;
+        }
+
+        .solar-dropdown-item.active {
+          background: #ecfdf5;
+          border-color: #a7f3d0;
+        }
+
+        .sdi-left {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          min-width: 0;
+        }
+
+        .sdi-icon {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .sdi-icon.grid-icon {
+          background: #ffedd5;
+          color: #ea580c;
+        }
+
+        .sdi-icon.offgrid-icon {
+          background: #fef9c3;
+          color: #ca8a04;
+        }
+
+        .sdi-text {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+        }
+
+        .sdi-title {
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: #0f172a;
+          line-height: 1.2;
+        }
+
+        .sdi-sub {
+          font-size: 0.68rem;
+          color: #64748b;
+          line-height: 1.25;
+          margin-top: 2px;
+        }
+
+        .sdi-badge {
+          font-size: 0.7rem;
+          font-weight: 800;
+          color: #065f46;
+          background: #d1fae5;
+          padding: 2px 7px;
+          border-radius: 8px;
+          white-space: nowrap;
+          flex-shrink: 0;
         }
 
         /* Category Active Notice Banner */

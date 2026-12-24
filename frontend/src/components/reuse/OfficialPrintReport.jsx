@@ -29,6 +29,19 @@ export const buildGridConnectedReportData = (schemes, totalGridCapacityMw, forma
   totalValue: `${formatCapacityMw(totalGridCapacityMw)} MW`,
 });
 
+const HP_TO_MW = 0.0007457;
+
+const formatMwValue = (mw) =>
+  Number(mw || 0).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+const formatHpValue = (hp) =>
+  Number(hp || 0).toLocaleString('en-IN', {
+    maximumFractionDigits: 2,
+  });
+
 export const buildOffGridReportData = ({
   schemes,
   selectedAgency,
@@ -41,6 +54,8 @@ export const buildOffGridReportData = ({
     (scheme) => selectedAgency === 'All' || scheme.agency === selectedAgency
   );
 
+  let totalHp = 0;
+
   filteredSchemes.forEach((scheme, idx) => {
     const visibleRatings = scheme.ratings.filter(
       (r) => selectedHp === 'All' || r.hp === selectedHp
@@ -49,43 +64,59 @@ export const buildOffGridReportData = ({
       selectedHp === 'All'
         ? scheme.total
         : visibleRatings.reduce((acc, r) => acc + r.count, 0);
+    const schemeHp = visibleRatings.reduce(
+      (acc, r) => acc + r.count * (r.numericHp || parseFloat(r.hp) || 0),
+      0
+    );
+    const schemeMw = schemeHp * HP_TO_MW;
+    totalHp += schemeHp;
 
     rows.push({
       sr: String(idx + 1),
       label: `${scheme.name} (${scheme.agency})`,
-      value: `${formatNum(schemeTotal)} Pumps`,
+      extraValue: `${formatNum(schemeTotal)} Pumps`,
+      value: `${formatMwValue(schemeMw)} MW`,
       isSubRow: false,
     });
 
     visibleRatings.forEach((rating) => {
+      const ratingHp = rating.count * (rating.numericHp || parseFloat(rating.hp) || 0);
+      const ratingMw = ratingHp * HP_TO_MW;
       rows.push({
         sr: '•',
-        label: `Rating: ${rating.hp}`,
-        value: `${formatNum(rating.count)} Pumps`,
+        label: `${rating.hp}`,
+        extraValue: `${formatNum(rating.count)} Pumps`,
+        value: `${formatMwValue(ratingMw)} MW`,
         isSubRow: true,
       });
     });
   });
 
+  const totalMw = totalHp * HP_TO_MW;
+  const totalLakhHp = (totalHp / 100000).toFixed(2);
+
   const filterNote =
     selectedAgency !== 'All' || selectedHp !== 'All'
       ? ` (Filtered: ${[selectedAgency !== 'All' ? selectedAgency : null, selectedHp !== 'All' ? selectedHp : null]
-          .filter(Boolean)
-          .join(' • ')})`
+        .filter(Boolean)
+        .join(' • ')})`
       : '';
 
   return {
     docTitle: 'Maharashtra_OFF_GRID_SOLAR_Status',
     kpiTitle: 'TOTAL OFF-GRID SOLAR PUMPS INSTALLED',
     kpiSubtitle: `Total Solar Agricultural Pumps Installed Under MEDA & MSEDCL Schemes${filterNote}`,
-    kpiValue: formatNum(currentDisplayTotal),
-    kpiUnit: 'Pumps',
-    colTechHeader: 'SCHEME / AGENCY & PUMP RATING',
-    colCapHeader: 'INSTALLED PUMPS (NOS.)',
+    kpiValue: formatMwValue(totalMw),
+    kpiUnit: 'MW',
+    kpiSecondary: `${formatNum(currentDisplayTotal)} Pumps • ${formatHpValue(totalHp)} HP (${totalLakhHp} Lakh HP)`,
+    colTechHeader: 'SCHEME / AGENCY & PUMP CAPACITY',
+    colExtraHeader: 'INSTALLED PUMPS (NOS.)',
+    colCapHeader: 'CAPACITY (MW)',
     compact: true,
     rows,
     totalLabel: 'TOTAL OFF-GRID SOLAR PUMPS INSTALLED',
-    totalValue: `${formatNum(currentDisplayTotal)} Pumps`,
+    totalExtraValue: `${formatNum(currentDisplayTotal)} Pumps`,
+    totalValue: `${formatMwValue(totalMw)} MW`,
   };
 };
 
@@ -94,10 +125,13 @@ const OfficialPrintReport = ({
   kpiSubtitle,
   kpiValue,
   kpiUnit,
+  kpiSecondary = null,
   colTechHeader = 'ENERGY SOURCE / TECHNOLOGY',
+  colExtraHeader = null,
   colCapHeader = 'INSTALLED CAPACITY (MW)',
   rows = [],
   totalLabel,
+  totalExtraValue = null,
   totalValue,
   compact = false,
 }) => {
@@ -106,6 +140,7 @@ const OfficialPrintReport = ({
     month: 'long',
     year: 'numeric',
   });
+  const hasExtraCol = Boolean(colExtraHeader);
 
   return (
     <div id="official-commissioning-report" className="official-print-report font-sans">
@@ -127,6 +162,7 @@ const OfficialPrintReport = ({
           <div className="rkc-info">
             <div className="rkc-title">{kpiTitle}</div>
             <div className="rkc-sub">{kpiSubtitle}</div>
+            {kpiSecondary && <div className="rkc-secondary">{kpiSecondary}</div>}
           </div>
           <div className="rkc-metric">
             <span className="rkc-number">{kpiValue}</span>{' '}
@@ -137,11 +173,16 @@ const OfficialPrintReport = ({
 
       {/* 3. Commissioning Data Table */}
       <div className="report-table-wrapper">
-        <table className={`report-table${compact ? ' report-table-compact' : ''}`}>
+        <table
+          className={`report-table${compact ? ' report-table-compact' : ''}${
+            hasExtraCol ? ' report-table-4col' : ''
+          }`}
+        >
           <thead>
             <tr>
               <th className="th-sr">SR. NO.</th>
               <th className="th-tech">{colTechHeader}</th>
+              {hasExtraCol && <th className="th-extra">{colExtraHeader}</th>}
               <th className="th-cap">{colCapHeader}</th>
             </tr>
           </thead>
@@ -150,6 +191,7 @@ const OfficialPrintReport = ({
               <tr key={idx} className={row.isSubRow ? 'report-sub-row' : undefined}>
                 <td className="td-sr">{row.sr}</td>
                 <td className="td-tech">{row.label}</td>
+                {hasExtraCol && <td className="td-extra">{row.extraValue}</td>}
                 <td className="td-cap">{row.value}</td>
               </tr>
             ))}
@@ -158,6 +200,7 @@ const OfficialPrintReport = ({
             <tr className="tfoot-total-row">
               <td className="td-sr total-check">✓</td>
               <td className="td-tech total-title">{totalLabel}</td>
+              {hasExtraCol && <td className="td-extra total-extra">{totalExtraValue}</td>}
               <td className="td-cap total-cap">{totalValue}</td>
             </tr>
           </tfoot>

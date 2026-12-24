@@ -4,13 +4,8 @@ import { energyApi } from '../../services/energyApi';
 import MaharashtraGisMap from './MaharashtraGisMap';
 
 const PALETTE = [
-  '#2563eb', '#1e3a8a', '#ea580c', '#4f46e5', '#059669',
-  '#d97706', '#0284c7', '#7c3aed', '#dc2626', '#0891b2',
-  '#65a30d', '#9333ea', '#c026d3', '#0d9488', '#e11d48',
-  '#3b82f6', '#10b981', '#15803d', '#b45309', '#6d28d9',
-  '#be185d', '#047857', '#0369a1', '#a16207', '#4338ca',
-  '#9f1239', '#0f766e', '#1d4ed8', '#c05621', '#5b21b6',
-  '#831843', '#166534', '#075985', '#92400e', '#3730a3', '#881337'
+  '#1b6b4c', '#2d8a61', '#49a87d', '#0f766e', '#3b8272',
+  '#529985', '#6b9e78', '#3f8f6b', '#7db896', '#9bcbb0'
 ];
 
 export const WindDashboard = () => {
@@ -36,7 +31,7 @@ export const WindDashboard = () => {
           const formatted = res.districts.map((d, idx) => ({
             ...d,
             rank: idx + 1,
-            color: d.color || PALETTE[idx % PALETTE.length]
+            color: PALETTE[idx % PALETTE.length]
           }));
           setDistricts(formatted);
           setInspectedDistrict(formatted[0]);
@@ -205,7 +200,8 @@ export const WindDashboard = () => {
   return (
     <div className="w-full bg-[#f4f7fb] p-2 sm:p-4 md:p-6 font-sans text-slate-800 antialiased space-y-6">
       
-      {/* 1. TOP KPI METRIC CARDS (Exact Match to Bagasse: max-w-[760px], min-h-[105px]) */}
+      {/*
+      {-- 1. TOP KPI METRIC CARDS (Exact Match to Bagasse: max-w-[760px], min-h-[105px]) --}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[760px]">
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
@@ -226,13 +222,13 @@ export const WindDashboard = () => {
         </div>
       </div>
 
-      {/* 2. MIDDLE SECTION: BAR CHART + TIMELINE (LEFT 7 COLS) & PIE CHART (RIGHT 5 COLS) */}
+      {-- 2. MIDDLE SECTION: BAR CHART + TIMELINE (LEFT 7 COLS) & PIE CHART (RIGHT 5 COLS) --}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
-        {/* ===================== LEFT SIDE (7 Cols) ===================== */}
+        {-- ===================== LEFT SIDE (7 Cols) ===================== --}
         <div className="lg:col-span-7 flex flex-col gap-6">
           
-          {/* BAR CHART: District wise Installed by MW */}
+          {-- BAR CHART: District wise Installed by MW --}
           <div className="bg-white rounded-2xl border border-slate-700/80 p-5 shadow-sm flex flex-col justify-between relative">
             
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -245,7 +241,7 @@ export const WindDashboard = () => {
                 </p>
               </div>
 
-              {/* STATIONARY IN-PLACE BREAKDOWN INSPECTION BOX */}
+              {-- STATIONARY IN-PLACE BREAKDOWN INSPECTION BOX --}
               <div className="bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2 min-w-[210px] shadow-sm flex items-center gap-3">
                 <div
                   className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm"
@@ -454,7 +450,7 @@ export const WindDashboard = () => {
             </p>
           </div>
 
-          {/* PAGINATION & VIEW TABS */}
+          {-- PAGINATION & VIEW TABS --}
           {districts.length > PAGE_SIZE && (
             <div className="flex items-center justify-between gap-1.5 my-2 px-1">
               <div className="inline-flex items-center p-1 bg-slate-100/90 rounded-xl border border-slate-200/90 shadow-xs gap-1">
@@ -626,6 +622,8 @@ export const WindDashboard = () => {
           )}
         </div>
       </div>
+
+      */}
 
       {/* MAHARASHTRA GIS MAP (Dynamic District-wise Wind Power Distribution) */}
       <MaharashtraGisMap
