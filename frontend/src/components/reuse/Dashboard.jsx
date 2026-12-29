@@ -553,11 +553,6 @@ const Dashboard = ({ currentUser }) => {
           >
             <LayoutGrid size={14} className="cat-icon" />
             <span className="cat-label">{summaryCategory.label}</span>
-            {summaryCategory.count ? (
-              <span className={`cat-count-badge ${activeTab === summaryCategory.id ? 'active-badge' : ''}`}>
-                {summaryCategory.count}
-              </span>
-            ) : null}
           </button>
 
           {/* 2. Solar Dropdown Pill (Grid Connected & Off Grid) */}
@@ -593,9 +588,6 @@ const Dashboard = ({ currentUser }) => {
               >
                 <Icon size={14} className="cat-icon" />
                 <span className="cat-label">{cat.label}</span>
-                {cat.count ? (
-                  <span className={`cat-count-badge ${isActive ? 'active-badge' : ''}`}>{cat.count}</span>
-                ) : null}
               </button>
             );
           })}

@@ -572,16 +572,16 @@ export const MaharashtraGisMap = ({
                 <Layers size={12} className={CHOROPLETH.accentClass} />
                 {primaryMetric === 'count' ? 'Project Scale:' : 'Capacity Scale:'}
               </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-xs border border-slate-300" style={{ backgroundColor: CHOROPLETH.empty.fill }} />
-                {primaryMetric === 'count' ? '0' : '0 MW'}
-              </span>
-              {CHOROPLETH.tiers.map((t) => (
+              {[...CHOROPLETH.tiers].reverse().map((t) => (
                 <span key={t.label} className="inline-flex items-center gap-1">
                   <span className="w-3 h-3 rounded-xs border border-slate-300/60" style={{ backgroundColor: t.fill }} />
                   {t.label}
                 </span>
               ))}
+              <span className="inline-flex items-center gap-1">
+                <span className="w-3 h-3 rounded-xs border border-slate-300" style={{ backgroundColor: CHOROPLETH.empty.fill }} />
+                {primaryMetric === 'count' ? '0' : '0 MW'}
+              </span>
             </div>
             <span className="text-[10.5px] text-slate-500">
               Hover or click any district to inspect
