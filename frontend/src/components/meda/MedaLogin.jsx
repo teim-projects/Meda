@@ -171,7 +171,7 @@ const MedaLogin = ({ onConnectionChange }) => {
         if (res.success) {
           setSnackbar({
             open: true,
-            message: 'Connected to KUSUM API successfully! Bearer token stored.',
+            message: 'Connected to KUSUM successfully!',
             severity: 'success',
           });
           setKusumStatus(res.status);
@@ -303,15 +303,15 @@ const MedaLogin = ({ onConnectionChange }) => {
                   lineHeight: 1.35
                 }}
               >
-                {selectedApi === 'MEDA' ? 'MEDA API Gateway (Mahadiscom)' : 'KUSUM API Gateway (Mahaurja)'}
+                {selectedApi === 'MEDA' ? 'MEDA Data Connection (Mahadiscom)' : 'KUSUM Data Connection (Mahaurja)'}
               </Typography>
               <Typography
                 variant="body2"
                 sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
               >
                 {selectedApi === 'MEDA'
-                  ? 'Connect Django backend securely to Mahadiscom MEDA API. Requires Static Token, User ID, and Password.'
-                  : 'Connect Django backend securely to Mahaurja KUSUM API. Generates and auto-renews Bearer token with Username and Password only.'}
+                  ? 'Connect securely to Mahadiscom MEDA using your Static Token, User ID, and Password.'
+                  : 'Connect securely to Mahaurja KUSUM using your Username and Password.'}
               </Typography>
             </Box>
           </Box>
@@ -397,7 +397,7 @@ const MedaLogin = ({ onConnectionChange }) => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
             <Plug size={17} style={{ flexShrink: 0 }} />
             <Box component="span" sx={{ lineHeight: 1.25 }}>
-              1. MEDA API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes)</Box>
+              1. MEDA Connection <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes)</Box>
             </Box>
           </Box>
           <Chip 
@@ -439,7 +439,7 @@ const MedaLogin = ({ onConnectionChange }) => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
             <SunMedium size={17} style={{ flexShrink: 0 }} />
             <Box component="span" sx={{ lineHeight: 1.25 }}>
-              2. KUSUM API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District Pumps)</Box>
+              2. KUSUM Connection <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District Pumps)</Box>
             </Box>
           </Box>
           <Chip 
@@ -499,12 +499,12 @@ const MedaLogin = ({ onConnectionChange }) => {
               </Box>
               <Box sx={{ minWidth: 0 }}>
                 <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: { xs: '1.02rem', sm: '1.15rem' } }}>
-                  {selectedApi === 'MEDA' ? 'MEDA API Credentials' : 'KUSUM API Credentials'}
+                  {selectedApi === 'MEDA' ? 'MEDA Login Details' : 'KUSUM Login Details'}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ display: 'block', lineHeight: 1.35 }}>
                   {selectedApi === 'MEDA'
-                    ? 'Static token + Mahadiscom credentials to initialize session'
-                    : 'Username + Password only (generates Bearer token)'}
+                    ? 'Enter your Mahadiscom token and login details to connect'
+                    : 'Enter your KUSUM username and password to connect'}
                 </Typography>
               </Box>
             </Stack>
@@ -529,8 +529,8 @@ const MedaLogin = ({ onConnectionChange }) => {
               }}
             >
               {selectedApi === 'MEDA'
-                ? 'Enter your MEDA static API token and credentials. The JWT token will be acquired and stored securely on the Django backend.'
-                : 'Enter your KUSUM portal username and password. The Bearer token will be generated from https://kusum.mahaurja.com/cm_dashboard_api/login and managed automatically.'}
+                ? 'Enter your MEDA Static Token and login details. Your connection will stay active securely.'
+                : 'Enter your KUSUM portal username and password. Your session will be connected and renewed automatically.'}
             </Alert>
 
             <form onSubmit={handleConnect} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -540,7 +540,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                 {selectedApi === 'MEDA' && (
                   <Box>
                     <Typography variant="caption" fontWeight={700} color="#475569" sx={{ mb: 0.8, display: 'block' }}>
-                      Static Token (X-API-TOKEN) *
+                      Static Token *
                     </Typography>
                     <TextField
                       name="static_token"
@@ -662,7 +662,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                       }
                     }}
                   >
-                    {loading ? 'Authenticating...' : `Connect ${selectedApi} API`}
+                    {loading ? 'Connecting...' : `Connect ${selectedApi}`}
                   </Button>
 
                   {isCurrentConnected && (
@@ -729,7 +729,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                     {selectedApi} Live Status
                   </Typography>
                   <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ display: 'block', lineHeight: 1.35 }}>
-                    Active session token and server synchronization state
+                    Current connection and sync status
                   </Typography>
                 </Box>
               </Stack>
@@ -743,7 +743,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                   {/* Item 1: Connection Status */}
                   <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
-                      GATEWAY STATE
+                      CONNECTION STATUS
                     </Typography>
                     <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 0.5 }}>
                       <Box 
@@ -757,7 +757,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                         }} 
                       />
                       <Typography variant="subtitle2" fontWeight={800} color={isCurrentConnected ? '#1e2e66' : '#dc2626'}>
-                        {isCurrentConnected ? 'Connected & Authenticated' : 'Disconnected'}
+                        {isCurrentConnected ? 'Connected & Active' : 'Disconnected'}
                       </Typography>
                     </Stack>
                   </Paper>
@@ -765,7 +765,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                   {/* Item 2: User Identity */}
                   <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
-                      AUTHENTICATED ACCOUNT
+                      SIGNED-IN ACCOUNT
                     </Typography>
                     <Typography
                       variant="subtitle2"
@@ -773,14 +773,14 @@ const MedaLogin = ({ onConnectionChange }) => {
                       color="#0f172a"
                       sx={{ mt: 0.5, fontSize: '0.95rem', overflowWrap: 'anywhere' }}
                     >
-                      {(selectedApi === 'MEDA' ? medaStatus.user_id : kusumStatus.username) || 'No active session'}
+                      {(selectedApi === 'MEDA' ? medaStatus.user_id : kusumStatus.username) || 'Not signed in'}
                     </Typography>
                   </Paper>
 
                   {/* Item 3: Last Login Time */}
                   <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
-                      LAST AUTHENTICATION TIMESTAMP
+                      LAST CONNECTED
                     </Typography>
                     <Typography variant="body2" fontWeight={600} color="#334155" sx={{ mt: 0.5, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Clock size={15} color="#0284c7" style={{ flexShrink: 0 }} /> {formatDate(activeStatus.last_login_time)}
@@ -790,7 +790,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                   {/* Item 4: Token Status & Expiry */}
                   <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: '#f8fafc', borderColor: '#e2e8f0' }}>
                     <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
-                      TOKEN LIFECYCLE
+                      SESSION STATUS
                     </Typography>
                     <Stack
                       direction={{ xs: 'column', sm: 'row' }}
@@ -810,7 +810,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                         }}
                       />
                       <Typography variant="caption" color="#64748b" fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>
-                        Exp: {formatDate(activeStatus.token_expiry)}
+                        Valid until: {formatDate(activeStatus.token_expiry)}
                       </Typography>
                     </Stack>
                   </Paper>
@@ -837,7 +837,7 @@ const MedaLogin = ({ onConnectionChange }) => {
                 }}
                 endIcon={<ExternalLink size={16} />}
               >
-                Go to Fetch Data Page
+                Go to Fetch Data
               </Button>
             )}
           </Paper>

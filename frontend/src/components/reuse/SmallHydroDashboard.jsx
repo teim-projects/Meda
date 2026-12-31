@@ -378,7 +378,7 @@ export const SmallHydroDashboard = () => {
 
             {timeline.length === 0 ? (
               <div className="py-10 text-center text-slate-400 text-xs italic bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
-                No commissioning dates recorded in database to plot timeline curve yet.
+                No project dates added yet to show the timeline.
               </div>
             ) : (
               <div className="relative w-full h-[140px]">
@@ -510,7 +510,7 @@ export const SmallHydroDashboard = () => {
               </div>
               <div className="text-sm font-bold text-slate-800">No Distribution Available</div>
               <p className="text-xs text-slate-500 mt-1 max-w-xs">
-                Capacity percentage breakdown will appear here once Small Hydro rows are uploaded into the database.
+                Capacity breakdown will appear here once project sheets are uploaded.
               </p>
             </div>
           ) : (
@@ -635,7 +635,7 @@ export const SmallHydroDashboard = () => {
         totalCapacityMw={totalCapacityMw}
         selectedDistrictName={activeBox.district}
         onSelectDistrict={(d) => setInspectedDistrict(d)}
-        title="Maharashtra GIS Map — District-wise Small Hydro Distribution"
+        title="Maharashtra Small Hydro — District Overview"
         mwDecimals={2}
         colorScheme="smallHydro"
       />
@@ -649,12 +649,9 @@ export const SmallHydroDashboard = () => {
                 <Droplets size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                Small Hydro River Basins & Western Ghats Distribution
+                Top Small Hydro Districts in Maharashtra
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Run-of-the-river and canal drop hydroelectric installations computed dynamically from database records
-            </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="bg-[#eef2fb] text-[#1e2e66] border border-[#c7d3ef] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
@@ -665,7 +662,7 @@ export const SmallHydroDashboard = () => {
               onClick={loadData}
               disabled={loading}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
-              title="Refresh Small Hydro Data from Database"
+              title="Refresh Small Hydro Data"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               <span>Sync</span>

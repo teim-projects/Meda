@@ -2,6 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE_URL } from "../../services/apiConfig";
+import { formatCount, formatDecimal } from "../../utils/numberFormat";
+import {
+  DEFAULT_PORTAL_CONFIG,
+  PORTAL_CONFIG_UPDATED_EVENT,
+  computeLoginTotalCapacityMw,
+  computeOffGridTotals,
+  getPortalConfig,
+} from "../../utils/portalConfig";
 
 import heroLogo from "../../assets/logo.png";
 import ashokaLogo from "../../assets/emb.png";
@@ -395,7 +403,59 @@ function EnergyCard({ block, index }) {
   );
 }
 
-function LiveHud({ active }) {
+function LiveHud({ active, portalConfig }) {
+  const cfg = portalConfig || DEFAULT_PORTAL_CONFIG;
+  const loginVals = cfg.login || DEFAULT_PORTAL_CONFIG.login;
+  const largeHydroMw = cfg.summary_and_grid?.large_hydro_mw ?? DEFAULT_PORTAL_CONFIG.summary_and_grid.large_hydro_mw;
+  const offGridTotalPumps = computeOffGridTotals(cfg).totalPumps;
+  const totalCapacityMw = computeLoginTotalCapacityMw(cfg);
+
+  const totalCapacityBlock = {
+    ...CATEGORY_CAPACITY_BLOCK,
+    val: formatDecimal(totalCapacityMw, 2),
+  };
+
+  const energyBlocks = [
+    {
+      ...ENERGY_CAPACITY_BLOCKS[0],
+      val: formatDecimal(loginVals.solar_mw, 2),
+      subItems: [
+        {
+          ...ENERGY_CAPACITY_BLOCKS[0].subItems[0],
+          value: `${formatDecimal(loginVals.grid_connected_mw, 2)} MW`,
+        },
+        {
+          ...ENERGY_CAPACITY_BLOCKS[0].subItems[1],
+          value: `${formatCount(offGridTotalPumps)} Pumps`,
+        },
+      ],
+    },
+    {
+      ...ENERGY_CAPACITY_BLOCKS[1],
+      val: formatDecimal(loginVals.wind_mw, 2),
+    },
+    {
+      ...ENERGY_CAPACITY_BLOCKS[2],
+      val: formatDecimal(loginVals.bagasse_mw, 2),
+    },
+    {
+      ...ENERGY_CAPACITY_BLOCKS[3],
+      val: formatDecimal(loginVals.small_hydro_mw, 2),
+    },
+    {
+      ...ENERGY_CAPACITY_BLOCKS[4],
+      val: formatDecimal(largeHydroMw, 2, true),
+    },
+    {
+      ...ENERGY_CAPACITY_BLOCKS[5],
+      val: formatDecimal(loginVals.biomass_mw, 2),
+    },
+    {
+      ...ENERGY_CAPACITY_BLOCKS[6],
+      val: formatDecimal(loginVals.msw_mw, 2),
+    },
+  ];
+
   return (
     <div className="relative z-20 w-full max-w-[860px]">
       <div className="pop-in" style={{ animationDelay: "0.08s" }}>
@@ -410,13 +470,13 @@ function LiveHud({ active }) {
 
         {/* Total Capacity Card in exact grid alignment with Column 1 */}
         <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <EnergyCard block={CATEGORY_CAPACITY_BLOCK} index={0} />
+          <EnergyCard block={totalCapacityBlock} index={0} />
         </div>
       </div>
 
       {/* Grid of original 7 energy capacity blocks */}
       <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {ENERGY_CAPACITY_BLOCKS.map((block, i) => (
+        {energyBlocks.map((block, i) => (
           <EnergyCard key={block.id} block={block} index={i + 1} />
         ))}
       </div>
@@ -607,10 +667,10 @@ function LoginCard({ active, onLoginSuccess }) {
 
             <div className="relative">
               <h1 className="pop-in mt-2 text-[27px] leading-[1.15] font-bold tracking-tight text-slate-900">
-                Welcome back,<br />
-                <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${active.accent}, ${active.accent2})` }}>energy operator.</span>
+                Welcome{' '}
+                <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${active.accent}, ${active.accent2})` }}>User</span>
               </h1>
-              <p className="pop-in mt-2 text-[13px] font-medium text-slate-600">One console for every renewable asset on the grid.</p>
+              <p className="pop-in mt-2 text-[13px] font-medium text-slate-600">View and track all renewable energy projects in one place.</p>
             </div>
 
             {error && (
@@ -779,10 +839,26 @@ function LoginCard({ active, onLoginSuccess }) {
 ----------------------------------------------------------------*/
 export default function Login({ onLoginSuccess }) {
   const [idx, setIdx] = useState(4);
+  const [portalConfig, setPortalConfig] = useState(DEFAULT_PORTAL_CONFIG);
 
   useEffect(() => {
     const id = window.setInterval(() => setIdx((i) => (i + 1) % ENERGY_TYPES.length), 5200);
     return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    getPortalConfig().then((cfg) => {
+      if (mounted && cfg) setPortalConfig(cfg);
+    });
+    const handleConfigUpdate = (e) => {
+      if (e.detail) setPortalConfig(e.detail);
+    };
+    window.addEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleConfigUpdate);
+    return () => {
+      mounted = false;
+      window.removeEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleConfigUpdate);
+    };
   }, []);
 
   const active = ENERGY_TYPES[idx];
@@ -802,7 +878,7 @@ export default function Login({ onLoginSuccess }) {
 
         <main className="relative z-20 mx-auto flex w-full max-w-[1540px] flex-1 flex-col items-center justify-center gap-8 px-4 py-4 lg:flex-row lg:items-center xl:items-end lg:justify-between lg:gap-8 xl:gap-12 xl:px-8 xl:pb-10">
           <div className="w-full max-w-[880px] lg:flex-1">
-            <LiveHud active={active} />
+            <LiveHud active={active} portalConfig={portalConfig} />
           </div>
           <div className="flex w-full justify-center lg:w-auto lg:justify-end shrink-0">
             <LoginCard active={active} onLoginSuccess={onLoginSuccess} />

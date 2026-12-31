@@ -1,7 +1,9 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import axios from 'axios';
 import Login from './components/reuse/Login';
+import { API_BASE_URL } from './services/apiConfig';
 import { medaApi } from './services/medaApi';
 import { energyApi } from './services/energyApi';
 
@@ -42,19 +44,30 @@ const RouteFallback = () => (
   </div>
 );
 
+const isSuperuserSession = () => {
+  const token = localStorage.getItem('token');
+  if (!token) return false;
+  try {
+    const rawUser = localStorage.getItem('user');
+    if (!rawUser) return false;
+    const parsed = JSON.parse(rawUser);
+    return Boolean(parsed && parsed.is_superuser === true);
+  } catch {
+    return false;
+  }
+};
+
 // Strict Protected Route Wrapper for Superuser Auth
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
-  if (!token) {
+  if (!isSuperuserSession()) {
     return <Navigate to="/login" replace />;
   }
   return children;
 };
 
-// Meda Access Guard: Only accessible when MEDA or KUSUM login/connection is active
+// Meda Access Guard: Only accessible when Superuser + MEDA or KUSUM connection is active
 const MedaProtectedRoute = ({ children, isMedaConnected }) => {
-  const token = localStorage.getItem('token');
-  if (!token) {
+  if (!isSuperuserSession()) {
     return <Navigate to="/login" replace />;
   }
   if (!isMedaConnected) {
@@ -81,13 +94,42 @@ function App() {
   };
 
   useEffect(() => {
+    const token = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
       try {
-        setCurrentUser(JSON.parse(savedUser));
+        const parsed = JSON.parse(savedUser);
+        if (parsed?.is_superuser === true) {
+          setCurrentUser(parsed);
+        } else {
+          localStorage.clear();
+          setCurrentUser(null);
+          return;
+        }
       } catch (e) {
         console.error('Error parsing session user', e);
+        localStorage.clear();
+        return;
       }
+    }
+    if (token) {
+      axios
+        .get(`${API_BASE_URL}/api/accounts/profile/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        .then((res) => {
+          if (res.data?.is_superuser === true) {
+            localStorage.setItem('user', JSON.stringify(res.data));
+            setCurrentUser(res.data);
+          } else {
+            handleLogout();
+          }
+        })
+        .catch((err) => {
+          if (err.response && (err.response.status === 401 || err.response.status === 403)) {
+            handleLogout();
+          }
+        });
     }
     refreshConnectionStatus();
   }, []);
@@ -112,7 +154,7 @@ function App() {
   };
 
   const isAuthenticated = () => {
-    return !!localStorage.getItem('token');
+    return isSuperuserSession();
   };
 
   return (
@@ -153,15 +195,27 @@ function App() {
           {/* Navigation Shortcuts keeping all dashboard headers & category tabs active */}
           <Route
             path="/off-grid"
-            element={<Navigate to="/dashboard?tab=solar-offgrid-sum" replace />}
+            element={
+              <ProtectedRoute>
+                <Navigate to="/dashboard?tab=solar-offgrid-sum" replace />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/rooftop"
-            element={<Navigate to="/dashboard?tab=solar-rooftop" replace />}
+            element={
+              <ProtectedRoute>
+                <Navigate to="/dashboard?tab=solar-rooftop" replace />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/grid-connected"
-            element={<Navigate to="/dashboard?tab=solar-grid-conn" replace />}
+            element={
+              <ProtectedRoute>
+                <Navigate to="/dashboard?tab=solar-grid-conn" replace />
+              </ProtectedRoute>
+            }
           />
 
           {/* Protected Accounts Route (Staff & Category Management) */}

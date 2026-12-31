@@ -7,10 +7,35 @@ import OfficialPrintReport, {
   buildOffGridReportData,
   ReportExportMenu,
 } from './OfficialPrintReport';
+import {
+  DEFAULT_PORTAL_CONFIG,
+  PORTAL_CONFIG_UPDATED_EVENT,
+  computeOffGridTotals,
+  getPortalConfig,
+} from '../../utils/portalConfig';
 
 export const OffGridDashboard = ({ isEmbedded = false, onReportDataChange = null }) => {
   const [numberFormat, setNumberFormat] = useState('indian'); // 'indian' (10,03,077) or 'standard' (1003077)
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [portalConfig, setPortalConfig] = useState(DEFAULT_PORTAL_CONFIG);
+
+  const loadConfig = (force = false) => {
+    setIsRefreshing(true);
+    return getPortalConfig({ force })
+      .then((cfg) => {
+        if (cfg) setPortalConfig(cfg);
+      })
+      .finally(() => setIsRefreshing(false));
+  };
+
+  useEffect(() => {
+    loadConfig(false);
+    const handleUpdate = (e) => {
+      if (e.detail) setPortalConfig(e.detail);
+    };
+    window.addEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
+    return () => window.removeEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
+  }, []);
 
   const OFFGRID_NAVY_THEME = {
     bg: 'linear-gradient(145deg, #dce5f7 0%, #c7d3ef 100%)',
@@ -23,54 +48,40 @@ export const OffGridDashboard = ({ isEmbedded = false, onReportDataChange = null
     cardShadow: '0 4px 12px -3px rgba(30, 46, 102, 0.16)',
   };
 
-  // Exact dataset from the user screenshot
+  const offGridTotals = computeOffGridTotals(portalConfig);
+
   const rawData = {
-    totalPumps: 1003077,
+    totalPumps: offGridTotals.totalPumps,
     schemes: [
       {
         id: 'meda-kusum-b',
         name: 'PM KUSUM Component - B',
         agency: 'MEDA',
-        total: 265083,
+        total: offGridTotals.medaTotal,
         ...OFFGRID_NAVY_THEME,
-        ratings: [
-          { hp: '3 HP', count: 149461, numericHp: 3 },
-          { hp: '5 HP', count: 88989, numericHp: 5 },
-          { hp: '7.5 HP', count: 26633, numericHp: 7.5 },
-        ]
+        ratings: offGridTotals.ratings.meda,
       },
       {
         id: 'msedcl-kusum-b',
-        name: 'PM KUSUM Component B',
+        name: 'PM KUSUM Component - B',
         agency: 'MSEDCL',
-        total: 225691,
+        total: offGridTotals.msedclBTotal,
         ...OFFGRID_NAVY_THEME,
-        ratings: [
-          { hp: '3 HP', count: 122376, numericHp: 3 },
-          { hp: '5 HP', count: 80671, numericHp: 5 },
-          { hp: '7.5 HP', count: 22644, numericHp: 7.5 },
-        ]
+        ratings: offGridTotals.ratings.msedclB,
       },
       {
         id: 'msedcl-mtskpy',
         name: 'Magel Tyala Saur Krushi Pump Yojana',
         agency: 'MSEDCL',
-        total: 512303,
+        total: offGridTotals.mtskpyTotal,
         ...OFFGRID_NAVY_THEME,
-        ratings: [
-          { hp: '3 HP', count: 206530, numericHp: 3 },
-          { hp: '5 HP', count: 241732, numericHp: 5 },
-          { hp: '7.5 HP', count: 64041, numericHp: 7.5 },
-        ]
+        ratings: offGridTotals.ratings.mtskpy,
       }
     ]
   };
 
   const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 500);
+    loadConfig(true);
   };
 
   const formatNum = (num) => {
@@ -94,7 +105,7 @@ export const OffGridDashboard = ({ isEmbedded = false, onReportDataChange = null
     if (onReportDataChange) {
       onReportDataChange(reportData);
     }
-  }, [numberFormat]);
+  }, [numberFormat, portalConfig]);
 
   return (
     <div className="w-full font-sans antialiased text-slate-800 relative select-none">
@@ -249,7 +260,7 @@ export const OffGridDashboard = ({ isEmbedded = false, onReportDataChange = null
                   </span>
                 </div>
                 <div className={`text-xs sm:text-[12.5px] font-bold mt-2.5 tracking-tight ${rawData.schemes[1].textColor}`}>
-                  PM KUSUM Component B
+                  PM KUSUM Component - B
                 </div>
               </div>
 

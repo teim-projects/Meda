@@ -195,15 +195,15 @@ const MedaStructuredData = () => {
                   lineHeight: 1.35
                 }}
               >
-                {selectedApi === 'MEDA' ? 'MEDA Structured Energy Credit Notes' : 'KUSUM Structured District-wise Live Data'}
+                {selectedApi === 'MEDA' ? 'MEDA Energy Credit Notes' : 'KUSUM District-wise Pump Data'}
               </Typography>
               <Typography
                 variant="body2"
                 sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
               >
                 {selectedApi === 'MEDA'
-                  ? 'Parsed row-and-column data from official Mahadiscom Credit Notes. Directly queryable and optimized for analytics.'
-                  : 'Parsed row-and-column data from official Mahaurja KUSUM feed. Tracks district-wise solar pumps & beneficiaries.'}
+                  ? 'Clean table view of official Mahadiscom Energy Credit Notes, ready to search and review.'
+                  : 'Clean table view of district-wise solar pumps and beneficiaries from Mahaurja KUSUM.'}
               </Typography>
             </Box>
           </Box>
@@ -272,7 +272,7 @@ const MedaStructuredData = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
             <Zap size={17} style={{ flexShrink: 0 }} />
             <Box component="span" sx={{ lineHeight: 1.25 }}>
-              1. MEDA API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes)</Box>
+              1. MEDA <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes)</Box>
             </Box>
           </Box>
           <Chip 
@@ -314,7 +314,7 @@ const MedaStructuredData = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, textAlign: 'left' }}>
             <SunMedium size={17} style={{ flexShrink: 0 }} />
             <Box component="span" sx={{ lineHeight: 1.25 }}>
-              2. KUSUM API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District Pumps)</Box>
+              2. KUSUM <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District Pumps)</Box>
             </Box>
           </Box>
           <Chip 
@@ -373,10 +373,10 @@ const MedaStructuredData = () => {
 
           <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3.5, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', minWidth: 0 }}>
             <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
-              DATA STRUCTURE
+              DATA FORMAT
             </Typography>
             <Typography variant="h5" fontWeight={800} color="#7c3aed" sx={{ fontSize: { xs: '1.15rem', sm: '1.35rem' } }}>
-              Power BI Normalized
+              Ready-to-Use Table
             </Typography>
           </Paper>
         </Box>
@@ -505,7 +505,7 @@ const MedaStructuredData = () => {
           )}
 
           <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ textAlign: { xs: 'left', md: 'right' } }}>
-            Showing {selectedApi === 'MEDA' ? medaData.length : kusumData.length} of {selectedApi === 'MEDA' ? medaTotalCount : kusumTotalCount} structured rows
+            Showing {selectedApi === 'MEDA' ? medaData.length : kusumData.length} of {selectedApi === 'MEDA' ? medaTotalCount : kusumTotalCount} records
           </Typography>
         </Box>
 

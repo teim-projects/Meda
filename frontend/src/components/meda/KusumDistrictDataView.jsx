@@ -134,7 +134,7 @@ const KusumDistrictDataView = () => {
                 variant="body2"
                 sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
               >
-                Normalized table view populated directly from https://kusum.mahaurja.com/cm_dashboard_api/getDistrictWiseData.
+                Clean table view of district-wise pump data from Mahaurja KUSUM.
               </Typography>
             </Box>
           </Box>

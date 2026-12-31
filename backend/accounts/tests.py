@@ -126,6 +126,27 @@ class AuthenticationTests(TestCase):
         )
         self.assertEqual(replay_res.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_non_superuser_cannot_login(self):
+        User.objects.create_user(
+            username='normaluser',
+            email='normal@meda.gov.in',
+            password='SecretPassword123',
+            is_staff=True,
+            is_superuser=False,
+        )
+        captcha_id, code = self._get_captcha_pair()
+        res = self.client.post(
+            '/api/accounts/login/',
+            {
+                'username': 'normaluser',
+                'password': 'SecretPassword123',
+                'captcha_id': captcha_id,
+                'captcha_code': code,
+            },
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
 
 class AccountOptimizationTests(TestCase):
     def setUp(self):

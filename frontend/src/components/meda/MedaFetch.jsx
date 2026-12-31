@@ -254,8 +254,8 @@ const MedaFetch = () => {
                 sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
               >
                 {selectedApi === 'MEDA'
-                  ? 'Select any month & year range (e.g. 2015 to 2030) to download and sync official MEDA Energy Credit Notes directly into the database.'
-                  : 'Pulls live Maharashtra district statistics (Beneficiaries Paid, Selected by Suppliers, Established Pumps) from Mahaurja KUSUM API.'}
+                  ? 'Choose any month and year range to download the latest MEDA Energy Credit Notes.'
+                  : 'Downloads live Maharashtra district pump statistics from Mahaurja KUSUM.'}
               </Typography>
             </Box>
           </Box>
@@ -277,7 +277,7 @@ const MedaFetch = () => {
             >
               <Activity size={14} color="#c7d3ef" style={{ flexShrink: 0 }} />
               <Typography variant="caption" sx={{ color: '#e2e8f0', fontWeight: 700, fontSize: '0.7rem', overflowWrap: 'anywhere' }}>
-                Target: {selectedApi === 'MEDA' ? 'MedaSession #1 (JWT)' : 'KusumSession #1 (Bearer)'}
+                Source: {selectedApi === 'MEDA' ? 'Mahadiscom MEDA' : 'Mahaurja KUSUM'}
               </Typography>
             </Box>
           </Stack>
@@ -323,7 +323,7 @@ const MedaFetch = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.1, minWidth: 0 }}>
             <DownloadCloud size={17} style={{ flexShrink: 0 }} />
             <Box component="span" sx={{ lineHeight: 1.3 }}>
-              1. MEDA API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes - By Month Range)</Box>
+              1. MEDA <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(Credit Notes by Month)</Box>
             </Box>
           </Box>
         </Button>
@@ -353,7 +353,7 @@ const MedaFetch = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.1, minWidth: 0 }}>
             <SunMedium size={17} style={{ flexShrink: 0 }} />
             <Box component="span" sx={{ lineHeight: 1.3 }}>
-              2. KUSUM API <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District-wise Pumps - Live Snapshot)</Box>
+              2. KUSUM <Box component="span" sx={{ fontWeight: 600, opacity: 0.85 }}>(District-wise Pumps)</Box>
             </Box>
           </Box>
         </Button>
@@ -402,7 +402,7 @@ const MedaFetch = () => {
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: { xs: '1.02rem', sm: '1.15rem' } }}>
-                    {selectedApi === 'MEDA' ? 'Select Month & Year Range' : 'KUSUM District Data Synchronization'}
+                    {selectedApi === 'MEDA' ? 'Select Month & Year Range' : 'KUSUM District Data Sync'}
                   </Typography>
                   <Typography
                     variant="caption"
@@ -411,8 +411,8 @@ const MedaFetch = () => {
                     sx={{ display: 'block', lineHeight: 1.35, overflowWrap: 'anywhere', wordBreak: 'break-word' }}
                   >
                     {selectedApi === 'MEDA'
-                      ? 'Specify the start and end month to fetch from Mahadiscom'
-                      : 'Sync all 36 Maharashtra districts via https://kusum.mahaurja.com/cm_dashboard_api/getDistrictWiseData'}
+                      ? 'Choose the start and end month to download from Mahadiscom'
+                      : 'Update pump data for all 36 districts in Maharashtra'}
                   </Typography>
                 </Box>
               </Stack>
@@ -548,7 +548,7 @@ const MedaFetch = () => {
                         </Typography>
                       </Stack>
                       <Typography variant="body2" color="#78350f" sx={{ fontSize: { xs: '0.8rem', sm: '0.85rem' } }}>
-                        This action will connect to the official KUSUM dashboard API and retrieve up-to-the-minute metrics across all districts in Maharashtra:
+                        This will download the latest KUSUM pump figures across all districts in Maharashtra:
                       </Typography>
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pt: 0.5 }}>
                         <Chip size="small" label="📍 District" sx={{ bgcolor: '#ffffff', border: '1px solid #fcd34d', fontWeight: 700 }} />
@@ -562,7 +562,7 @@ const MedaFetch = () => {
                   </Paper>
 
                   <Alert severity="info" sx={{ borderRadius: 2.5, fontSize: { xs: '0.78rem', sm: '0.82rem' }, fontWeight: 600 }}>
-                    Both <b>Raw JSON Records</b> and <b>Normalized Structured Tables</b> are saved automatically upon synchronization.
+                    All downloaded records are saved and organized into tables automatically.
                   </Alert>
                 </Box>
               )}
@@ -594,7 +594,7 @@ const MedaFetch = () => {
                   }
                 }}
               >
-                {loading ? 'Executing Synchronization...' : `Fetch & Synchronize ${selectedApi} Data`}
+                {loading ? 'Downloading Data...' : `Download & Save ${selectedApi} Data`}
               </Button>
             </Box>
           </Paper>
@@ -633,10 +633,10 @@ const MedaFetch = () => {
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: { xs: '1.02rem', sm: '1.15rem' } }}>
-                    Sync Execution Result
+                    Download Summary
                   </Typography>
                   <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ display: 'block', lineHeight: 1.35 }}>
-                    Real-time status of the current fetch job
+                    Live status of the latest data download
                   </Typography>
                 </Box>
               </Stack>
@@ -645,10 +645,10 @@ const MedaFetch = () => {
                 <Box sx={{ py: { xs: 4, sm: 6 }, textAlign: 'center' }}>
                   <CircularProgress size={42} sx={{ color: selectedApi === 'MEDA' ? '#1e2e66' : '#d97706', mb: 2 }} />
                   <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
-                    Calling {selectedApi} API Endpoints...
+                    Downloading {selectedApi} Data...
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                    Receiving payloads, writing raw logs, and parsing into SQL tables
+                    Saving downloaded records and updating your tables...
                   </Typography>
                   <LinearProgress sx={{ mt: 3, borderRadius: 2, height: 6 }} />
                 </Box>
@@ -658,10 +658,10 @@ const MedaFetch = () => {
                 <Box sx={{ py: { xs: 4, sm: 6 }, px: 1, textAlign: 'center', color: '#94a3b8' }}>
                   <Layers size={44} style={{ opacity: 0.35, marginBottom: 12, display: 'inline-block' }} />
                   <Typography variant="subtitle2" fontWeight={700} color="#64748b">
-                    No active job execution
+                    No download started yet
                   </Typography>
                   <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', mt: 0.5 }}>
-                    Select your parameters and click &quot;Fetch &amp; Synchronize&quot; to start.
+                    Choose your options and click &quot;Download &amp; Save&quot; to begin.
                   </Typography>
                 </Box>
               )}
@@ -692,7 +692,7 @@ const MedaFetch = () => {
                         )}
                         <Box>
                           <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
-                            Sync Job #{result.id} [{result.api_source || selectedApi}]
+                            Download #{result.id} [{result.api_source || selectedApi}]
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
                             Status: <b>{result.status}</b>
@@ -730,7 +730,7 @@ const MedaFetch = () => {
                     </Paper>
                     <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 1.8 }, borderRadius: 2.5, bgcolor: '#f8fafc', borderColor: '#e2e8f0', minWidth: 0 }}>
                       <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.68rem', display: 'block' }}>
-                        PARSED & STORED
+                        SAVED
                       </Typography>
                       <Typography variant="h6" fontWeight={800} color="#1e2e66" sx={{ fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
                         {result.success_count || 0}
@@ -738,7 +738,7 @@ const MedaFetch = () => {
                     </Paper>
                     <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 1.8 }, borderRadius: 2.5, bgcolor: '#f8fafc', borderColor: '#e2e8f0', minWidth: 0 }}>
                       <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.68rem', display: 'block' }}>
-                        FAILED COUNT
+                        FAILED
                       </Typography>
                       <Typography variant="h6" fontWeight={800} color={result.failed_count > 0 ? "#dc2626" : "#64748b"} sx={{ fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
                         {result.failed_count || 0}
@@ -775,7 +775,7 @@ const MedaFetch = () => {
                   '&:hover': { background: '#0284c7' }
                 }}
               >
-                View Structured Tables
+                View Organized Tables
               </Button>
               <Button
                 variant="outlined"
@@ -793,7 +793,7 @@ const MedaFetch = () => {
                   '&:hover': { bgcolor: '#f8fafc', borderColor: '#94a3b8' }
                 }}
               >
-                Inspect Raw Records
+                View Downloaded Data
               </Button>
               <Button
                 variant="outlined"
@@ -811,7 +811,7 @@ const MedaFetch = () => {
                   '&:hover': { bgcolor: '#f8fafc', borderColor: '#94a3b8' }
                 }}
               >
-                View Sync History Logs
+                View Sync History
               </Button>
             </Stack>
           </Paper>

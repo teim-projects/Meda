@@ -174,7 +174,7 @@ const Accounts = () => {
             <Users size={16} />
           </div>
           <div>
-            <h2>Staff & Accounts Directory</h2>
+            <h2>User & Staff Management</h2>
             <p>Manage MEDA staff members, roles, and organizational divisions</p>
           </div>
         </div>

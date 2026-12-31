@@ -230,7 +230,7 @@ export const MskvyDashboard = () => {
 
   return (
     <div className="w-full bg-[#f4f7fb] p-2 sm:p-4 md:p-6 font-sans text-slate-800 antialiased space-y-6 animate-fade-in">
-      
+
       {/*
       {-- 1. TOP 3 KPI METRIC CARDS IN ONE LINE (Executive Dark Navy matching Screenshot 2) --}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -317,7 +317,7 @@ export const MskvyDashboard = () => {
                 <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
                   <BarChart2 size={20} />
                 </div>
-                <div className="text-sm font-bold text-slate-800">No MSKVY Data in Database Yet</div>
+                <div className="text-sm font-bold text-slate-800">No MSKVY Data Uploaded Yet</div>
                 <p className="text-xs text-slate-500 mt-0.5 max-w-xs">
                   Upload completed MSKVY template in Energy Templates to dynamically populate district bars and metrics.
                 </p>
@@ -429,7 +429,7 @@ export const MskvyDashboard = () => {
 
             {timeline.length === 0 ? (
               <div className="py-10 text-center text-slate-400 text-xs italic bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
-                No commissioning dates recorded in database to plot timeline curve yet.
+                No project dates added yet to show the timeline.
               </div>
             ) : (
               <div className="relative w-full h-[140px]">
@@ -561,7 +561,7 @@ export const MskvyDashboard = () => {
               </div>
               <div className="text-sm font-bold text-slate-800">No Distribution Available</div>
               <p className="text-xs text-slate-500 mt-1 max-w-xs">
-                Capacity percentage breakdown will appear here once MSKVY rows are uploaded into the database.
+                Capacity breakdown will appear here once project sheets are uploaded.
               </p>
             </div>
           ) : (
@@ -670,7 +670,7 @@ export const MskvyDashboard = () => {
         totalCapacityMw={totalMskvyMw}
         selectedDistrictName={activeBox.district}
         onSelectDistrict={(d) => setInspectedDistrict(d)}
-        title="Maharashtra GIS Map — District-wise MSKVY Solar Distribution"
+        title="Maharashtra MSKVY Solar — District Overview"
         mwDecimals={1}
       />
 
@@ -683,12 +683,9 @@ export const MskvyDashboard = () => {
                 <Sun size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                MSKVY Solar Feeder Hubs &amp; Top Districts
+                Top MSKVY Solar Districts in Maharashtra
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Top agricultural solar feeder districts computed dynamically from database records
-            </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="bg-[#eef2fb] text-[#1e2e66] border border-[#c7d3ef] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
@@ -699,7 +696,7 @@ export const MskvyDashboard = () => {
               onClick={loadData}
               disabled={loading}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
-              title="Refresh MSKVY Data from Database"
+              title="Refresh MSKVY Data"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               <span>Sync</span>

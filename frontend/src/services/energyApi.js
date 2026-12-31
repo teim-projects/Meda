@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL } from './apiConfig';
 
-const energyAxios = axios.create({
+export const energyAxios = axios.create({
   baseURL: `${API_BASE_URL}/api/energy`,
 });
 

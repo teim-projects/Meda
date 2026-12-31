@@ -185,7 +185,7 @@ const DASHBOARD_HEADERS = [
   {
     id: 'nav-accounts',
     name: 'Accounts & Users',
-    desc: 'User management & superadmin roles',
+    desc: 'Manage users, staff, and roles',
     path: '/accounts',
     icon: Users,
     iconBg: '#f1f5f9',
@@ -204,8 +204,8 @@ const DASHBOARD_HEADERS = [
   },
   {
     id: 'nav-show-data',
-    name: 'Show Data Database',
-    desc: 'Raw and formatted database table views',
+    name: 'Show Data',
+    desc: 'View and search saved records',
     path: '/show-data',
     icon: Database,
     iconBg: '#f1f5f9',
@@ -215,7 +215,7 @@ const DASHBOARD_HEADERS = [
   {
     id: 'nav-settings',
     name: 'Settings',
-    desc: 'Platform configuration & preferences',
+    desc: 'Portal settings and preferences',
     path: '/settings',
     icon: Settings,
     iconBg: '#f1f5f9',

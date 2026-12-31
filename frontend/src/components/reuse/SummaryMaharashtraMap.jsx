@@ -65,8 +65,8 @@ export const SummaryMaharashtraMap = ({ sectorDistricts = {} }) => {
     const el = mapCanvasRef.current;
     if (!el || clientX === undefined || clientY === undefined) return;
     const rect = el.getBoundingClientRect();
-    const cardW = 240;
-    const cardH = 185;
+    const cardW = 300;
+    const cardH = 205;
     const pad = 8;
     const gap = 14;
     const relX = clientX - rect.left;
@@ -417,14 +417,14 @@ export const SummaryMaharashtraMap = ({ sectorDistricts = {} }) => {
         {activeDistrict && (
           <div
             style={{ left: `${cardPos.left}px`, top: `${cardPos.top}px` }}
-            className={`absolute bg-white/95 backdrop-blur-xs border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-lg w-[236px] z-20 transition-[left,top] duration-75 ease-out ${
+            className={`absolute bg-white/95 backdrop-blur-xs border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-lg min-w-[240px] w-max max-w-[300px] z-20 transition-[left,top] duration-75 ease-out ${
               hoveredId ? 'pointer-events-none' : 'pointer-events-auto'
             }`}
           >
-            <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-100">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <MapPin size={13} className="text-[#1e2e66] shrink-0" />
-                <span className="text-xs font-extrabold text-slate-900 truncate">
+            <div className="flex items-start justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-100">
+              <div className="flex items-start gap-1.5 min-w-0">
+                <MapPin size={13} className="text-[#1e2e66] shrink-0 mt-0.5" />
+                <span className="text-xs font-extrabold text-slate-900 leading-snug break-words">
                   {activeDistrict.displayName} District
                 </span>
               </div>
@@ -432,13 +432,13 @@ export const SummaryMaharashtraMap = ({ sectorDistricts = {} }) => {
                 <button
                   type="button"
                   onClick={() => setPinnedId(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="text-slate-400 hover:text-slate-700 cursor-pointer shrink-0 mt-0.5"
                   title="Unpin district"
                 >
                   <X size={12} />
                 </button>
               ) : (
-                <span className="text-[9.5px] font-semibold text-[#1e2e66] bg-[#eef2fb] px-1.5 py-0.5 rounded border border-[#c7d3ef]">
+                <span className="text-[9.5px] font-semibold text-[#1e2e66] bg-[#eef2fb] px-1.5 py-0.5 rounded border border-[#c7d3ef] shrink-0">
                   Inspecting
                 </span>
               )}

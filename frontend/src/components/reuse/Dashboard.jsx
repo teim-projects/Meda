@@ -4,6 +4,15 @@ import OfficialPrintReport, {
   ReportExportMenu,
 } from './OfficialPrintReport';
 import { energyApi } from '../../services/energyApi';
+import { formatCount } from '../../utils/numberFormat';
+import {
+  DEFAULT_PORTAL_CONFIG,
+  PORTAL_CONFIG_UPDATED_EVENT,
+  computeOffGridTotals,
+  computeRooftopTotalMw,
+  getPortalConfig,
+  invalidatePortalConfigCache,
+} from '../../utils/portalConfig';
 
 const GovtSolarDashboard = lazy(() => import('./GovtSolarDashboard'));
 const BagasseDashboard = lazy(() => import('./BagasseDashboard'));
@@ -87,6 +96,7 @@ const Dashboard = ({ currentUser }) => {
   const [kusumSummary, setKusumSummary] = useState({ count: '0', capacity: '0 MW', rawCount: 0, rawMw: 0 });
   const [windSummary, setWindSummary] = useState({ count: '0', capacity: '0 MW', rawCount: 0, rawMw: 0 });
   const [mskvySummary, setMskvySummary] = useState({ count: '0', capacity: '0 MW', rawCount: 0, rawMw: 0 });
+  const [portalConfig, setPortalConfig] = useState(DEFAULT_PORTAL_CONFIG);
   const [sectorDistricts, setSectorDistricts] = useState({
     solarGrid: [],
     kusum: [],
@@ -124,10 +134,14 @@ const Dashboard = ({ currentUser }) => {
         energyApi.getAnalytics('small-hydro', opts),
         energyApi.getAnalytics('solar-kusum', opts),
         energyApi.getAnalytics('wind', opts),
-        energyApi.getAnalytics('mskvy', opts)
+        energyApi.getAnalytics('mskvy', opts),
+        getPortalConfig({ force: forceRefresh }),
       ]);
 
-      const [govt, solar, bagasse, biomass, msw, shp, kusum, wind, mskvy] = results;
+      const [govt, solar, bagasse, biomass, msw, shp, kusum, wind, mskvy, cfgRes] = results;
+      if (cfgRes && cfgRes.status === 'fulfilled' && cfgRes.value) {
+        setPortalConfig(cfgRes.value);
+      }
 
       if (govt.status === 'fulfilled' && govt.value?.success) {
         const count = Number(govt.value.total_projects || 0);
@@ -238,6 +252,11 @@ const Dashboard = ({ currentUser }) => {
 
   useEffect(() => {
     fetchAnalytics();
+    const handleUpdate = (e) => {
+      if (e.detail) setPortalConfig(e.detail);
+    };
+    window.addEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
+    return () => window.removeEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
   }, []);
 
   const scrollRef = useRef(null);
@@ -254,14 +273,26 @@ const Dashboard = ({ currentUser }) => {
     }
   };
 
+  // Editable Portal Config derived values
+  const rooftopTotalMw = computeRooftopTotalMw(portalConfig);
+  const amrutMw = Number(portalConfig.summary_and_grid?.amrut_mw) || 0;
+  const liftIrrigationMw = Number(portalConfig.summary_and_grid?.lift_irrigation_mw) || 0;
+  const textileSchemeMw = Number(portalConfig.summary_and_grid?.textile_scheme_mw) || 0;
+  const largeHydroMw = Number(portalConfig.summary_and_grid?.large_hydro_mw) || 0;
+  const mswFallbackMw = Number(portalConfig.summary_and_grid?.msw_fallback_mw) || 0;
+  const offGridTotalPumps = computeOffGridTotals(portalConfig).totalPumps;
+  const effectiveMswMw = (mswSummary.rawMw || 0) > 0 ? mswSummary.rawMw : mswFallbackMw;
+
   // Dynamic Grid Connected Solar Capacity Sum:
   const dynamicGridConnectedMw =
     (solarGridSummary.rawMw || 0) +
     (kusumSummary.rawMw || 0) +
     (mskvySummary.rawMw || 0) + // MSKVY
-    8000.04 + // Rooftop
+    rooftopTotalMw + // Rooftop
     (govtSolarSummary.rawMw || 0) +
-    15.81; // Amrut
+    amrutMw +
+    liftIrrigationMw +
+    textileSchemeMw;
 
   // Dynamic Total Installed Capacity Sum:
   const dynamicTotalCapacityMw =
@@ -269,9 +300,9 @@ const Dashboard = ({ currentUser }) => {
     (windSummary.rawMw || 0) +
     (bagasseSummary.rawMw || 0) +
     (shpSummary.rawMw || 0) +
-    (mswSummary.rawMw || 0) +
+    effectiveMswMw +
     (biomassSummary.rawMw || 0) +
-    3061.0; // Large Hydro
+    largeHydroMw; // Large Hydro
 
   // Dynamic Total Projects Count across database models:
   const dynamicTotalProjectsCount =
@@ -399,6 +430,7 @@ const Dashboard = ({ currentUser }) => {
   const checkBackendStatus = async () => {
     setLoadingDb(true);
     energyApi.invalidateAnalyticsCache();
+    invalidatePortalConfigCache();
     await fetchAnalytics(true);
     setLoadingDb(false);
   };
@@ -490,23 +522,23 @@ const Dashboard = ({ currentUser }) => {
   const summaryPrintReport = {
     docTitle: 'Maharashtra_RENEWABLE_ENERGY_COMMISSIONING_Status',
     kpiTitle: 'TOTAL RE COMMISSIONED CAPACITY',
-    kpiSubtitle: 'Total Commissioned Clean Energy Generating Capacity Synchronized with State Grid',
-    kpiValue: '33,283.925',
+    kpiSubtitle: 'Total Commissioned Clean Energy Capacity Connected to State Grid',
+    kpiValue: formatCapacityMw(dynamicTotalCapacityMw),
     kpiUnit: 'MW',
     colTechHeader: 'ENERGY SOURCE / TECHNOLOGY',
     colCapHeader: 'INSTALLED CAPACITY (MW)',
     compact: false,
     rows: [
-      { sr: '1', label: 'Solar Power Projects', value: '20,477.420 MW' },
-      { sr: '2', label: 'Wind Power Projects', value: '6,371.810 MW' },
-      { sr: '3', label: 'Large Hydro Power Projects', value: '3,061.000 MW' },
-      { sr: '4', label: 'Co-generation (Bagasse) Power', value: '2,732.800 MW' },
-      { sr: '5', label: 'Small Hydro Projects', value: '374.080 MW' },
-      { sr: '6', label: 'Biomass Power Projects', value: '215.000 MW' },
-      { sr: '7', label: 'Municipal Solid Waste (MSW)', value: '59.790 MW' },
+      { sr: '1', label: 'Solar Power Projects', value: `${formatCapacityMw(dynamicGridConnectedMw)} MW` },
+      { sr: '2', label: 'Wind Power Projects', value: `${formatCapacityMw(windSummary.rawMw)} MW` },
+      { sr: '3', label: 'Large Hydro Power Projects', value: `${formatCapacityMw(largeHydroMw)} MW` },
+      { sr: '4', label: 'Co-generation (Bagasse) Power', value: `${formatCapacityMw(bagasseSummary.rawMw)} MW` },
+      { sr: '5', label: 'Small Hydro Projects', value: `${formatCapacityMw(shpSummary.rawMw)} MW` },
+      { sr: '6', label: 'Biomass Power Projects', value: `${formatCapacityMw(biomassSummary.rawMw)} MW` },
+      { sr: '7', label: 'Municipal Solid Waste (MSW)', value: `${formatCapacityMw(effectiveMswMw)} MW` },
     ],
     totalLabel: 'TOTAL STATE RE CAPACITY',
-    totalValue: '33,283.925 MW',
+    totalValue: `${formatCapacityMw(dynamicTotalCapacityMw)} MW`,
   };
 
   const isGridConnectedTab = activeTab === 'solar-grid-conn' || activeTab === 'solar-grid-conn-summary';
@@ -660,7 +692,7 @@ const Dashboard = ({ currentUser }) => {
                 </div>
                 <span className="sdi-title">Off Grid Solar</span>
               </div>
-              <span className="sdi-badge">10,03,077 Pumps</span>
+              <span className="sdi-badge">{formatCount(offGridTotalPumps)} Pumps</span>
             </button>
           </div>
         )}
@@ -737,7 +769,7 @@ const Dashboard = ({ currentUser }) => {
 
             <div className="sm:text-right shrink-0 pl-11 sm:pl-0">
               <div className="text-[9.5px] font-bold tracking-[0.12em] uppercase text-blue-200/85 leading-none mb-1">
-                CUMULATIVE CAPACITY
+                TOTAL CAPACITY
               </div>
               <div className="text-2xl sm:text-[1.75rem] font-black tracking-tight text-white leading-none tabular-nums">
                 {formatCapacityMw(dynamicTotalCapacityMw)}
@@ -796,7 +828,7 @@ const Dashboard = ({ currentUser }) => {
         {activeTab === 'summary' ? (
           /* SUMMARY VIEW - Geographic Distribution Map + Statewide Installed Capacity Cards */
           (() => {
-            const mswDisplayMw = mswSummary.rawMw > 0 ? formatCapacityMw(mswSummary.rawMw) : '59.79';
+            const mswDisplayMw = formatCapacityMw(effectiveMswMw);
             const secondarySectorCards = [
               {
                 id: 'wind',
@@ -810,7 +842,7 @@ const Dashboard = ({ currentUser }) => {
                 tab: null,
                 title: 'Large Hydro',
                 subtitle: 'State Dams',
-                displayMw: '3,061',
+                displayMw: formatCapacityMw(largeHydroMw),
               },
               {
                 id: 'bagasse',
@@ -874,10 +906,10 @@ const Dashboard = ({ currentUser }) => {
 
                         <div className="relative z-10 mb-3.5">
                           <h3 className="text-[15px] font-extrabold text-slate-900 tracking-tight">
-                            Statewide Installed Capacity
+                            Commissioned Power in Maharashtra
                           </h3>
                           <p className="text-[11.5px] text-slate-500 mt-0.5">
-                            Cumulative totals across Maharashtra
+                            Combined power from all sources across the state
                           </p>
                         </div>
 
@@ -897,14 +929,6 @@ const Dashboard = ({ currentUser }) => {
                               <span className="text-[12.5px] font-bold text-slate-900">
                                 Solar Energy Portfolio
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab('solar-grid-conn')}
-                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1e2e66] hover:text-[#16224d] transition-colors cursor-pointer"
-                              >
-                                <span>Explore</span>
-                                <ArrowUpRight size={13} />
-                              </button>
                             </div>
 
                             <div className="text-2xl font-black text-slate-900 tabular-nums tracking-tight leading-tight mt-1">
@@ -925,9 +949,6 @@ const Dashboard = ({ currentUser }) => {
                                 <div className="text-[13px] font-black text-slate-900 group-hover:text-[#16224d] tabular-nums mt-0.5">
                                   {formatCapacityMw(dynamicGridConnectedMw)} <strong>MW</strong>
                                 </div>
-                                <div className="text-[10px] text-slate-500 mt-0.5 truncate">
-                                  Grid-connected transmission
-                                </div>
                               </button>
 
                               <button
@@ -939,10 +960,7 @@ const Dashboard = ({ currentUser }) => {
                                   OFF-GRID SOLAR
                                 </div>
                                 <div className="text-[13px] font-black text-slate-900 group-hover:text-[#16224d] mt-0.5">
-                                  10,03,077 Pumps
-                                </div>
-                                <div className="text-[10px] text-slate-500 mt-0.5 truncate">
-                                  • 43.42 L HP
+                                  {formatCount(offGridTotalPumps)} Pumps
                                 </div>
                               </button>
                             </div>
@@ -1135,7 +1153,7 @@ const Dashboard = ({ currentUser }) => {
 
             {/* Bottom Card: PM KUSUM Annual Pump Installation Trendline */}
             <div className="trendline-card-compact light-card p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
-              <h3 className="chart-box-title font-extrabold text-slate-900">PM KUSUM ANNUAL PUMP INSTALLATIONS & TRAJECTORY (2020–2026)</h3>
+              <h3 className="chart-box-title font-extrabold text-slate-900">PM KUSUM ANNUAL PUMP INSTALLATIONS & TREND (2020–2026)</h3>
               <div className="svg-trendline-wrap-compact w-full h-[150px] mt-2">
                 <svg viewBox="0 0 350 150" className="w-full h-full">
                   <line x1="30" y1="20" x2="330" y2="20" stroke="#f1f5f9" />

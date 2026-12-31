@@ -157,13 +157,13 @@ const MedaRawData = () => {
                   lineHeight: 1.35
                 }}
               >
-                Raw MEDA API Data Storage
+                Downloaded Data Records
               </Typography>
               <Typography
                 variant="body2"
                 sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
               >
-                Verbatim, un-modified raw JSON API payloads received directly from Mahadiscom MEDA REST API servers.
+                Original records exactly as received from Mahadiscom MEDA and Mahaurja KUSUM.
               </Typography>
             </Box>
           </Box>
@@ -192,7 +192,7 @@ const MedaRawData = () => {
               }}
               startIcon={<RefreshCw size={14} className={loading ? 'spin' : ''} />}
             >
-              Refresh Repository
+              Refresh List
             </Button>
           </Stack>
         </Stack>
@@ -229,10 +229,10 @@ const MedaRawData = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                RAW PAYLOADS STORED
+                DOWNLOADED FILES
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
-                {formatCount(totalCount)} Payloads
+                {formatCount(totalCount)} Files
               </Typography>
             </Box>
           </Stack>
@@ -259,7 +259,7 @@ const MedaRawData = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                PROCESSED ITEMS
+                PROCESSED
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#1e2e66" noWrap sx={{ fontSize: '1.25rem' }}>
                 {formatCount(processedCount)} Processed
@@ -289,7 +289,7 @@ const MedaRawData = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                PARSED JSON RECORDS
+                SAVED RECORDS
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
                 {formatCount(totalParsedRecords)} Records
@@ -319,10 +319,10 @@ const MedaRawData = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                AUDIT INTEGRITY
+                DATA ACCURACY
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#7c3aed" noWrap sx={{ fontSize: '1.25rem' }}>
-                100% Verbatim
+                100% Original
               </Typography>
             </Box>
           </Stack>
@@ -346,7 +346,7 @@ const MedaRawData = () => {
           <Stack direction="row" alignItems="center" spacing={1.5}>
             <Database size={18} color="#0284c7" />
             <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
-              Raw Payload Ledger
+              Downloaded Files
             </Typography>
           </Stack>
 
@@ -354,7 +354,7 @@ const MedaRawData = () => {
             {['ALL', 'MEDA', 'KUSUM'].map((src) => (
               <Chip
                 key={src}
-                label={src === 'ALL' ? 'All Sources' : (src === 'MEDA' ? 'MEDA API' : 'KUSUM API')}
+                label={src === 'ALL' ? 'All Sources' : src}
                 clickable
                 onClick={() => setApiSourceFilter(src)}
                 sx={{
@@ -385,9 +385,9 @@ const MedaRawData = () => {
                 }}
               >
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Record ID</TableCell>
-                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>API Source</TableCell>
-                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Parameter / Tag</TableCell>
-                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Fetched Timestamp</TableCell>
+                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Source</TableCell>
+                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Period / Tag</TableCell>
+                <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Downloaded On</TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Records Count</TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>Status</TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }} align="center">Actions</TableCell>
@@ -400,7 +400,7 @@ const MedaRawData = () => {
                     <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
                       <CircularProgress size={24} color="primary" />
                       <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                        Loading raw API payload records...
+                        Loading downloaded records...
                       </Typography>
                     </Stack>
                   </TableCell>
@@ -411,10 +411,10 @@ const MedaRawData = () => {
                     <Stack alignItems="center" spacing={1}>
                       <Database size={32} color="#94a3b8" />
                       <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
-                        No Raw JSON Records Found {apiSourceFilter !== 'ALL' ? `for ${apiSourceFilter}` : ''}
+                        No Downloaded Records Found {apiSourceFilter !== 'ALL' ? `for ${apiSourceFilter}` : ''}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Click "Fetch Data" to run a synchronization job and store raw payloads.
+                        Open &quot;Fetch Data&quot; to download and save records.
                       </Typography>
                     </Stack>
                   </TableCell>
@@ -476,7 +476,7 @@ const MedaRawData = () => {
                           '&:hover': { bgcolor: '#f1f5f9', borderColor: '#1e2e66' }
                         }}
                       >
-                        View JSON
+                        View Details
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -517,10 +517,10 @@ const MedaRawData = () => {
             </Box>
             <Box>
               <Typography variant="subtitle1" fontWeight={800} color="#ffffff">
-                Original MEDA JSON Response (Record #{selectedJson?.id})
+                Original Downloaded Data (Record #{selectedJson?.id})
               </Typography>
               <Typography variant="caption" sx={{ color: '#94a3b8' }}>
-                Un-modified API payload captured on {formatDate(selectedJson?.created_at)}
+                Saved exactly as received on {formatDate(selectedJson?.created_at)}
               </Typography>
             </Box>
           </Stack>
@@ -537,7 +537,7 @@ const MedaRawData = () => {
               px: 2
             }}
           >
-            {copied ? 'Copied!' : 'Copy JSON'}
+            {copied ? 'Copied!' : 'Copy Data'}
           </Button>
         </DialogTitle>
         
@@ -550,13 +550,13 @@ const MedaRawData = () => {
               bgcolor: '#0f172a',
               color: '#93c5fd',
               fontSize: '0.85rem',
-              fontFamily: 'Consolas, Monaco, "Andale Mono", monospace',
+              fontFamily: "'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               maxHeight: 480,
               overflowY: 'auto',
               lineHeight: 1.6
             }}
           >
-            {selectedJson?.raw_json ? JSON.stringify(selectedJson.raw_json, null, 2) : 'No JSON data available.'}
+            {selectedJson?.raw_json ? JSON.stringify(selectedJson.raw_json, null, 2) : 'No data available.'}
           </Box>
         </DialogContent>
         
@@ -566,7 +566,7 @@ const MedaRawData = () => {
             variant="contained"
             sx={{ bgcolor: '#1e2e66', '&:hover': { bgcolor: '#31478f' }, textTransform: 'none', borderRadius: 2, fontWeight: 700 }}
           >
-            Close Terminal
+            Close
           </Button>
         </DialogActions>
       </Dialog>

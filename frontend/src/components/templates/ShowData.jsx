@@ -246,7 +246,7 @@ const ShowData = () => {
                 Stored Renewable Data
               </Typography>
               <Typography variant="body2" sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}>
-                Inspect, search, and export verified database records across all active renewable energy sources in real time.
+                View, search, and export saved records across all renewable energy sources.
               </Typography>
             </Box>
           </Box>
@@ -315,8 +315,8 @@ const ShowData = () => {
 
       {/* SECTION 1: Interactive Energy Source Category Grid */}
       <Box sx={{ mb: 3.5 }}>
-        <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.1rem', mb: 1.8 }}>
-          Select Energy Category
+        <Typography variant="h6" color="#0f172a" sx={{ fontSize: '1.1rem', mb: 1.8, fontWeight: '800 !important' }}>
+          <strong style={{ fontWeight: 800 }}>Select Energy Category</strong>
         </Typography>
 
         {/* 8 Visual Cards Grid (Full Width & Expanded Dimensions - No Truncation) */}
@@ -342,9 +342,9 @@ const ShowData = () => {
                   }
                 }}
                 sx={{
-                  p: 2.2,
-                  px: 2.5,
-                  borderRadius: 3.5,
+                  p: 1.5,
+                  px: 2,
+                  borderRadius: 3,
                   border: '2px solid',
                   borderColor: isSelected ? type.color : type.active ? '#cbd5e1' : '#f1f5f9',
                   background: isSelected 
@@ -355,7 +355,7 @@ const ShowData = () => {
                   transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                   position: 'relative',
                   overflow: 'hidden',
-                  minHeight: 84,
+                  minHeight: 58,
                   display: 'flex',
                   alignItems: 'center',
                   pointerEvents: 'auto',
@@ -383,13 +383,13 @@ const ShowData = () => {
                   />
                 )}
 
-                <Stack direction="row" alignItems="center" spacing={2} width="100%">
+                <Stack direction="row" alignItems="center" spacing={1.5} width="100%">
                   {/* Colorful Vibrant Icon Container */}
                   <Box
                     sx={{
-                      width: 46,
-                      height: 46,
-                      borderRadius: 3,
+                      width: 38,
+                      height: 38,
+                      borderRadius: 2.5,
                       background: isSelected 
                         ? `linear-gradient(135deg, ${type.color} 0%, ${type.color}cc 100%)` 
                         : type.bg,
@@ -402,48 +402,21 @@ const ShowData = () => {
                       transition: 'all 0.2s ease'
                     }}
                   >
-                    <IconComp size={24} />
+                    <IconComp size={20} />
                   </Box>
 
-                  <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 0.3 }}>
-                      <Typography 
-                        variant="subtitle1" 
-                        fontWeight={800} 
-                        sx={{ 
-                          fontSize: '0.94rem', 
-                          color: isSelected ? type.color : '#0f172a',
-                          lineHeight: 1.25
-                        }}
-                      >
-                        {type.label}
-                      </Typography>
-
-                      {isSelected && (
-                        <Chip
-                          icon={loading ? <RefreshCw size={11} className="spin" color="#ffffff" /> : <Check size={11} color="#ffffff" />}
-                          label={loading ? "LOADING..." : "ACTIVE"}
-                          size="small"
-                          sx={{
-                            bgcolor: type.color,
-                            color: '#ffffff !important',
-                            fontWeight: 800,
-                            fontSize: '0.65rem',
-                            height: 20,
-                            px: 0.5,
-                            flexShrink: 0,
-                            '& .MuiChip-icon': { color: '#ffffff' }
-                          }}
-                        />
-                      )}
-                    </Stack>
-
+                  <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', pt: '2px' }}>
                     <Typography 
-                      variant="caption" 
-                      color="#64748b" 
-                      sx={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, lineHeight: 1.3 }}
+                      variant="subtitle1" 
+                      sx={{ 
+                        fontSize: '0.92rem', 
+                        fontWeight: '800 !important',
+                        color: isSelected ? type.color : '#0f172a',
+                        lineHeight: 1.2,
+                        m: 0
+                      }}
                     >
-                      {type.desc}
+                      <strong style={{ fontWeight: 800 }}>{type.label}</strong>
                     </Typography>
                   </Box>
                 </Stack>
@@ -501,7 +474,7 @@ const ShowData = () => {
                 />
               </Stack>
               <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                {searchQuery ? `Matching "${searchQuery}" in dataset` : 'Stored database entries'}
+                {searchQuery ? `Matching "${searchQuery}" in records` : 'Saved records'}
               </Typography>
             </Box>
           </Stack>
@@ -527,7 +500,7 @@ const ShowData = () => {
             />
 
             {/* Refresh Button */}
-            <Tooltip title="Refresh dataset">
+            <Tooltip title="Refresh records">
               <IconButton 
                 onClick={loadData} 
                 disabled={loading}
@@ -580,7 +553,7 @@ const ShowData = () => {
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8 }}>
             <CircularProgress color="primary" size={36} />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2, fontWeight: 700 }}>
-              Fetching stored database records for {currentTypeObj.label}...
+              Loading saved records for {currentTypeObj.label}...
             </Typography>
           </Box>
         )}

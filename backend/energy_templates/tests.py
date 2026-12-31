@@ -504,6 +504,131 @@ class EnergyAnalyticsOptimizationTests(TestCase):
         self.assertEqual(res_after_upload.json()['total_capacity_mw'], 25.0)
 
 
+class PortalStaticConfigTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username='config_admin',
+            email='config_admin@example.com',
+            password='adminpassword',
+        )
+        self.staff_user = User.objects.create_user(
+            username='config_staff',
+            email='config_staff@example.com',
+            password='staffpassword',
+            is_staff=True,
+            is_superuser=False,
+        )
+        self.regular_user = User.objects.create_user(
+            username='config_viewer',
+            email='config_viewer@example.com',
+            password='viewerpassword',
+        )
+        self.url = reverse('energy-portal-config')
+        self.unlock_url = reverse('energy-portal-config-unlock')
+        self.anon_client = Client()
+        self.admin_client = Client()
+        self.admin_client.force_login(self.admin)
+        self.staff_client = Client()
+        self.staff_client.force_login(self.staff_user)
+        self.viewer_client = Client()
+        self.viewer_client.force_login(self.regular_user)
+
+    def test_public_get_returns_defaults_and_admin_can_update_and_reset(self):
+        res = self.anon_client.get(self.url)
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data['success'])
+        self.assertEqual(data['config']['summary_and_grid']['large_hydro_mw'], 3061.0)
+        self.assertEqual(data['config']['rooftop']['msedcl_mw'], 7618.03)
+        self.assertEqual(data['config']['offgrid']['meda_kusum_b_3hp'], 149461)
+
+        # Unauthenticated, normal user, and non-superuser staff are blocked from unlocking or modifying
+        self.assertIn(
+            self.anon_client.post(self.unlock_url, {'password': 'Oldschool'}, content_type='application/json').status_code,
+            (401, 403),
+        )
+        self.assertEqual(
+            self.viewer_client.post(self.unlock_url, {'password': 'Oldschool'}, content_type='application/json').status_code,
+            403,
+        )
+        self.assertEqual(
+            self.staff_client.post(self.unlock_url, {'password': 'Oldschool'}, content_type='application/json').status_code,
+            403,
+        )
+        self.assertEqual(
+            self.staff_client.put(
+                self.url,
+                {'rooftop': {'msedcl_mw': 8000}},
+                content_type='application/json',
+                HTTP_X_PORTAL_CONFIG_PASSWORD='Oldschool',
+            ).status_code,
+            403,
+        )
+
+        # Superuser without or with wrong tab password is rejected
+        self.assertEqual(
+            self.admin_client.post(self.unlock_url, {'password': 'WrongPassword'}, content_type='application/json').status_code,
+            403,
+        )
+        self.assertEqual(
+            self.admin_client.put(
+                self.url,
+                {'rooftop': {'msedcl_mw': 8000}},
+                content_type='application/json',
+            ).status_code,
+            403,
+        )
+
+        # Superuser unlocks with correct password
+        unlock_res = self.admin_client.post(
+            self.unlock_url,
+            {'password': 'Oldschool'},
+            content_type='application/json',
+        )
+        self.assertEqual(unlock_res.status_code, 200)
+        self.assertTrue(unlock_res.json()['unlocked'])
+
+        # Admin update with tab password persists and updates public GET
+        update_res = self.admin_client.put(
+            self.url,
+            {
+                'rooftop': {'msedcl_mw': 8100.55},
+                'offgrid': {'meda_kusum_b_3hp': 150000},
+                'summary_and_grid': {'large_hydro_mw': 3100.25},
+                'login': {'wind_mw': 6400.0},
+            },
+            content_type='application/json',
+            HTTP_X_PORTAL_CONFIG_PASSWORD='Oldschool',
+        )
+        self.assertEqual(update_res.status_code, 200)
+        self.assertTrue(update_res.json()['persisted'])
+
+        public_after = self.anon_client.get(self.url).json()
+        self.assertEqual(public_after['config']['rooftop']['msedcl_mw'], 8100.55)
+        self.assertEqual(public_after['config']['rooftop']['adani_mw'], 757.77)
+        self.assertEqual(public_after['config']['offgrid']['meda_kusum_b_3hp'], 150000)
+        self.assertEqual(public_after['config']['summary_and_grid']['large_hydro_mw'], 3100.25)
+        # total_capacity_mw auto-calculates from the 7 Login energy sources
+        expected_login_total = round(20477.42 + 6400.0 + 2732.80 + 374.08 + 3100.25 + 215.0 + 59.79, 2)
+        self.assertEqual(public_after['config']['login']['total_capacity_mw'], expected_login_total)
+
+        # Invalid negative value rejected
+        bad_res = self.admin_client.put(
+            self.url,
+            {'rooftop': {'msedcl_mw': -10}},
+            content_type='application/json',
+            HTTP_X_PORTAL_CONFIG_PASSWORD='Oldschool',
+        )
+        self.assertEqual(bad_res.status_code, 400)
+
+        # Reset without tab password rejected, with tab password succeeds
+        self.assertEqual(self.admin_client.delete(self.url).status_code, 403)
+        del_res = self.admin_client.delete(self.url, HTTP_X_PORTAL_CONFIG_PASSWORD='Oldschool')
+        self.assertEqual(del_res.status_code, 200)
+        self.assertEqual(del_res.json()['config']['rooftop']['msedcl_mw'], 7618.03)
+
+
+
 
 
 

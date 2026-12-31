@@ -23,19 +23,19 @@ import {
   Grid
 } from '@mui/material';
 import { formatCount } from '../../utils/numberFormat';
-import { 
-  Activity, 
-  RefreshCw, 
-  Eye, 
-  AlertCircle, 
-  Sparkles, 
-  CheckCircle2, 
-  Clock, 
-  ShieldCheck, 
-  Copy, 
-  Check, 
-  Send, 
-  Terminal 
+import {
+  Activity,
+  RefreshCw,
+  Eye,
+  AlertCircle,
+  Sparkles,
+  CheckCircle2,
+  Clock,
+  ShieldCheck,
+  Copy,
+  Check,
+  Send,
+  Terminal
 } from 'lucide-react';
 import { medaApi } from '../../services/medaApi';
 
@@ -116,18 +116,18 @@ const MedaApiLogs = () => {
     if (!statusCode) return <Chip label="Failed" color="error" size="small" sx={{ fontWeight: 800 }} />;
     if (statusCode >= 200 && statusCode < 300) {
       return (
-        <Chip 
-          label={`${statusCode} OK`} 
-          size="small" 
-          sx={{ bgcolor: '#eef2fb', color: '#1e2e66', fontWeight: 800, fontSize: '0.72rem' }} 
+        <Chip
+          label={`${statusCode} OK`}
+          size="small"
+          sx={{ bgcolor: '#eef2fb', color: '#1e2e66', fontWeight: 800, fontSize: '0.72rem' }}
         />
       );
     }
     return (
-      <Chip 
-        label={`${statusCode}`} 
-        size="small" 
-        sx={{ bgcolor: '#fef2f2', color: '#b91c1c', fontWeight: 800, fontSize: '0.72rem' }} 
+      <Chip
+        label={`${statusCode}`}
+        size="small"
+        sx={{ bgcolor: '#fef2f2', color: '#b91c1c', fontWeight: 800, fontSize: '0.72rem' }}
       />
     );
   };
@@ -138,7 +138,7 @@ const MedaApiLogs = () => {
 
   return (
     <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
-      
+
       {/* 🌟 COMPACT EXECUTIVE HERO HEADER */}
       <Paper
         elevation={0}
@@ -192,13 +192,13 @@ const MedaApiLogs = () => {
                   lineHeight: 1.35
                 }}
               >
-                API Request Logs & Audit Trail
+                Connection Activity Logs
               </Typography>
               <Typography
                 variant="body2"
                 sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
               >
-                Complete HTTP audit trail of all outbound REST API calls to Mahadiscom MEDA endpoints.
+                Record of every data request sent to Mahadiscom MEDA and its status.
               </Typography>
             </Box>
           </Box>
@@ -234,23 +234,23 @@ const MedaApiLogs = () => {
       </Paper>
 
       {/* 🚀 FULL-WIDTH KPI SUMMARY METRICS DECK */}
-      <Box 
-        sx={{ 
+      <Box
+        sx={{
           width: '100%',
-          display: 'grid', 
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, 
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
           gap: 2.5,
           mb: 3.5
         }}
       >
         {/* Card 1 */}
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            p: 2.5, 
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2.5,
             px: 2.8,
-            borderRadius: 3.5, 
-            border: '1.5px solid #e2e8f0', 
+            borderRadius: 3.5,
+            border: '1.5px solid #e2e8f0',
             bgcolor: '#ffffff',
             boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
             transition: 'all 0.25s ease',
@@ -264,7 +264,7 @@ const MedaApiLogs = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                TOTAL HTTP CALLS
+                TOTAL REQUESTS
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
                 {formatCount(totalCount)} Requests
@@ -274,13 +274,13 @@ const MedaApiLogs = () => {
         </Paper>
 
         {/* Card 2 */}
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            p: 2.5, 
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2.5,
             px: 2.8,
-            borderRadius: 3.5, 
-            border: '1.5px solid #e2e8f0', 
+            borderRadius: 3.5,
+            border: '1.5px solid #e2e8f0',
             bgcolor: '#ffffff',
             boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
             transition: 'all 0.25s ease',
@@ -294,7 +294,7 @@ const MedaApiLogs = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                200 OK RESPONSES
+                SUCCESSFUL
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#1e2e66" noWrap sx={{ fontSize: '1.25rem' }}>
                 {formatCount(successLogsCount)} Passed
@@ -304,13 +304,13 @@ const MedaApiLogs = () => {
         </Paper>
 
         {/* Card 3 */}
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            p: 2.5, 
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2.5,
             px: 2.8,
-            borderRadius: 3.5, 
-            border: '1.5px solid #e2e8f0', 
+            borderRadius: 3.5,
+            border: '1.5px solid #e2e8f0',
             bgcolor: '#ffffff',
             boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
             transition: 'all 0.25s ease',
@@ -324,7 +324,7 @@ const MedaApiLogs = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                AVG LATENCY
+                AVG RESPONSE TIME
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
                 {avgResponseTime}s
@@ -334,13 +334,13 @@ const MedaApiLogs = () => {
         </Paper>
 
         {/* Card 4 */}
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            p: 2.5, 
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2.5,
             px: 2.8,
-            borderRadius: 3.5, 
-            border: '1.5px solid #e2e8f0', 
+            borderRadius: 3.5,
+            border: '1.5px solid #e2e8f0',
             bgcolor: '#ffffff',
             boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
             transition: 'all 0.25s ease',
@@ -354,10 +354,10 @@ const MedaApiLogs = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                AUDIT ENGINE
+                ACTIVITY TRACKING
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#7c3aed" noWrap sx={{ fontSize: '1.25rem' }}>
-                100% Monitored
+                100% Recorded
               </Typography>
             </Box>
           </Stack>
@@ -365,11 +365,11 @@ const MedaApiLogs = () => {
       </Box>
 
       {/* 🚀 FULL-WIDTH HIGH-END DATA TABLE */}
-      <Paper 
-        elevation={0} 
-        sx={{ 
-          border: '1.5px solid #e2e8f0', 
-          borderRadius: 4, 
+      <Paper
+        elevation={0}
+        sx={{
+          border: '1.5px solid #e2e8f0',
+          borderRadius: 4,
           overflow: 'hidden',
           bgcolor: '#ffffff',
           boxShadow: '0 10px 30px rgba(0,0,0,0.03)'
@@ -378,8 +378,8 @@ const MedaApiLogs = () => {
         <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
           <Table sx={{ minWidth: 950 }}>
             <TableHead>
-              <TableRow 
-                sx={{ 
+              <TableRow
+                sx={{
                   background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
                   borderBottom: '2px solid #cbd5e1'
                 }}
@@ -393,14 +393,14 @@ const MedaApiLogs = () => {
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
                   <Stack direction="row" alignItems="center" spacing={0.8}>
                     <Terminal size={13} color="#64748b" />
-                    <span>API Endpoint</span>
+                    <span>Action / Address</span>
                   </Stack>
                 </TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
-                  Month Parameter
+                  Month
                 </TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
-                  HTTP Status
+                  Result Code
                 </TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
                   Response Time
@@ -426,7 +426,7 @@ const MedaApiLogs = () => {
                     <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
                       <CircularProgress size={24} color="success" />
                       <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                        Loading API request audit trail logs...
+                        Loading activity logs...
                       </Typography>
                     </Stack>
                   </TableCell>
@@ -437,19 +437,19 @@ const MedaApiLogs = () => {
                     <Stack alignItems="center" spacing={1}>
                       <Activity size={32} color="#94a3b8" />
                       <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
-                        No API Logs Found
+                        No Activity Logs Found
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Click "Fetch Data" in the navigation drawer to issue HTTP requests.
+                        Open &quot;Fetch Data&quot; from the menu to send a data request.
                       </Typography>
                     </Stack>
                   </TableCell>
                 </TableRow>
               ) : (
                 logs.map((log, idx) => (
-                  <TableRow 
-                    key={log.id} 
-                    sx={{ 
+                  <TableRow
+                    key={log.id}
+                    sx={{
                       bgcolor: '#ffffff',
                       '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.05)' }
                     }}
@@ -473,8 +473,8 @@ const MedaApiLogs = () => {
                         variant="outlined"
                         onClick={() => handleOpenModal(log, 'request')}
                         startIcon={<Send size={13} />}
-                        sx={{ 
-                          textTransform: 'none', 
+                        sx={{
+                          textTransform: 'none',
                           borderRadius: 2,
                           fontWeight: 700,
                           fontSize: '0.75rem',
@@ -492,8 +492,8 @@ const MedaApiLogs = () => {
                         variant="outlined"
                         onClick={() => handleOpenModal(log, 'response')}
                         startIcon={<Terminal size={13} />}
-                        sx={{ 
-                          textTransform: 'none', 
+                        sx={{
+                          textTransform: 'none',
                           borderRadius: 2,
                           fontWeight: 700,
                           fontSize: '0.75rem',
@@ -527,10 +527,10 @@ const MedaApiLogs = () => {
       </Paper>
 
       {/* Terminal Inspection Modal */}
-      <Dialog 
-        open={!!modalType} 
-        onClose={() => setModalType(null)} 
-        maxWidth="md" 
+      <Dialog
+        open={!!modalType}
+        onClose={() => setModalType(null)}
+        maxWidth="md"
         fullWidth
         PaperProps={{
           sx: { borderRadius: 4, overflow: 'hidden' }
@@ -543,10 +543,10 @@ const MedaApiLogs = () => {
             </Box>
             <Box>
               <Typography variant="subtitle1" fontWeight={800} color="#ffffff">
-                {modalType === 'request' ? 'HTTP Request Audit Payload' : 'HTTP Response Payload'} (Log #{selectedLog?.id})
+                {modalType === 'request' ? 'Request Sent Details' : 'Response Received Details'} (Log #{selectedLog?.id})
               </Typography>
               <Typography variant="caption" sx={{ color: '#94a3b8' }}>
-                Captured on {formatDate(selectedLog?.created_at)}
+                Recorded on {formatDate(selectedLog?.created_at)}
               </Typography>
             </Box>
           </Stack>
@@ -555,18 +555,18 @@ const MedaApiLogs = () => {
             size="small"
             onClick={handleCopyJson}
             startIcon={copied ? <Check size={14} color="#93c5fd" /> : <Copy size={14} />}
-            sx={{ 
-              color: copied ? '#93c5fd' : '#e2e8f0', 
+            sx={{
+              color: copied ? '#93c5fd' : '#e2e8f0',
               border: '1px solid rgba(255,255,255,0.2)',
               textTransform: 'none',
               borderRadius: 2,
               px: 2
             }}
           >
-            {copied ? 'Copied!' : 'Copy JSON'}
+            {copied ? 'Copied!' : 'Copy Data'}
           </Button>
         </DialogTitle>
-        
+
         <DialogContent sx={{ p: 0, bgcolor: '#0f172a' }}>
           <Box
             component="pre"
@@ -576,7 +576,7 @@ const MedaApiLogs = () => {
               bgcolor: '#0f172a',
               color: modalType === 'request' ? '#38bdf8' : (selectedLog?.error_message ? '#f87171' : '#93c5fd'),
               fontSize: '0.85rem',
-              fontFamily: 'Consolas, Monaco, "Andale Mono", monospace',
+              fontFamily: "'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               maxHeight: 480,
               overflowY: 'auto',
               lineHeight: 1.6
@@ -587,12 +587,12 @@ const MedaApiLogs = () => {
         </DialogContent>
 
         <DialogActions sx={{ p: 2, bgcolor: '#0f172a', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-          <Button 
-            onClick={() => setModalType(null)} 
+          <Button
+            onClick={() => setModalType(null)}
             variant="contained"
             sx={{ bgcolor: '#1e2e66', '&:hover': { bgcolor: '#31478f' }, textTransform: 'none', borderRadius: 2, fontWeight: 700 }}
           >
-            Close Terminal
+            Close
           </Button>
         </DialogActions>
       </Dialog>

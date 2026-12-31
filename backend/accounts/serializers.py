@@ -43,6 +43,8 @@ class LoginSerializer(serializers.Serializer):
                 raise serializers.ValidationError('Invalid email/username or password.')
             if not user.is_active:
                 raise serializers.ValidationError('User account is disabled.')
+            if not user.is_superuser:
+                raise serializers.ValidationError('Only superuser administrator credentials are permitted.')
         else:
             raise serializers.ValidationError('Must include email/username and password.')
 

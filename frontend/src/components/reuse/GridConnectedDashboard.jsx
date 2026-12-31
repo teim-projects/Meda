@@ -16,6 +16,12 @@ import OfficialPrintReport, {
   buildGridConnectedReportData,
   ReportExportMenu,
 } from './OfficialPrintReport';
+import {
+  DEFAULT_PORTAL_CONFIG,
+  PORTAL_CONFIG_UPDATED_EVENT,
+  computeRooftopTotalMw,
+  getPortalConfig,
+} from '../../utils/portalConfig';
 
 // Helper to format capacity removing trailing .00
 const formatCapacityMw = (val) => {
@@ -36,23 +42,34 @@ export const GridConnectedDashboard = ({
   const [rePolicyMw, setRePolicyMw] = useState(6589.22);
   const [kusumMw, setKusumMw] = useState(114.00);
   const [mskvyMw, setMskvyMw] = useState(0);
-  const [rooftopMw, setRooftopMw] = useState(8000.04);
   const [govtBuildingMw, setGovtBuildingMw] = useState(61.00);
 
-  // Hardcoded values as explicitly requested by user
-  const amrutMw = 15.81;
-  const liftIrrigationMw = 0.00;
-  const textileSchemeMw = 0.00;
+  // Configurable values loaded from Settings -> Portal Values
+  const [rooftopMw, setRooftopMw] = useState(computeRooftopTotalMw(DEFAULT_PORTAL_CONFIG));
+  const [amrutMw, setAmrutMw] = useState(DEFAULT_PORTAL_CONFIG.summary_and_grid.amrut_mw);
+  const [liftIrrigationMw, setLiftIrrigationMw] = useState(DEFAULT_PORTAL_CONFIG.summary_and_grid.lift_irrigation_mw);
+  const [textileSchemeMw, setTextileSchemeMw] = useState(DEFAULT_PORTAL_CONFIG.summary_and_grid.textile_scheme_mw);
 
-  // Load live data from respective APIs
-  const loadDynamicData = () => {
+  const applyPortalConfig = (cfg) => {
+    if (!cfg) return;
+    setRooftopMw(computeRooftopTotalMw(cfg));
+    if (cfg.summary_and_grid) {
+      setAmrutMw(Number(cfg.summary_and_grid.amrut_mw) || 0);
+      setLiftIrrigationMw(Number(cfg.summary_and_grid.lift_irrigation_mw) || 0);
+      setTextileSchemeMw(Number(cfg.summary_and_grid.textile_scheme_mw) || 0);
+    }
+  };
+
+  // Load live data from respective APIs + Portal Config
+  const loadDynamicData = (force = false) => {
     setIsRefreshing(true);
     Promise.allSettled([
-      energyApi.getAnalytics('solar-grid'),
-      energyApi.getAnalytics('solar-kusum'),
-      energyApi.getAnalytics('govt-solarization'),
-      energyApi.getAnalytics('mskvy')
-    ]).then(([solarRes, kusumRes, govtRes, mskvyRes]) => {
+      energyApi.getAnalytics('solar-grid', { force }),
+      energyApi.getAnalytics('solar-kusum', { force }),
+      energyApi.getAnalytics('govt-solarization', { force }),
+      energyApi.getAnalytics('mskvy', { force }),
+      getPortalConfig({ force }),
+    ]).then(([solarRes, kusumRes, govtRes, mskvyRes, cfgRes]) => {
       if (solarRes.status === 'fulfilled' && solarRes.value?.success && solarRes.value.total_capacity_mw) {
         setRePolicyMw(Number(solarRes.value.total_capacity_mw));
       }
@@ -65,13 +82,19 @@ export const GridConnectedDashboard = ({
       if (mskvyRes.status === 'fulfilled' && mskvyRes.value?.success) {
         setMskvyMw(Number(mskvyRes.value.total_capacity_mw || 0));
       }
+      if (cfgRes.status === 'fulfilled' && cfgRes.value) {
+        applyPortalConfig(cfgRes.value);
+      }
     }).finally(() => {
       setIsRefreshing(false);
     });
   };
 
   useEffect(() => {
-    loadDynamicData();
+    loadDynamicData(false);
+    const handleUpdate = (e) => applyPortalConfig(e.detail);
+    window.addEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
+    return () => window.removeEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
   }, []);
 
   // Total Grid Connected Solar Projects sum (exact sum of all 8 schemes)
@@ -210,7 +233,7 @@ export const GridConnectedDashboard = ({
     if (onReportDataChange) {
       onReportDataChange(reportData);
     }
-  }, [rePolicyMw, kusumMw, mskvyMw, rooftopMw, govtBuildingMw]);
+  }, [rePolicyMw, kusumMw, mskvyMw, rooftopMw, govtBuildingMw, amrutMw, liftIrrigationMw, textileSchemeMw]);
 
   return (
     <div className="w-full font-sans antialiased text-slate-800 relative select-none">
@@ -242,7 +265,7 @@ export const GridConnectedDashboard = ({
                 buttonClassName="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
               />
               <button
-                onClick={loadDynamicData}
+                onClick={() => loadDynamicData(true)}
                 disabled={isRefreshing}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
               >

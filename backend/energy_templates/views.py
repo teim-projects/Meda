@@ -4,15 +4,22 @@ import re
 import datetime
 import openpyxl
 from decimal import Decimal
-from django.db import models, transaction
+from django.db import DatabaseError, models, transaction
 from django.http import HttpResponse
 from rest_framework import status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
 
-from config.cache_utils import safe_cache_get, safe_cache_set
-from .models import Biomass, Bagasse, MSW, SHP, GovtSolarization, SolarGrid, SolarKusum, Wind, MSKVY
+from config.cache_utils import safe_cache_delete, safe_cache_get, safe_cache_set
+from .models import Biomass, Bagasse, MSW, SHP, GovtSolarization, SolarGrid, SolarKusum, Wind, MSKVY, PortalStaticConfig
+from .portal_config import (
+    DEFAULT_PORTAL_STATIC_CONFIG,
+    PORTAL_CONFIG_CACHE_KEY,
+    merge_portal_static_config,
+    validate_portal_static_config,
+    verify_portal_config_password,
+)
 from .signals import invalidate_energy_analytics_cache
 
 # Dynamic maps for energy types, including model references and exact header mapping
@@ -1112,4 +1119,140 @@ class EnergyAnalyticsView(APIView):
         }
         safe_cache_set(cache_key, payload, timeout=300)
         return Response(payload, status=status.HTTP_200_OK)
+
+
+class IsSuperUser(permissions.BasePermission):
+    """Allow access only to authenticated superuser accounts."""
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
+
+
+class PortalStaticConfigUnlockView(APIView):
+    """Verify the second-factor password required to unlock Settings -> Dashboard & Login Values."""
+
+    permission_classes = [IsSuperUser]
+    throttle_scope = 'login'
+
+    def post(self, request):
+        password = request.data.get('password', '') if isinstance(request.data, dict) else ''
+        if not verify_portal_config_password(password):
+            return Response(
+                {'error': 'Incorrect password. Please try again.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return Response({'success': True, 'unlocked': True}, status=status.HTTP_200_OK)
+
+
+class PortalStaticConfigView(APIView):
+    """
+    Public GET for Login & Dashboards, superuser + tab-password protected PUT/POST/DELETE
+    to update or reset editable static capacity & pump figures managed in Settings.
+    """
+
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [permissions.AllowAny()]
+        return [IsSuperUser()]
+
+    def _require_tab_password(self, request):
+        supplied = request.headers.get('X-Portal-Config-Password', '')
+        if not verify_portal_config_password(supplied):
+            return Response(
+                {'error': 'Tab password verification required to modify dashboard values.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return None
+
+    def get(self, request):
+        cached = safe_cache_get(PORTAL_CONFIG_CACHE_KEY)
+        if cached is not None:
+            return Response(cached, status=status.HTTP_200_OK)
+
+        config_data = DEFAULT_PORTAL_STATIC_CONFIG
+        updated_at = None
+        persisted = False
+
+        try:
+            obj = PortalStaticConfig.objects.filter(key='default').first()
+            if obj:
+                config_data = merge_portal_static_config(obj.config_data)
+                updated_at = obj.updated_at.isoformat() if obj.updated_at else None
+                persisted = True
+        except DatabaseError:
+            pass
+
+        payload = {
+            'success': True,
+            'config': config_data,
+            'defaults': DEFAULT_PORTAL_STATIC_CONFIG,
+            'updated_at': updated_at,
+            'persisted': persisted,
+        }
+        safe_cache_set(PORTAL_CONFIG_CACHE_KEY, payload, timeout=300)
+        return Response(payload, status=status.HTTP_200_OK)
+
+    def put(self, request):
+        return self._save_config(request)
+
+    def post(self, request):
+        return self._save_config(request)
+
+    def _save_config(self, request):
+        pw_err = self._require_tab_password(request)
+        if pw_err is not None:
+            return pw_err
+
+        existing_obj = PortalStaticConfig.objects.filter(key='default').first()
+        base_config = merge_portal_static_config(existing_obj.config_data if existing_obj else {})
+
+        incoming = request.data.get('config', request.data) if isinstance(request.data, dict) else request.data
+        if not isinstance(incoming, dict):
+            return Response({'error': 'Invalid configuration payload.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Merge incoming onto existing config before validating so partial section updates work cleanly
+        combined = {
+            section: {**base_config[section], **(incoming.get(section) if isinstance(incoming.get(section), dict) else {})}
+            for section in DEFAULT_PORTAL_STATIC_CONFIG
+        }
+        for section in incoming:
+            if section in DEFAULT_PORTAL_STATIC_CONFIG and not isinstance(incoming[section], dict):
+                combined[section] = incoming[section]
+
+        cleaned, errors = validate_portal_static_config(combined)
+        if errors:
+            return Response({'error': 'Validation failed.', 'errors': errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        obj, _ = PortalStaticConfig.objects.update_or_create(
+            key='default',
+            defaults={'config_data': cleaned},
+        )
+        safe_cache_delete(PORTAL_CONFIG_CACHE_KEY)
+
+        payload = {
+            'success': True,
+            'config': cleaned,
+            'defaults': DEFAULT_PORTAL_STATIC_CONFIG,
+            'updated_at': obj.updated_at.isoformat() if obj.updated_at else None,
+            'persisted': True,
+        }
+        safe_cache_set(PORTAL_CONFIG_CACHE_KEY, payload, timeout=300)
+        return Response(payload, status=status.HTTP_200_OK)
+
+    def delete(self, request):
+        pw_err = self._require_tab_password(request)
+        if pw_err is not None:
+            return pw_err
+
+        PortalStaticConfig.objects.filter(key='default').delete()
+        safe_cache_delete(PORTAL_CONFIG_CACHE_KEY)
+        payload = {
+            'success': True,
+            'config': DEFAULT_PORTAL_STATIC_CONFIG,
+            'defaults': DEFAULT_PORTAL_STATIC_CONFIG,
+            'updated_at': None,
+            'persisted': False,
+        }
+        return Response(payload, status=status.HTTP_200_OK)
+
 

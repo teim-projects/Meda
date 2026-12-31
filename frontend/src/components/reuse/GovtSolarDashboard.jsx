@@ -21,7 +21,7 @@ export const GovtSolarDashboard = () => {
   const [totalCapacityMw, setTotalCapacityMw] = useState(0);
   const [districts, setDistricts] = useState([]);
   const [divisions, setDivisions] = useState([]);
-  
+
   // Fixed inspect district state (for the stationary breakdown box)
   const [inspectedDistrict, setInspectedDistrict] = useState(null);
   const [activePieHover, setActivePieHover] = useState(null);
@@ -198,7 +198,7 @@ export const GovtSolarDashboard = () => {
 
   return (
     <div className="w-full bg-[#f4f7fb] p-2 sm:p-4 md:p-6 font-sans text-slate-800 antialiased space-y-6">
-      
+
       {/*
       {-- 1. TOP SECTION: TWO KPI METRIC CARDS --}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[760px]">
@@ -378,7 +378,7 @@ export const GovtSolarDashboard = () => {
               District wise MW capacity percentage distribution
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Major districts breakdown • Computed dynamically from database
+              Major districts breakdown
             </p>
           </div>
 
@@ -570,7 +570,7 @@ export const GovtSolarDashboard = () => {
         totalCapacityMw={totalCapacityMw}
         selectedDistrictName={activeBox.district}
         onSelectDistrict={(d) => setInspectedDistrict(d)}
-        title="Maharashtra GIS Map — District-wise Government Building Solar Distribution"
+        title="Maharashtra Government Building Solar — District Overview"
         primaryMetric="count"
         mwDecimals={2}
       />
@@ -584,12 +584,9 @@ export const GovtSolarDashboard = () => {
                 <Building size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                Government Building Solar Top Districts
+                Top Government Building Solar Districts in Maharashtra
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Leading solarized government building districts computed dynamically from database records
-            </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="bg-[#eef2fb] text-[#1e2e66] border border-[#c7d3ef] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
@@ -600,7 +597,7 @@ export const GovtSolarDashboard = () => {
               onClick={loadData}
               disabled={loading}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
-              title="Refresh Government Building Solar Data from Database"
+              title="Refresh Government Building Solar Data"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               <span>Sync</span>

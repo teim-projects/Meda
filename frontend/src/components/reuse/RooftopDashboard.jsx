@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   Zap,
@@ -9,9 +9,33 @@ import {
   Sun
 } from 'lucide-react';
 import { formatDecimal } from '../../utils/numberFormat';
+import {
+  DEFAULT_PORTAL_CONFIG,
+  PORTAL_CONFIG_UPDATED_EVENT,
+  getPortalConfig,
+} from '../../utils/portalConfig';
 
 export const RooftopDashboard = ({ isEmbedded = false }) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [rooftopConfig, setRooftopConfig] = useState(DEFAULT_PORTAL_CONFIG.rooftop);
+
+  const loadConfig = (force = false) => {
+    setIsRefreshing(true);
+    return getPortalConfig({ force })
+      .then((cfg) => {
+        if (cfg?.rooftop) setRooftopConfig(cfg.rooftop);
+      })
+      .finally(() => setIsRefreshing(false));
+  };
+
+  useEffect(() => {
+    loadConfig(false);
+    const handleUpdate = (e) => {
+      if (e.detail?.rooftop) setRooftopConfig(e.detail.rooftop);
+    };
+    window.addEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
+    return () => window.removeEventListener(PORTAL_CONFIG_UPDATED_EVENT, handleUpdate);
+  }, []);
 
   const UNIFORM_NAVY_CARD_THEME = {
     bg: 'linear-gradient(145deg, #dce5f7 0%, #c7d3ef 100%)',
@@ -21,44 +45,41 @@ export const RooftopDashboard = ({ isEmbedded = false }) => {
     shadow: '0 4px 12px -3px rgba(30, 46, 102, 0.16)',
   };
 
-  // Exact fixed dataset
-  const totalCapacityMw = 8000.04;
   const networks = [
     {
       id: 'msedcl',
       name: 'MSEDCL Network',
       badge: 'MSEDCL',
-      capacityMw: 6636.67,
+      capacityMw: Number(rooftopConfig.msedcl_mw) || 0,
       ...UNIFORM_NAVY_CARD_THEME,
     },
     {
       id: 'adani',
       name: 'ADANI - DISCOM Network',
       badge: 'ADANI',
-      capacityMw: 757.77,
+      capacityMw: Number(rooftopConfig.adani_mw) || 0,
       ...UNIFORM_NAVY_CARD_THEME,
     },
     {
       id: 'tata',
       name: 'TATA - DISCOM Network',
       badge: 'TATA',
-      capacityMw: 372.88,
+      capacityMw: Number(rooftopConfig.tata_mw) || 0,
       ...UNIFORM_NAVY_CARD_THEME,
     },
     {
       id: 'best',
       name: 'BEST - DISCOM Network',
       badge: 'BEST',
-      capacityMw: 232.72,
+      capacityMw: Number(rooftopConfig.best_mw) || 0,
       ...UNIFORM_NAVY_CARD_THEME,
     }
   ];
 
+  const totalCapacityMw = networks.reduce((sum, net) => sum + Number(net.capacityMw || 0), 0);
+
   const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 500);
+    loadConfig(true);
   };
 
   const handleExport = () => {
@@ -78,7 +99,7 @@ export const RooftopDashboard = ({ isEmbedded = false }) => {
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
               Rooftop Solar Projects
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#eef2fb] text-[#1e2e66] border border-[#c7d3ef] font-bold">
-                8,000.04 <strong>MW</strong> Total
+                {formatDecimal(totalCapacityMw, 2)} <strong>MW</strong> Total
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">

@@ -69,6 +69,8 @@ const Templates = () => {
   const fileInputRef = useRef(null);
 
   const currentTypeObj = ENERGY_TYPES.find(e => e.val === selectedType) || ENERGY_TYPES[0];
+  const activeModulesCount = ENERGY_TYPES.filter(e => e.active).length;
+  const totalModulesCount = ENERGY_TYPES.length;
 
   const handleSnackbarClose = () => {
     setSnackbar({ ...snackbar, open: false });
@@ -347,7 +349,7 @@ const Templates = () => {
                 Renewable Energy Templates
               </Typography>
               <Typography variant="body2" sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}>
-                Select a renewable energy type to download empty Excel templates, upload completed files, or export saved database records.
+                Select a renewable energy type to download empty Excel templates, upload completed files, or export saved records.
               </Typography>
             </Box>
           </Box>
@@ -377,7 +379,7 @@ const Templates = () => {
                   ACTIVE MODULES
                 </Typography>
                 <Typography variant="subtitle2" noWrap sx={{ color: '#ffffff !important', fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.9rem' }, lineHeight: 1 }}>
-                  8 / 8 Modules
+                  {activeModulesCount} / {totalModulesCount} Modules
                 </Typography>
               </Box>
             </Box>
@@ -441,7 +443,7 @@ const Templates = () => {
             </Box>
             <Box>
               <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ fontSize: '0.68rem' }}>STEP 1</Typography>
-              <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ fontSize: '0.85rem' }}>Select Energy Source</Typography>
+              <Typography variant="subtitle2" color="#0f172a" sx={{ fontSize: '0.85rem', fontWeight: '800 !important' }}><strong>Select Energy Source</strong></Typography>
             </Box>
           </Stack>
 
@@ -497,8 +499,8 @@ const Templates = () => {
           >
             1
           </Box>
-          <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem' }}>
-            Select Energy Source
+          <Typography variant="h6" color="#0f172a" sx={{ fontSize: '1.15rem', fontWeight: '800 !important' }}>
+            <strong style={{ fontWeight: 800 }}>Select Energy Source</strong>
           </Typography>
         </Box>
 
@@ -521,9 +523,9 @@ const Templates = () => {
                 elevation={0}
                 onClick={() => handleSelectType(type.val)}
                 sx={{
-                  p: 2.2,
-                  px: 2.5,
-                  borderRadius: 3.5,
+                  p: 1.5,
+                  px: 2,
+                  borderRadius: 3,
                   border: '2px solid',
                   borderColor: isSelected ? type.color : type.active ? '#cbd5e1' : '#f1f5f9',
                   background: isSelected
@@ -534,7 +536,7 @@ const Templates = () => {
                   transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                   position: 'relative',
                   overflow: 'hidden',
-                  minHeight: 84,
+                  minHeight: 58,
                   display: 'flex',
                   alignItems: 'center',
                   boxShadow: isSelected
@@ -561,13 +563,13 @@ const Templates = () => {
                   />
                 )}
 
-                <Stack direction="row" alignItems="center" spacing={2} width="100%">
+                <Stack direction="row" alignItems="center" spacing={1.5} width="100%">
                   {/* Colorful Vibrant Icon Container */}
                   <Box
                     sx={{
-                      width: 46,
-                      height: 46,
-                      borderRadius: 3,
+                      width: 38,
+                      height: 38,
+                      borderRadius: 2.5,
                       background: isSelected
                         ? `linear-gradient(135deg, ${type.color} 0%, ${type.color}cc 100%)`
                         : type.bg,
@@ -580,48 +582,21 @@ const Templates = () => {
                       transition: 'all 0.2s ease'
                     }}
                   >
-                    <IconComp size={24} />
+                    <IconComp size={20} />
                   </Box>
 
-                  <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 0.3 }}>
-                      <Typography
-                        variant="subtitle1"
-                        fontWeight={800}
-                        sx={{
-                          fontSize: '0.94rem',
-                          color: isSelected ? type.color : '#0f172a',
-                          lineHeight: 1.25
-                        }}
-                      >
-                        {type.label}
-                      </Typography>
-
-                      {isSelected && (
-                        <Chip
-                          icon={<Check size={11} color="#ffffff" />}
-                          label="ACTIVE"
-                          size="small"
-                          sx={{
-                            bgcolor: type.color,
-                            color: '#ffffff !important',
-                            fontWeight: 800,
-                            fontSize: '0.65rem',
-                            height: 20,
-                            px: 0.5,
-                            flexShrink: 0,
-                            '& .MuiChip-icon': { color: '#ffffff' }
-                          }}
-                        />
-                      )}
-                    </Stack>
-
+                  <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', pt: '2px' }}>
                     <Typography
-                      variant="caption"
-                      color="#64748b"
-                      sx={{ display: 'block', fontSize: '0.78rem', fontWeight: 500, lineHeight: 1.3 }}
+                      variant="subtitle1"
+                      sx={{
+                        fontSize: '0.92rem',
+                        fontWeight: '800 !important',
+                        color: isSelected ? type.color : '#0f172a',
+                        lineHeight: 1.2,
+                        m: 0
+                      }}
                     >
-                      {type.desc}
+                      <strong style={{ fontWeight: 800 }}>{type.label}</strong>
                     </Typography>
                   </Box>
                 </Stack>
@@ -651,8 +626,8 @@ const Templates = () => {
           >
             2
           </Box>
-          <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem' }}>
-            Operations Deck: <span style={{ color: currentTypeObj.color }}>{currentTypeObj.label}</span>
+          <Typography variant="h6" color="#0f172a" sx={{ fontSize: '1.15rem', fontWeight: '800 !important' }}>
+            <strong style={{ fontWeight: 800 }}>Template Actions: <span style={{ color: currentTypeObj.color, fontWeight: 800 }}>{currentTypeObj.label}</span></strong>
           </Typography>
         </Box>
 
@@ -709,27 +684,27 @@ const Templates = () => {
                     1. Download Template
                   </Typography>
                   <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ fontSize: '0.72rem' }}>
-                    Blank Excel Header Specification
+                    Blank Excel Sample Sheet
                   </Typography>
                 </Box>
               </Stack>
 
               <Typography variant="body2" color="#475569" sx={{ mb: 2, lineHeight: 1.5, fontSize: '0.85rem' }}>
-                Download official blank Excel spreadsheet with pre-mapped headers for <strong>{currentTypeObj.label}</strong>.
+                Download the blank Excel sheet with ready-made columns for <strong>{currentTypeObj.label}</strong>.
               </Typography>
 
               <Stack spacing={1} sx={{ mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircle2 size={15} color="#1e2e66" />
-                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Verified column header mapping</Typography>
+                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>All required column names included</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircle2 size={15} color="#1e2e66" />
-                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Pre-configured data validation rules</Typography>
+                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Built-in format checks for clean data</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircle2 size={15} color="#1e2e66" />
-                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Ready for data entry & batch upload</Typography>
+                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Ready to fill and upload in one step</Typography>
                 </Box>
               </Stack>
             </Box>
@@ -802,7 +777,7 @@ const Templates = () => {
                     2. Upload Completed Sheet
                   </Typography>
                   <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ fontSize: '0.72rem' }}>
-                    Batch Excel Parser & Database Import
+                    Upload & Save Excel Data
                   </Typography>
                 </Box>
               </Stack>
@@ -957,27 +932,27 @@ const Templates = () => {
                     3. Export Stored Data
                   </Typography>
                   <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ fontSize: '0.72rem' }}>
-                    Database Records to Excel
+                    Saved Records to Excel
                   </Typography>
                 </Box>
               </Stack>
 
               <Typography variant="body2" color="#475569" sx={{ mb: 2, lineHeight: 1.5, fontSize: '0.85rem' }}>
-                Export all currently saved database entries for <strong>{currentTypeObj.label}</strong> into an Excel sheet.
+                Export all currently saved records for <strong>{currentTypeObj.label}</strong> into an Excel sheet.
               </Typography>
 
               <Stack spacing={1} sx={{ mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircle2 size={15} color="#3b82f6" />
-                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Full parsed dataset export</Typography>
+                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>All saved records included</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircle2 size={15} color="#3b82f6" />
-                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Includes timestamped records</Typography>
+                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Includes upload date & time</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircle2 size={15} color="#3b82f6" />
-                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Instant 1-click database download</Typography>
+                  <Typography variant="caption" color="#334155" fontWeight={600} sx={{ fontSize: '0.75rem' }}>Instant 1-click Excel download</Typography>
                 </Box>
               </Stack>
             </Box>
@@ -1014,7 +989,7 @@ const Templates = () => {
         <Paper elevation={0} sx={{ p: 3, textAlign: 'center', borderRadius: 3, border: '1px solid #e2e8f0', my: 3 }}>
           <CircularProgress color="primary" size={32} />
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, fontWeight: 700 }}>
-            Processing database request...
+            Processing your request...
           </Typography>
         </Paper>
       )}
@@ -1032,7 +1007,7 @@ const Templates = () => {
           }
         >
           <Typography variant="subtitle2" fontWeight={800}>Import Failed</Typography>
-          <Typography variant="body2" sx={{ mt: 0.5, fontFamily: 'monospace', fontSize: '0.85rem' }}>
+          <Typography variant="body2" sx={{ mt: 0.5, fontFamily: 'inherit', fontSize: '0.85rem' }}>
             {errorMsg}
           </Typography>
         </Alert>
@@ -1086,7 +1061,7 @@ const Templates = () => {
               <Typography variant="h3" fontWeight={800} color="#1e2e66" sx={{ mt: 0.5, fontSize: '2rem' }}>
                 {formatCount(uploadResult.imported_count)}
               </Typography>
-              <Typography variant="caption" color="#31478f" fontWeight={600} sx={{ fontSize: '0.72rem' }}>Rows added to database</Typography>
+              <Typography variant="caption" color="#31478f" fontWeight={600} sx={{ fontSize: '0.72rem' }}>Rows saved</Typography>
             </Paper>
 
             <Paper
@@ -1164,7 +1139,7 @@ const Templates = () => {
                                 color="#dc2626"
                                 sx={{
                                   display: 'block',
-                                  fontFamily: 'monospace',
+                                  fontFamily: 'inherit',
                                   bgcolor: '#fef2f2',
                                   p: 1.2,
                                   borderRadius: 2,

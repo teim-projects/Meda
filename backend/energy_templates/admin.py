@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Biomass, Bagasse, MSW, SHP, GovtSolarization, SolarGrid, SolarKusum, Wind, MSKVY
+from .models import Biomass, Bagasse, MSW, SHP, GovtSolarization, SolarGrid, SolarKusum, Wind, MSKVY, PortalStaticConfig
 
 @admin.register(Biomass)
 class BiomassAdmin(admin.ModelAdmin):
@@ -63,4 +63,10 @@ class MSKVYAdmin(admin.ModelAdmin):
     list_display = ('id', 'source', 'project_location', 'district', 'commissioned_capacity_mw', 'commission_date')
     search_fields = ('source', 'project_location', 'district')
     list_filter = ('source', 'district')
+
+
+@admin.register(PortalStaticConfig)
+class PortalStaticConfigAdmin(admin.ModelAdmin):
+    list_display = ('key', 'updated_at')
+    readonly_fields = ('updated_at',)
 

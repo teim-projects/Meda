@@ -167,3 +167,19 @@ class MSKVY(models.Model):
     def __str__(self):
         return f"MSKVY - {self.project_location or self.district} ({self.commissioned_capacity_mw} MW)"
 
+
+class PortalStaticConfig(models.Model):
+    """Stores editable portal capacity & pump baseline figures managed via Settings."""
+
+    key = models.CharField(max_length=50, unique=True, default='default')
+    config_data = models.JSONField(default=dict, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Portal Static Config'
+        verbose_name_plural = 'Portal Static Configs'
+
+    def __str__(self):
+        return f"PortalStaticConfig ({self.key})"
+
+

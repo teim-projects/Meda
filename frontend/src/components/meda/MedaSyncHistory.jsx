@@ -182,13 +182,13 @@ const MedaSyncHistory = () => {
                   lineHeight: 1.35
                 }}
               >
-                MEDA Data Synchronization History
+                Data Sync History
               </Typography>
               <Typography
                 variant="body2"
                 sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
               >
-                Historical audit log of all multi-month data synchronization executions and MEDA credit note imports.
+                Record of all past MEDA and KUSUM data downloads and updates.
               </Typography>
             </Box>
           </Box>
@@ -254,10 +254,10 @@ const MedaSyncHistory = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                TOTAL SYNC JOBS
+                TOTAL SYNCS
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
-                {formatCount(totalCount)} Executions
+                {formatCount(totalCount)} Downloads
               </Typography>
             </Box>
           </Stack>
@@ -284,10 +284,10 @@ const MedaSyncHistory = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                COMPLETED RUNS
+                COMPLETED
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#1e2e66" noWrap sx={{ fontSize: '1.25rem' }}>
-                {formatCount(completedJobsCount)} Success
+                {formatCount(completedJobsCount)} Successful
               </Typography>
             </Box>
           </Stack>
@@ -344,10 +344,10 @@ const MedaSyncHistory = () => {
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
-                DATABASE ENGINE
+                SYSTEM STATUS
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#7c3aed" noWrap sx={{ fontSize: '1.25rem' }}>
-                meda_db Active
+                Online &amp; Active
               </Typography>
             </Box>
           </Stack>
@@ -370,7 +370,7 @@ const MedaSyncHistory = () => {
           <Stack direction="row" alignItems="center" spacing={1.5}>
             <History size={18} color="#0284c7" />
             <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
-              Synchronization Execution Ledger
+              Past Sync Activity
             </Typography>
           </Stack>
 
@@ -378,7 +378,7 @@ const MedaSyncHistory = () => {
             {['ALL', 'MEDA', 'KUSUM'].map((src) => (
               <Chip
                 key={src}
-                label={src === 'ALL' ? 'All Sources' : (src === 'MEDA' ? 'MEDA API' : 'KUSUM API')}
+                label={src === 'ALL' ? 'All Sources' : src}
                 clickable
                 onClick={() => setApiSourceFilter(src)}
                 sx={{
@@ -411,11 +411,11 @@ const MedaSyncHistory = () => {
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
                   <Stack direction="row" alignItems="center" spacing={0.8}>
                     <Layers size={13} color="#64748b" />
-                    <span>Sync ID</span>
+                    <span>Sync #</span>
                   </Stack>
                 </TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
-                  API Source
+                  Source
                 </TableCell>
                 <TableCell sx={{ color: '#1e293b', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
                   <Stack direction="row" alignItems="center" spacing={0.8}>
@@ -483,7 +483,7 @@ const MedaSyncHistory = () => {
                     <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
                       <CircularProgress size={24} color="primary" />
                       <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                        Loading synchronization execution logs...
+                        Loading sync history...
                       </Typography>
                     </Stack>
                   </TableCell>
@@ -494,10 +494,10 @@ const MedaSyncHistory = () => {
                     <Stack alignItems="center" spacing={1}>
                       <History size={32} color="#94a3b8" />
                       <Typography variant="subtitle1" fontWeight={700} color="#0f172a">
-                        No Sync Executions Found {apiSourceFilter !== 'ALL' ? `for ${apiSourceFilter}` : ''}
+                        No Sync History Found {apiSourceFilter !== 'ALL' ? `for ${apiSourceFilter}` : ''}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Click "Fetch Data" in the left navigation to run your first data synchronization.
+                        Open &quot;Fetch Data&quot; from the menu to run your first download.
                       </Typography>
                     </Stack>
                   </TableCell>
@@ -588,7 +588,7 @@ const MedaSyncHistory = () => {
           <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(30, 46, 102, 0.1)', color: '#1e2e66', display: 'flex' }}>
             <History size={20} />
           </Box>
-          Sync Job #{selectedJob?.id} Details
+          Sync #{selectedJob?.id} Details
         </DialogTitle>
         <Divider />
         <DialogContent sx={{ py: 3 }}>
@@ -605,7 +605,7 @@ const MedaSyncHistory = () => {
 
               <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, bgcolor: '#f8fafc' }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography variant="caption" color="text.secondary" fontWeight={700}>EXECUTION STATUS</Typography>
+                  <Typography variant="caption" color="text.secondary" fontWeight={700}>STATUS</Typography>
                   {getStatusChip(selectedJob.status)}
                 </Stack>
               </Paper>

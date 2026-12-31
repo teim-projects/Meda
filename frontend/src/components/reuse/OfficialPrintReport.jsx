@@ -120,11 +120,10 @@ export const triggerOfficialWordExport = (reportData = {}) => {
           <div style="font-size:9.5pt;font-weight:600;color:#334155;margin-top:3pt;">
             ${escapeHtml(kpiSubtitle)}
           </div>
-          ${
-            kpiSecondary
-              ? `<div style="display:inline-block;margin-top:6pt;padding:3pt 8pt;background-color:#dbe4f6;border:1pt solid #93a8df;font-size:9pt;font-weight:bold;color:#1e2e66;">${escapeHtml(kpiSecondary)}</div>`
-              : ''
-          }
+          ${kpiSecondary
+      ? `<div style="display:inline-block;margin-top:6pt;padding:3pt 8pt;background-color:#dbe4f6;border:1pt solid #93a8df;font-size:9pt;font-weight:bold;color:#1e2e66;">${escapeHtml(kpiSecondary)}</div>`
+      : ''
+    }
         </td>
         <td style="padding:12pt 16pt;vertical-align:middle;text-align:right;width:35%;white-space:nowrap;">
           <span style="font-size:22pt;font-weight:800;color:#16224d;">${escapeHtml(kpiValue)}</span>
@@ -138,11 +137,10 @@ export const triggerOfficialWordExport = (reportData = {}) => {
         <tr style="background-color:#1e2e66;">
           <th style="width:10%;padding:9pt 10pt;text-align:center;font-size:9pt;font-weight:800;color:#ffffff;text-transform:uppercase;border-right:1pt solid #31478f;">SR. NO.</th>
           <th style="width:${hasExtraCol ? '48%' : '62%'};padding:9pt 14pt;text-align:left;font-size:9pt;font-weight:800;color:#ffffff;text-transform:uppercase;border-right:1pt solid #31478f;">${escapeHtml(colTechHeader)}</th>
-          ${
-            hasExtraCol
-              ? `<th style="width:22%;padding:9pt 10pt;text-align:right;font-size:9pt;font-weight:800;color:#ffffff;text-transform:uppercase;border-right:1pt solid #31478f;">${escapeHtml(colExtraHeader)}</th>`
-              : ''
-          }
+          ${hasExtraCol
+      ? `<th style="width:22%;padding:9pt 10pt;text-align:right;font-size:9pt;font-weight:800;color:#ffffff;text-transform:uppercase;border-right:1pt solid #31478f;">${escapeHtml(colExtraHeader)}</th>`
+      : ''
+    }
           <th style="width:${hasExtraCol ? '20%' : '28%'};padding:9pt 12pt;text-align:right;font-size:9pt;font-weight:800;color:#ffffff;text-transform:uppercase;">${escapeHtml(colCapHeader)}</th>
         </tr>
       </thead>
@@ -153,11 +151,10 @@ export const triggerOfficialWordExport = (reportData = {}) => {
         <tr style="background-color:#eef2fb;border-top:2pt solid #1e2e66;">
           <td style="padding:10pt 10pt;text-align:center;font-size:11pt;font-weight:800;color:#1e2e66;border-right:1pt solid #c7d3ef;">&#10003;</td>
           <td style="padding:10pt 14pt;text-align:left;font-size:10pt;font-weight:800;color:#1e2e66;text-transform:uppercase;border-right:1pt solid #c7d3ef;">${escapeHtml(totalLabel)}</td>
-          ${
-            hasExtraCol
-              ? `<td style="padding:10pt 10pt;text-align:right;font-size:10pt;font-weight:800;color:#1e2e66;border-right:1pt solid #c7d3ef;">${escapeHtml(totalExtraValue)}</td>`
-              : ''
-          }
+          ${hasExtraCol
+      ? `<td style="padding:10pt 10pt;text-align:right;font-size:10pt;font-weight:800;color:#1e2e66;border-right:1pt solid #c7d3ef;">${escapeHtml(totalExtraValue)}</td>`
+      : ''
+    }
           <td style="padding:10pt 12pt;text-align:right;font-size:11.5pt;font-weight:800;color:#16224d;">${escapeHtml(totalValue)}</td>
         </tr>
       </tfoot>
@@ -272,7 +269,7 @@ export const ReportExportMenu = ({
 export const buildGridConnectedReportData = (schemes, totalGridCapacityMw, formatCapacityMw) => ({
   docTitle: 'Maharashtra_GRID_CONNECTED_SOLAR_Status',
   kpiTitle: 'TOTAL GRID CONNECTED SOLAR CAPACITY',
-  kpiSubtitle: 'Total Commissioned Grid Connected Solar Energy Capacity Synchronized with State Grid',
+  kpiSubtitle: 'Total Commissioned Grid Connected Solar Capacity Connected to State Grid',
   kpiValue: formatCapacityMw(totalGridCapacityMw),
   kpiUnit: 'MW',
   colTechHeader: 'SCHEME / PROJECT CATEGORY',
@@ -433,9 +430,8 @@ const OfficialPrintReport = ({
       {/* 3. Commissioning Data Table */}
       <div className="report-table-wrapper">
         <table
-          className={`report-table${compact ? ' report-table-compact' : ''}${
-            hasExtraCol ? ' report-table-4col' : ''
-          }`}
+          className={`report-table${compact ? ' report-table-compact' : ''}${hasExtraCol ? ' report-table-4col' : ''
+            }`}
         >
           <thead>
             <tr>

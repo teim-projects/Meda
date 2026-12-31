@@ -35,7 +35,7 @@ export const SolarKusumDashboard = () => {
       if (res && res.success) {
         setTotalProjects(res.total_projects !== undefined ? Number(res.total_projects) : 0);
         setTotalCapacityMw(res.total_capacity_mw !== undefined ? Number(res.total_capacity_mw) : 0);
-        
+
         if (res.types && typeof res.types === 'object') {
           const typeA = res.types['KUSUM A'] || Object.values(res.types).find(t => t.type && t.type.toUpperCase().includes('A'));
           const typeC = res.types['KUSUM C'] || Object.values(res.types).find(t => t.type && t.type.toUpperCase().includes('C'));
@@ -224,7 +224,7 @@ export const SolarKusumDashboard = () => {
 
   return (
     <div className="w-full bg-[#f4f7fb] p-2 sm:p-4 md:p-6 font-sans text-slate-800 antialiased space-y-6">
-      
+
       {/*
       {-- 1. TOP 4 KPI METRIC CARDS (Exact match to Screenshot 3: KUSUM A & KUSUM C) --}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -430,7 +430,7 @@ export const SolarKusumDashboard = () => {
 
             {timeline.length === 0 ? (
               <div className="py-10 text-center text-slate-400 text-xs italic bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
-                No commissioning dates recorded in database to plot timeline curve yet.
+                No project dates added yet to show the timeline.
               </div>
             ) : (
               <div className="relative w-full h-[140px]">
@@ -562,7 +562,7 @@ export const SolarKusumDashboard = () => {
               </div>
               <div className="text-sm font-bold text-slate-800">No Distribution Available</div>
               <p className="text-xs text-slate-500 mt-1 max-w-xs">
-                Capacity percentage breakdown will appear here once PM-KUSUM rows are uploaded into the database.
+                Capacity breakdown will appear here once project sheets are uploaded.
               </p>
             </div>
           ) : (
@@ -687,7 +687,7 @@ export const SolarKusumDashboard = () => {
         totalCapacityMw={totalCapacityMw}
         selectedDistrictName={activeBox.district}
         onSelectDistrict={(d) => setInspectedDistrict(d)}
-        title="Maharashtra GIS Map — District-wise PM-KUSUM Solar Distribution"
+        title="Maharashtra PM-KUSUM Solar — District Overview"
         mwDecimals={1}
       />
 
@@ -700,12 +700,9 @@ export const SolarKusumDashboard = () => {
                 <Sun size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                PM-KUSUM Feeder Solarization Distribution
+                Top PM-KUSUM Solar Districts in Maharashtra
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Top agricultural feeder solarization zones computed dynamically from database records
-            </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="bg-[#eef2fb] text-[#1e2e66] border border-[#c7d3ef] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
@@ -716,7 +713,7 @@ export const SolarKusumDashboard = () => {
               onClick={loadData}
               disabled={loading}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
-              title="Refresh PM-KUSUM Data from Database"
+              title="Refresh PM-KUSUM Data"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               <span>Sync</span>
