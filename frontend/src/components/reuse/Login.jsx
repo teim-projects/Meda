@@ -161,7 +161,7 @@ const fmt = (n, d = 0) => n.toLocaleString("en-IN", { minimumFractionDigits: d, 
 
 function BrandBar() {
   return (
-    <header className="relative z-30 w-full bg-white shadow-md border-t-4 border-[#362029]">
+    <header className="relative z-30 w-full bg-white shadow-md">
       <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between px-3 py-2 sm:px-6 md:px-8">
 
         {/* Left Section: Satyameva Jayate Emblem */}
