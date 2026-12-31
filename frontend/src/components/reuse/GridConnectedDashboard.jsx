@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Sun,
-  Download,
   RefreshCw,
   ExternalLink,
   ChevronRight,
@@ -15,7 +14,7 @@ import {
 import { energyApi } from '../../services/energyApi';
 import OfficialPrintReport, {
   buildGridConnectedReportData,
-  triggerOfficialPdfPrint,
+  ReportExportMenu,
 } from './OfficialPrintReport';
 
 // Helper to format capacity removing trailing .00
@@ -101,7 +100,27 @@ export const GridConnectedDashboard = ({
     }
   };
 
-  // 8 Schemes Config Matching Screenshot Layout (Row 1: 3, Row 2: 3, Row 3: 2)
+  const ACTIVE_NAVY_THEME = {
+    bg: 'linear-gradient(145deg, #dce5f7 0%, #c7d3ef 100%)',
+    borderColor: '#8aa0d8',
+    valueColor: 'text-slate-900',
+    unitColor: 'text-slate-800',
+    titleColor: 'text-slate-900',
+    badgeBg: 'bg-[#1e2e66] text-white border-[#16224d]',
+    shadow: '0 4px 12px -3px rgba(30, 46, 102, 0.16)',
+  };
+
+  const INACTIVE_GREY_THEME = {
+    bg: '#f4f6f8',
+    borderColor: '#e2e8f0',
+    valueColor: 'text-slate-400',
+    unitColor: 'text-slate-400',
+    titleColor: 'text-slate-400',
+    badgeBg: 'bg-slate-200/75 text-slate-600 border-slate-300/70',
+    shadow: 'none',
+  };
+
+  // 8 Schemes Config Using Uniform Solar Projects Under RE Policy Navy Shade for Active Cards
   const schemes = [
     {
       id: 'solar-grid',
@@ -111,27 +130,17 @@ export const GridConnectedDashboard = ({
       isHardcoded: false,
       tabId: 'solar-grid',
       directUrl: null,
-      // Pastel warm vanilla / butter
-      bg: 'linear-gradient(135deg, #fffdf0 0%, #fef9c3 50%, #fef08a 100%)',
-      borderColor: '#fde047',
-      textColor: 'text-amber-950',
-      badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
-      shadow: '0 4px 14px -2px rgba(254, 240, 138, 0.35)'
+      ...(Number(rePolicyMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     },
     {
       id: 'kusum',
-      name: 'Solar Project Under Kusum Scheme',
+      name: 'Solar Project Under KUSUM Scheme',
       tag: 'KUSUM',
       capacity: kusumMw,
       isHardcoded: false,
       tabId: 'kusum-ac',
       directUrl: null,
-      // Pastel sky blue
-      bg: 'linear-gradient(135deg, #f8fafc 0%, #f0f9ff 50%, #e0f2fe 100%)',
-      borderColor: '#bae6fd',
-      textColor: 'text-sky-950',
-      badgeBg: 'bg-sky-100 text-sky-900 border-sky-300',
-      shadow: '0 4px 14px -2px rgba(186, 230, 253, 0.35)'
+      ...(Number(kusumMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     },
     {
       id: 'mskvy',
@@ -141,12 +150,7 @@ export const GridConnectedDashboard = ({
       isHardcoded: false,
       tabId: 'mskvy',
       directUrl: null,
-      // Pastel soft mint
-      bg: 'linear-gradient(135deg, #fbfdfc 0%, #f0fdf4 50%, #dcfce7 100%)',
-      borderColor: '#bbf7d0',
-      textColor: 'text-emerald-950',
-      badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-      shadow: '0 4px 14px -2px rgba(187, 247, 208, 0.35)'
+      ...(Number(mskvyMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     },
     {
       id: 'rooftop',
@@ -156,12 +160,7 @@ export const GridConnectedDashboard = ({
       isHardcoded: false,
       tabId: 'solar-rooftop',
       directUrl: null,
-      // Pastel warm peach
-      bg: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%)',
-      borderColor: '#fed7aa',
-      textColor: 'text-orange-950',
-      badgeBg: 'bg-orange-100 text-orange-900 border-orange-300',
-      shadow: '0 4px 14px -2px rgba(254, 215, 170, 0.35)'
+      ...(Number(rooftopMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     },
     {
       id: 'govt-building',
@@ -171,27 +170,17 @@ export const GridConnectedDashboard = ({
       isHardcoded: false,
       tabId: 'govt-building-solar',
       directUrl: null,
-      // Pastel lavender
-      bg: 'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%)',
-      borderColor: '#d8b4fe',
-      textColor: 'text-purple-950',
-      badgeBg: 'bg-purple-100 text-purple-900 border-purple-300',
-      shadow: '0 4px 14px -2px rgba(216, 180, 254, 0.35)'
+      ...(Number(govtBuildingMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     },
     {
       id: 'amrut',
-      name: 'Solar Project Under Amrut Scheme',
-      tag: 'Amrut Scheme',
+      name: 'Solar Project Under AMRUT Scheme',
+      tag: 'AMRUT Scheme',
       capacity: amrutMw,
       isHardcoded: true,
       tabId: null,
       directUrl: null,
-      // Pastel teal
-      bg: 'linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 50%, #99f6e4 100%)',
-      borderColor: '#99f6e4',
-      textColor: 'text-teal-950',
-      badgeBg: 'bg-teal-100 text-teal-900 border-teal-300',
-      shadow: '0 4px 14px -2px rgba(153, 246, 228, 0.35)'
+      ...(Number(amrutMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     },
     {
       id: 'lift-irrigation',
@@ -201,12 +190,7 @@ export const GridConnectedDashboard = ({
       isHardcoded: true,
       tabId: null,
       directUrl: null,
-      // Pastel sand / cream
-      bg: 'linear-gradient(135deg, #fafaf9 0%, #f5f5f4 50%, #e7e5e4 100%)',
-      borderColor: '#e7e5e4',
-      textColor: 'text-stone-900',
-      badgeBg: 'bg-stone-100 text-stone-800 border-stone-300',
-      shadow: '0 4px 14px -2px rgba(231, 229, 228, 0.35)'
+      ...(Number(liftIrrigationMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     },
     {
       id: 'textile',
@@ -216,12 +200,7 @@ export const GridConnectedDashboard = ({
       isHardcoded: true,
       tabId: null,
       directUrl: null,
-      // Pastel soft rose
-      bg: 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%)',
-      borderColor: '#fecdd3',
-      textColor: 'text-rose-950',
-      badgeBg: 'bg-rose-100 text-rose-900 border-rose-300',
-      shadow: '0 4px 14px -2px rgba(254, 205, 211, 0.35)'
+      ...(Number(textileSchemeMw) > 0 ? ACTIVE_NAVY_THEME : INACTIVE_GREY_THEME),
     }
   ];
 
@@ -233,129 +212,117 @@ export const GridConnectedDashboard = ({
     }
   }, [rePolicyMw, kusumMw, mskvyMw, rooftopMw, govtBuildingMw]);
 
-  const handleExport = () => {
-    triggerOfficialPdfPrint(reportData.docTitle);
-  };
-
   return (
     <div className="w-full font-sans antialiased text-slate-800 relative select-none">
       {!isEmbedded && <OfficialPrintReport {...reportData} />}
       <div className="no-print">
-      {/* 1. STANDALONE DASHBOARD HEADER (Only displayed on standalone /grid-connected page) */}
-      {!isEmbedded && (
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 mb-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-700 tracking-wider uppercase mb-1">
-              <Sun size={13} className="text-amber-500" />
-              <span>Renewable Energy • Grid Connected Commissioning</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              Commissioned Grid Connected Solar Projects
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">
-                {formatCapacityMw(totalGridCapacityMw)} MW
-              </span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Comprehensive overview of all commissioned grid connected solar projects across Maharashtra.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={handleExport}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
-              title="Export PDF Commissioning Report"
-            >
-              <Download size={12} />
-              <span>Export PDF</span>
-            </button>
-            <button
-              onClick={loadDynamicData}
-              disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
-            >
-              <RefreshCw size={12} className={isRefreshing ? 'animate-spin text-amber-600' : ''} />
-              <span>Refresh</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 2. MAIN COMPACT DASHBOARD CONTENT AREA */}
-      <div className="relative bg-[#f8fafc] rounded-2xl p-4 sm:p-5 md:p-6 border border-slate-200/80 shadow-2xs space-y-5">
-
-        {/* TOP HERO CARD (Total Grid Connected Solar Projects) - SOOTHING PASTEL BLUSH */}
-        <div className="max-w-[360px] mx-auto">
-          <div
-            className="rounded-2xl py-3.5 px-5 border text-center transition-all duration-200 transform hover:-translate-y-0.5 relative overflow-hidden"
-            style={{
-              background: 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%)',
-              borderColor: '#fda4af',
-              boxShadow: '0 6px 16px -2px rgba(253, 164, 175, 0.4), 0 2px 4px rgba(0, 0, 0, 0.03)'
-            }}
-          >
-            {/* Soft gloss highlight line */}
-            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent"></div>
-
-            <div className="text-3xl sm:text-4xl font-black text-rose-950 tracking-tight leading-none font-mono">
-              {formatCapacityMw(totalGridCapacityMw)}{' '}
-              <span className="text-base sm:text-lg font-bold text-rose-800">MW</span>
-            </div>
-            <div className="text-xs sm:text-sm font-extrabold text-rose-800 mt-1.5 tracking-tight">
-              Total Grid Connected Solar Projects
-            </div>
-          </div>
-        </div>
-
-        {/* 8 SCHEME CARDS GRID (Row 1: 3, Row 2: 3, Row 3: 2) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-4.5 max-w-[1140px] mx-auto">
-          {schemes.map((scheme) => {
-            const hasLink = Boolean(scheme.tabId || scheme.directUrl);
-            return (
-              <div
-                key={scheme.id}
-                onClick={() => hasLink && handleRedirect(scheme)}
-                className={`rounded-2xl p-4 border relative transition-all duration-200 transform ${hasLink ? 'hover:-translate-y-1 hover:shadow-md cursor-pointer group' : ''
-                  }`}
-                style={{
-                  background: scheme.bg,
-                  borderColor: scheme.borderColor,
-                  boxShadow: scheme.shadow
-                }}
-              >
-                {/* Top Row: Big Bold Capacity + Clickable Scheme Tag */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none font-mono">
-                    {formatCapacityMw(scheme.capacity)}{' '}
-                    {Number(scheme.capacity) > 0 && (
-                      <span className="text-xs sm:text-sm font-bold text-slate-700">MW</span>
-                    )}
-                  </div>
-
-                  {/* Clean Agency / Scheme Tag Badge */}
-                  <div className="flex items-center gap-1">
-                    <span
-                      className={`font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md border shrink-0 transition-all ${scheme.badgeBg
-                        } ${hasLink ? 'group-hover:scale-105 group-hover:shadow-2xs' : ''}`}
-                    >
-                      {scheme.tag}
-                    </span>
-                    {hasLink && (
-                      <ChevronRight size={13} className="text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 transition-all" />
-                    )}
-                  </div>
-                </div>
-
-                {/* Bottom Row: Full Scheme Name */}
-                <div className={`text-xs sm:text-[13px] font-extrabold mt-3 tracking-tight ${scheme.textColor}`}>
-                  {scheme.name}
-                </div>
+        {/* 1. STANDALONE DASHBOARD HEADER (Only displayed on standalone /grid-connected page) */}
+        {!isEmbedded && (
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 mb-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#1e2e66] tracking-wider uppercase mb-1">
+                <Sun size={13} className="text-[#1e2e66]" />
+                <span>Renewable Energy • Grid Connected Commissioning</span>
               </div>
-            );
-          })}
-        </div>
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                Commissioned Grid Connected Solar Projects
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#eef2fb] text-[#1e2e66] border border-[#c7d3ef] font-bold">
+                  {formatCapacityMw(totalGridCapacityMw)} MW
+                </span>
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Comprehensive overview of all commissioned grid connected solar projects across Maharashtra.
+              </p>
+            </div>
 
-      </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <ReportExportMenu
+                reportData={reportData}
+                iconSize={12}
+                buttonClassName="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              />
+              <button
+                onClick={loadDynamicData}
+                disabled={isRefreshing}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              >
+                <RefreshCw size={12} className={isRefreshing ? 'animate-spin text-[#1e2e66]' : ''} />
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 2. MAIN MINIMAL CARDS CONTAINER */}
+        <div className="relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-5">
+
+          {/* TOP HERO CARD (Total Grid Connected Solar Projects) - MNRE NAVY BLUE */}
+          <div className="max-w-[330px] mx-auto">
+            <div
+              className="rounded-xl py-3 px-5 border border-[#16224d] text-center relative overflow-hidden"
+              style={{
+                background: 'linear-gradient(135deg, #1e2e66 0%, #16224d 100%)',
+                boxShadow: '0 7px 18px -6px rgba(30, 46, 102, 0.34)'
+              }}
+            >
+              <div className="text-[1.7rem] sm:text-[2rem] font-black text-white tracking-tight leading-none tabular-nums">
+                {formatCapacityMw(totalGridCapacityMw)}{' '}
+                <span className="text-sm sm:text-base font-extrabold text-blue-100/90">MW</span>
+              </div>
+              <div className="text-xs font-semibold text-blue-100/85 mt-1.5 tracking-tight">
+                Total Grid Connected Solar Projects
+              </div>
+            </div>
+          </div>
+
+          {/* 8 SCHEME CARDS GRID (Row 1: 3, Row 2: 3, Row 3: 2) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 max-w-[1100px] mx-auto">
+            {schemes.map((scheme) => {
+              const hasLink = Boolean(scheme.tabId || scheme.directUrl);
+              return (
+                <div
+                  key={scheme.id}
+                  onClick={() => hasLink && handleRedirect(scheme)}
+                  className={`rounded-xl p-3.5 sm:p-4 border relative transition-all duration-200 ${hasLink ? 'hover:shadow-md hover:-translate-y-0.5 cursor-pointer group' : ''
+                    }`}
+                  style={{
+                    background: scheme.bg,
+                    borderColor: scheme.borderColor,
+                    boxShadow: scheme.shadow
+                  }}
+                >
+                  {/* Top Row: Bold Capacity + Teal/Grey Scheme Tag */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className={`text-xl sm:text-[1.35rem] font-black tracking-tight leading-none tabular-nums ${scheme.valueColor}`}>
+                      {formatCapacityMw(scheme.capacity)}{' '}
+                      {Number(scheme.capacity) > 0 && (
+                        <span className={`text-xs sm:text-[13px] font-extrabold ${scheme.unitColor}`}>MW</span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <span
+                        className={`font-bold text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md border shrink-0 transition-all ${scheme.badgeBg
+                          } ${hasLink ? 'group-hover:shadow-2xs' : ''}`}
+                      >
+                        {scheme.tag}
+                      </span>
+                      {hasLink && (
+                        <ChevronRight size={13} className="text-[#1e2e66]/70 group-hover:text-[#1e2e66] group-hover:translate-x-0.5 transition-all" />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Bottom Row: Scheme Name */}
+                  <div className={`text-xs sm:text-[12.5px] font-bold mt-2.5 tracking-tight ${scheme.titleColor}`}>
+                    {scheme.name}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+        </div>
       </div>
     </div>
   );

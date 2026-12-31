@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, Sun, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
 import MaharashtraGisMap from './MaharashtraGisMap';
+import { formatCount, formatDecimal } from '../../utils/numberFormat';
 
 const PALETTE = [
-  '#0072ff', '#0b1b7a', '#e65100', '#6a1b9a', '#d81b60',
-  '#7e57c2', '#d4a017', '#c62828', '#00897b', '#2e7d32',
-  '#06b6d4', '#4f46e5', '#ea580c', '#16a34a', '#475569',
-  '#0284c7', '#15803d', '#b45309', '#6d28d9', '#be185d',
-  '#047857', '#0369a1', '#a16207', '#4338ca', '#9f1239',
-  '#0f766e', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
-  '#166534', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
+  '#0072ff', '#1e2e66', '#e65100', '#6a1b9a', '#d81b60',
+  '#7e57c2', '#d4a017', '#c62828', '#0284c7', '#40569b',
+  '#06b6d4', '#4f46e5', '#ea580c', '#6366f1', '#475569',
+  '#0284c7', '#1d4ed8', '#b45309', '#6d28d9', '#be185d',
+  '#1e3a8a', '#0369a1', '#a16207', '#4338ca', '#9f1239',
+  '#312e81', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
+  '#1e40af', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
 ];
 
 export const SolarKusumDashboard = () => {
@@ -230,7 +231,7 @@ export const SolarKusumDashboard = () => {
         {-- Card 1: KUSUM A MW --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {Number(kusumA.mw).toFixed(2).replace(/\.00$/, '')}
+            {formatDecimal(kusumA.mw, 2, true)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             KUSUM A (MW)
@@ -240,7 +241,7 @@ export const SolarKusumDashboard = () => {
         {-- Card 2: KUSUM A Projects --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {kusumA.count}
+            {formatCount(kusumA.count)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             No. Of Projects
@@ -250,7 +251,7 @@ export const SolarKusumDashboard = () => {
         {-- Card 3: KUSUM C MW --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {Number(kusumC.mw).toFixed(2).replace(/\.00$/, '')}
+            {formatDecimal(kusumC.mw, 2, true)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             KUSUM C (MW)
@@ -260,7 +261,7 @@ export const SolarKusumDashboard = () => {
         {-- Card 4: KUSUM C Projects --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {kusumC.count}
+            {formatCount(kusumC.count)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             No. Of Projects
@@ -303,9 +304,9 @@ export const SolarKusumDashboard = () => {
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-600 flex items-center justify-between gap-3 mt-0.5">
-                    <span><strong>{activeBox.count}</strong> projects</span>
-                    <span><strong>{Number(activeBox.capacity_mw).toFixed(1)}</strong> MW</span>
-                    <span className="text-emerald-700 font-semibold">{activeBox.percentage}%</span>
+                    <span><strong>{formatCount(activeBox.count)}</strong> projects</span>
+                    <span><strong>{formatDecimal(activeBox.capacity_mw, 1)}</strong> MW</span>
+                    <span className="text-[#1e2e66] font-semibold">{activeBox.percentage}%</span>
                   </div>
                 </div>
               </div>
@@ -593,10 +594,10 @@ export const SolarKusumDashboard = () => {
                           onMouseEnter={() =>
                             setActivePieHover({
                               title: slice.district,
-                              mw: `${Number(slice.capacity_mw).toFixed(2)} MW`,
+                              mw: `${formatDecimal(slice.capacity_mw, 2)} MW`,
                               sub: slice.isOther 
                                 ? `${slice.percentage}% • Click to view next 10`
-                                : `${slice.percentage}% (${slice.count} projects)`
+                                : `${slice.percentage}% (${formatCount(slice.count)} projects)`
                             })
                           }
                           onMouseLeave={() => setActivePieHover(null)}
@@ -640,10 +641,10 @@ export const SolarKusumDashboard = () => {
                         onMouseEnter={() =>
                           setActivePieHover({
                             title: item.district,
-                            mw: `${Number(item.capacity_mw).toFixed(2)} MW`,
+                            mw: `${formatDecimal(item.capacity_mw, 2)} MW`,
                             sub: item.isOther 
                               ? `${item.percentage}% • Click to view next 10`
-                              : `${item.percentage}% (${item.count} projects)`
+                              : `${item.percentage}% (${formatCount(item.count)} projects)`
                           })
                         }
                         onMouseLeave={() => setActivePieHover(null)}
@@ -709,7 +710,7 @@ export const SolarKusumDashboard = () => {
           <div className="flex items-center gap-3">
             <div className="bg-amber-50 text-amber-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
               <Zap size={14} />
-              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} MW Combined</span>
+              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} <strong>MW</strong> Combined</span>
             </div>
             <button
               onClick={loadData}
@@ -738,7 +739,7 @@ export const SolarKusumDashboard = () => {
                     {hub.district}
                   </div>
                   <div className="text-sm font-bold text-blue-700 mt-0.5">
-                    {Number(hub.capacity_mw).toFixed(2)} MW • {hub.count} Projects ({hub.percentage}%)
+                    {formatDecimal(hub.capacity_mw, 2)} MW ({hub.percentage}%) • {formatCount(hub.count)} Projects
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-1.5 mt-3">
                     <div

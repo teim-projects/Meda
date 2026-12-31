@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart2, Sun, Zap, Award } from 'lucide-react';
+import { BarChart2, Sun, Zap, Award, RefreshCw } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
 import MaharashtraGisMap from './MaharashtraGisMap';
+import { formatCount, formatDecimal } from '../../utils/numberFormat';
 
 const PALETTE = [
-  '#0072ff', '#0b1b7a', '#e65100', '#6a1b9a', '#d81b60',
-  '#7e57c2', '#d4a017', '#c62828', '#00897b', '#2e7d32',
-  '#06b6d4', '#4f46e5', '#ea580c', '#16a34a', '#475569',
-  '#0284c7', '#15803d', '#b45309', '#6d28d9', '#be185d',
-  '#047857', '#0369a1', '#a16207', '#4338ca', '#9f1239',
-  '#0f766e', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
-  '#166534', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
+  '#0072ff', '#1e2e66', '#e65100', '#6a1b9a', '#d81b60',
+  '#7e57c2', '#d4a017', '#c62828', '#0284c7', '#40569b',
+  '#06b6d4', '#4f46e5', '#ea580c', '#6366f1', '#475569',
+  '#0284c7', '#1d4ed8', '#b45309', '#6d28d9', '#be185d',
+  '#1e3a8a', '#0369a1', '#a16207', '#4338ca', '#9f1239',
+  '#312e81', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
+  '#1e40af', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
 ];
 
 export const MskvyDashboard = () => {
@@ -302,9 +303,9 @@ export const MskvyDashboard = () => {
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-600 flex items-center justify-between gap-3 mt-0.5">
-                    <span><strong>{activeBox.count}</strong> projects</span>
-                    <span><strong>{Number(activeBox.capacity_mw).toFixed(1)}</strong> MW</span>
-                    <span className="text-emerald-700 font-semibold">{activeBox.percentage}%</span>
+                    <span><strong>{formatCount(activeBox.count)}</strong> projects</span>
+                    <span><strong>{formatDecimal(activeBox.capacity_mw, 1)}</strong> MW</span>
+                    <span className="text-[#1e2e66] font-semibold">{activeBox.percentage}%</span>
                   </div>
                 </div>
               </div>
@@ -592,10 +593,10 @@ export const MskvyDashboard = () => {
                           onMouseEnter={() =>
                             setActivePieHover({
                               title: slice.district,
-                              mw: `${Number(slice.capacity_mw).toFixed(2)} MW`,
+                              mw: `${formatDecimal(slice.capacity_mw, 2)} MW`,
                               sub: slice.isOther 
                                 ? `${slice.percentage}% • Click to view next 10`
-                                : `${slice.percentage}% (${slice.count} projects)`
+                                : `${slice.percentage}% (${formatCount(slice.count)} projects)`
                             })
                           }
                           onMouseLeave={() => setActivePieHover(null)}
@@ -633,7 +634,7 @@ export const MskvyDashboard = () => {
                       onMouseEnter={() =>
                         setActivePieHover({
                           title: item.district,
-                          mw: `${Number(item.capacity_mw).toFixed(2)} MW`,
+                          mw: `${formatDecimal(item.capacity_mw, 2)} MW`,
                           sub: `${item.percentage}%`
                         })
                       }
@@ -647,8 +648,8 @@ export const MskvyDashboard = () => {
                         <span className="truncate">{item.district}</span>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-semibold">{Number(item.capacity_mw).toFixed(1)} MW</span>
-                        <span className="text-slate-400 font-mono text-[11px] w-12 text-right">{item.percentage}%</span>
+                        <span className="font-semibold">{formatDecimal(item.capacity_mw, 1)} MW</span>
+                        <span className="text-slate-400 tabular-nums text-[11px] w-12 text-right">{item.percentage}%</span>
                       </div>
                     </div>
                   );
@@ -672,6 +673,73 @@ export const MskvyDashboard = () => {
         title="Maharashtra GIS Map — District-wise MSKVY Solar Distribution"
         mwDecimals={1}
       />
+
+      {/* 3. BOTTOM SECTION: TOP 3 MSKVY DISTRICTS */}
+      <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-blue-50 text-blue-700 rounded-lg">
+                <Sun size={18} />
+              </div>
+              <h2 className="text-base font-bold text-slate-900 tracking-tight">
+                MSKVY Solar Feeder Hubs &amp; Top Districts
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Top agricultural solar feeder districts computed dynamically from database records
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="bg-blue-50 text-blue-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+              <Zap size={14} />
+              <span>{Number(totalMskvyMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} <strong>MW</strong> Commissioned</span>
+            </div>
+            <button
+              onClick={loadData}
+              disabled={loading}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
+              title="Refresh MSKVY Data from Database"
+            >
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+              <span>Sync</span>
+            </button>
+          </div>
+        </div>
+
+        {districts.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+            {districts.slice(0, 3).map((hub, hIdx) => {
+              const maxCap = Number(districts[0]?.capacity_mw) || 1;
+              const pctWidth = Math.min(Math.round(((Number(hub.capacity_mw) || 0) / maxCap) * 100), 100);
+
+              return (
+                <div key={hIdx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    #{hIdx + 1} Leading District
+                  </div>
+                  <div className="text-xl font-extrabold text-slate-900 mt-1 truncate">
+                    {hub.district}
+                  </div>
+                  <div className="text-sm font-bold text-blue-700 mt-0.5">
+                    {formatDecimal(hub.capacity_mw, 2)} MW ({hub.percentage}%) • {formatCount(hub.count)} Projects
+                  </div>
+                  <div className="w-full bg-slate-200 rounded-full h-1.5 mt-3">
+                    <div
+                      className="bg-blue-600 h-1.5 rounded-full"
+                      style={{ width: `${pctWidth}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-8 text-center text-slate-400 text-xs italic">
+            No district ranking data available. Upload MSKVY records in Templates to view leading districts.
+          </div>
+        )}
+      </div>
     </div>
   );
 };

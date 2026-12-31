@@ -109,78 +109,68 @@ const Settings = ({ currentUser }) => {
   return (
     <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
       
-      {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER */}
+      {/* 🌟 COMPACT EXECUTIVE NAVY HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 3, md: 3.5 },
-          mb: 3.5,
-          borderRadius: 4,
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)',
+          py: { xs: 1.5, sm: 1.75 },
+          px: { xs: 2, sm: 3 },
+          mb: 3,
+          borderRadius: '16px',
+          background: 'linear-gradient(125deg, #16224d 0%, #1e2e66 55%, #121b3d 100%)',
           color: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-          border: '1px solid rgba(16, 185, 129, 0.3)'
+          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+          border: '1px solid rgba(30, 46, 102, 0.35)'
         }}
       >
         <Stack 
           direction={{ xs: 'column', md: 'row' }} 
           justifyContent="space-between" 
           alignItems={{ xs: 'flex-start', md: 'center' }} 
-          spacing={2.5} 
+          spacing={2} 
           width="100%"
         >
-          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.2 }}>
-              <Box 
-                sx={{
-                  p: 1,
-                  borderRadius: 2,
-                  background: 'rgba(16, 185, 129, 0.25)',
-                  border: '1px solid rgba(16, 185, 129, 0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#34d399',
-                  boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)'
-                }}
-              >
-                <SettingsIcon size={22} />
-              </Box>
-              <Chip 
-                icon={<Sparkles size={13} style={{ color: '#34d399' }} />}
-                label="SYSTEM CONFIGURATION ENGINE" 
-                size="small" 
-                sx={{ 
-                  bgcolor: 'rgba(16, 185, 129, 0.2)', 
-                  color: '#34d399 !important', 
-                  border: '1px solid rgba(52, 211, 153, 0.4)',
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  letterSpacing: '0.5px'
-                }} 
-              />
-            </Stack>
-
-            <Typography 
-              variant="h4" 
-              fontWeight={800} 
-              sx={{ 
-                letterSpacing: '-0.5px', 
-                color: '#ffffff !important', 
-                mb: 0.8, 
-                fontSize: { xs: '1.35rem', sm: '1.65rem', md: '1.85rem' } 
+          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 2 }, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#c7d3ef',
+                flexShrink: 0
               }}
             >
-              Platform Settings & Governance Controls
-            </Typography>
-            <Typography 
-              variant="body2" 
-              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}
-            >
-              Manage organization profile parameters, notification preferences, security policies, and user governance.
-            </Typography>
+              <SettingsIcon size={16} />
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 800,
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                  color: '#ffffff !important',
+                  fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                  lineHeight: 1.35
+                }}
+              >
+                Platform Settings &amp; Governance Controls
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
+              >
+                Manage organization profile parameters, notification preferences, security policies, and user governance.
+              </Typography>
+            </Box>
           </Box>
 
           <Stack direction="row" spacing={1.5} alignItems="center" sx={{ zIndex: 1, ml: { md: 'auto' }, flexShrink: 0 }}>
@@ -188,17 +178,17 @@ const Settings = ({ currentUser }) => {
               variant="contained"
               onClick={handleSaveAll}
               sx={{ 
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                boxShadow: '0 6px 20px rgba(16, 185, 129, 0.28)',
-                '&:hover': { background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' },
-                py: 1.3,
-                px: 3,
-                borderRadius: 3,
+                background: 'linear-gradient(135deg, #31478f 0%, #2563eb 100%)',
+                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.28)',
+                '&:hover': { background: 'linear-gradient(135deg, #40569b 0%, #1d4ed8 100%)' },
+                py: 0.9,
+                px: 2.2,
+                borderRadius: '10px',
                 fontWeight: 800,
-                fontSize: '0.88rem',
+                fontSize: '0.78rem',
                 textTransform: 'none'
               }}
-              startIcon={<Save size={16} />}
+              startIcon={<Save size={14} />}
             >
               Save All Settings
             </Button>
@@ -228,18 +218,18 @@ const Settings = ({ currentUser }) => {
             boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
             transition: 'all 0.25s ease',
             overflow: 'hidden',
-            '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 8px 25px rgba(16, 185, 129, 0.08)', borderColor: '#6ee7b7' }
+            '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 8px 25px rgba(30, 46, 102, 0.08)', borderColor: '#93a8df' }
           }}
         >
           <Stack direction="row" alignItems="center" spacing={2}>
-            <Box sx={{ width: 44, height: 44, borderRadius: 2.8, bgcolor: '#ecfdf5', border: '1px solid #d1fae5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Box sx={{ width: 44, height: 44, borderRadius: 2.8, bgcolor: '#eef2fb', border: '1px solid #c7d3ef', color: '#1e2e66', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <Database size={22} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
                 DATABASE STATUS
               </Typography>
-              <Typography variant="h5" fontWeight={800} color="#059669" noWrap sx={{ fontSize: '1.2rem' }}>
+              <Typography variant="h5" fontWeight={800} color="#1e2e66" noWrap sx={{ fontSize: '1.2rem' }}>
                 meda_db Active
               </Typography>
             </Box>
@@ -366,12 +356,12 @@ const Settings = ({ currentUser }) => {
               minHeight: 48,
               color: '#64748b',
               '&.Mui-selected': {
-                color: '#10b981',
-                bgcolor: 'rgba(16, 185, 129, 0.08)',
+                color: '#1e2e66',
+                bgcolor: 'rgba(30, 46, 102, 0.08)',
               }
             },
             '& .MuiTabs-indicator': {
-              bgcolor: '#10b981',
+              bgcolor: '#1e2e66',
               height: 3,
               borderRadius: '3px 3px 0 0'
             }
@@ -511,7 +501,7 @@ const Settings = ({ currentUser }) => {
           <Grid item xs={12} md={5}>
             <Paper elevation={0} sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: 4, border: '1.5px solid #e2e8f0', bgcolor: '#ffffff', height: '100%', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
               <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2.5 }}>
-                <Box sx={{ p: 1.2, borderRadius: 2.5, bgcolor: '#dcfce7', color: '#16a34a', display: 'flex' }}>
+                <Box sx={{ p: 1.2, borderRadius: 2.5, bgcolor: '#eef2fb', color: '#1e2e66', display: 'flex' }}>
                   <Sparkles size={20} />
                 </Box>
                 <Box>
@@ -539,7 +529,7 @@ const Settings = ({ currentUser }) => {
                       name="autoSave"
                       checked={generalSettings.autoSave}
                       onChange={handleGeneralChange}
-                      color="success"
+                      color="primary"
                     />
                   </Stack>
                 </Paper>
@@ -558,7 +548,7 @@ const Settings = ({ currentUser }) => {
                       name="compactView"
                       checked={generalSettings.compactView}
                       onChange={handleGeneralChange}
-                      color="success"
+                      color="primary"
                     />
                   </Stack>
                 </Paper>
@@ -602,7 +592,7 @@ const Settings = ({ currentUser }) => {
                       name="emailOnFailure"
                       checked={notificationSettings.emailOnFailure}
                       onChange={handleNotifChange}
-                      color="success"
+                      color="primary"
                     />
                   </Stack>
                 </Paper>
@@ -621,7 +611,7 @@ const Settings = ({ currentUser }) => {
                       name="emailDailySummary"
                       checked={notificationSettings.emailDailySummary}
                       onChange={handleNotifChange}
-                      color="success"
+                      color="primary"
                     />
                   </Stack>
                 </Paper>
@@ -640,7 +630,7 @@ const Settings = ({ currentUser }) => {
                       name="smsOnSpike"
                       checked={notificationSettings.smsOnSpike}
                       onChange={handleNotifChange}
-                      color="success"
+                      color="primary"
                     />
                   </Stack>
                 </Paper>
@@ -717,7 +707,7 @@ const Settings = ({ currentUser }) => {
                       name="enable2FA"
                       checked={securitySettings.enable2FA}
                       onChange={handleSecurityChange}
-                      color="success"
+                      color="primary"
                     />
                   </Stack>
                 </Paper>
@@ -820,7 +810,7 @@ const Settings = ({ currentUser }) => {
       >
         <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems="center" spacing={2}>
           <Stack direction="row" alignItems="center" spacing={1}>
-            <Check size={18} color="#10b981" />
+            <Check size={18} color="#1e2e66" />
             <Typography variant="body2" color="text.secondary" fontWeight={600}>
               System Configuration Status: <strong>All Settings Synced & Validated</strong>
             </Typography>
@@ -847,9 +837,9 @@ const Settings = ({ currentUser }) => {
               variant="contained"
               onClick={handleSaveAll}
               sx={{
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                boxShadow: '0 6px 20px rgba(16, 185, 129, 0.28)',
-                '&:hover': { background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' },
+                background: 'linear-gradient(135deg, #1e2e66 0%, #31478f 100%)',
+                boxShadow: '0 6px 20px rgba(30, 46, 102, 0.28)',
+                '&:hover': { background: 'linear-gradient(135deg, #16224d 0%, #1e2e66 100%)' },
                 borderRadius: 3,
                 fontWeight: 800,
                 textTransform: 'none',

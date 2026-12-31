@@ -57,7 +57,7 @@
     padding: 2mm 4mm !important;
     background: #ffffff !important;
     box-sizing: border-box !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    font-family: "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     color: #0f172a !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -103,10 +103,10 @@
     print-color-adjust: exact !important;
   }
 
-  /* 2. Highlight Green KPI Box */
+  /* 2. Highlight Navy KPI Box */
   .report-kpi-card {
-    border: 2px solid #86efac !important;
-    background: #f0fdf4 !important;
+    border: 2px solid #93a8df !important;
+    background: #eef2fb !important;
     border-radius: 14px !important;
     overflow: hidden !important;
     margin: 22px 0 !important;
@@ -116,7 +116,7 @@
 
   .rkc-accent-bar {
     height: 5px !important;
-    background: #059669 !important;
+    background: #1e2e66 !important;
     width: 100% !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -132,7 +132,7 @@
   .rkc-title {
     font-size: 14px !important;
     font-weight: 900 !important;
-    color: #059669 !important;
+    color: #1e2e66 !important;
     letter-spacing: 0.6px !important;
     text-transform: uppercase !important;
   }
@@ -149,12 +149,13 @@
     margin-top: 7px !important;
     padding: 3px 10px !important;
     border-radius: 6px !important;
-    background: #dcfce7 !important;
-    border: 1px solid #86efac !important;
+    background: #dbe4f6 !important;
+    border: 1px solid #93a8df !important;
     font-size: 12px !important;
     font-weight: 800 !important;
-    color: #065f46 !important;
-    font-family: ui-monospace, monospace !important;
+    color: #1e2e66 !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -168,15 +169,16 @@
   .rkc-number {
     font-size: 34px !important;
     font-weight: 900 !important;
-    color: #064e3b !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    color: #16224d !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
     line-height: 1 !important;
   }
 
   .rkc-unit {
     font-size: 19px !important;
     font-weight: 900 !important;
-    color: #059669 !important;
+    color: #1e2e66 !important;
     margin-left: 6px !important;
   }
 
@@ -282,7 +284,8 @@
     font-size: 12.5px !important;
     font-weight: 700 !important;
     color: #1e293b !important;
-    font-family: ui-monospace, monospace !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
     padding-right: 12px !important;
   }
 
@@ -310,8 +313,9 @@
     text-align: right !important;
     font-size: 12.5px !important;
     font-weight: 900 !important;
-    color: #065f46 !important;
-    font-family: ui-monospace, monospace !important;
+    color: #1e2e66 !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
     padding-right: 12px !important;
   }
 
@@ -357,7 +361,8 @@
     font-size: 15px !important;
     font-weight: 900 !important;
     color: #0f172a !important;
-    font-family: ui-monospace, monospace !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
     padding-right: 20px !important;
   }
 
@@ -386,15 +391,15 @@
   }
 
   .tfoot-total-row {
-    background: #f0fdf4 !important;
-    border-top: 2.5px solid #10b981 !important;
+    background: #eef2fb !important;
+    border-top: 2.5px solid #1e2e66 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
   .tfoot-total-row td {
     padding: 14px 18px !important;
-    border-right: 1px solid #bbf7d0 !important;
+    border-right: 1px solid #c7d3ef !important;
   }
 
   .tfoot-total-row td:last-child {
@@ -404,13 +409,13 @@
   .total-check {
     font-size: 16px !important;
     font-weight: 900 !important;
-    color: #059669 !important;
+    color: #1e2e66 !important;
   }
 
   .total-title {
     font-size: 14px !important;
     font-weight: 900 !important;
-    color: #065f46 !important;
+    color: #1e2e66 !important;
     letter-spacing: 0.5px !important;
     text-transform: uppercase !important;
     padding-left: 20px !important;
@@ -419,8 +424,9 @@
   .total-cap {
     font-size: 16px !important;
     font-weight: 900 !important;
-    color: #064e3b !important;
-    font-family: ui-monospace, monospace !important;
+    color: #16224d !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
     padding-right: 20px !important;
   }
 }

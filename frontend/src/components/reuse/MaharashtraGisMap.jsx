@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { MapPin, Layers, Search } from 'lucide-react';
+import { MapPin, Layers, Search, ArrowUp, ArrowDown } from 'lucide-react';
 import {
   MAHARASHTRA_DISTRICTS,
   MAHARASHTRA_OUTER_BORDER,
   MAHARASHTRA_VIEWBOX,
 } from '../../data/maharashtraDistricts';
+import { formatCount, formatDecimal } from '../../utils/numberFormat';
 
 const DISTRICT_ALIAS_MAP = {
   ahilyanagar: 'ahilyanagar',
@@ -86,7 +87,7 @@ const LABEL_OFFSETS = {
   nandurbar: { dx: 2, dy: 4 },
 };
 
-const normalizeDistrictKey = (rawName) => {
+export const normalizeDistrictKey = (rawName) => {
   if (!rawName) return '';
   const cleaned = String(rawName)
     .toLowerCase()
@@ -115,6 +116,8 @@ export const MaharashtraGisMap = ({
   const [hoveredId, setHoveredId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [showZeroDistricts, setShowZeroDistricts] = useState(false);
+  const [sortBy, setSortBy] = useState(primaryMetric === 'count' ? 'count' : 'capacity');
+  const [sortOrder, setSortOrder] = useState('desc');
 
   // Map dynamic API districts onto the 36 Maharashtra SVG polygons
   const { mapDistricts, matchedApiRows, maxMetric } = useMemo(() => {
@@ -206,94 +209,36 @@ export const MaharashtraGisMap = ({
     [hoveredId, mapDistricts]
   );
 
-  // Logarithmic choropleth color schemes mapped uniformly by scheme key
-  const MULTI_COLOR_SCHEME = {
-    badgeClass: 'text-indigo-900 bg-indigo-50 border-indigo-200',
-    accentClass: 'text-indigo-700',
-    activeDotColor: '#3730a3',
+  // Unified MNRE Navy Blue shade scale (#1e2e66) applied consistently across all GIS maps
+  const NAVY_SHADES_SCHEME = {
+    badgeClass: 'text-[#1e2e66] bg-[#eef2fb] border-[#c7d3ef]',
+    accentClass: 'text-[#1e2e66]',
+    activeDotColor: '#1e2e66',
     empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
     tiers: [
-      { minRatio: 0, label: 'Low', fill: '#fef3c7', hover: '#fde68a', text: '#334155' },
-      { minRatio: 0.38, label: 'Moderate', fill: '#a7f3d0', hover: '#6ee7b7', text: '#1e293b' },
-      { minRatio: 0.56, label: 'High', fill: '#60a5fa', hover: '#3b82f6', text: '#0f172a' },
-      { minRatio: 0.74, label: 'Major Cluster', fill: '#be185d', hover: '#9d174d', text: '#ffffff' },
-      { minRatio: 0.88, label: 'Leading Hub', fill: '#1e1b4b', hover: '#312e81', text: '#ffffff' },
+      { minRatio: 0, label: 'Low', fill: '#eef2fb', hover: '#e0e7f7', text: '#1e293b' },
+      { minRatio: 0.38, label: 'Moderate', fill: '#c7d3ef', hover: '#aebfe8', text: '#0f172a' },
+      { minRatio: 0.56, label: 'High', fill: '#8aa0d8', hover: '#718bce', text: '#0f172a' },
+      { minRatio: 0.74, label: 'Major Cluster', fill: '#40569b', hover: '#304382', text: '#ffffff' },
+      { minRatio: 0.88, label: 'Leading Hub', fill: '#1e2e66', hover: '#16224d', text: '#ffffff' },
     ],
-    innerStroke: '#cbd5e1',
-    outerStroke: '#0f172a',
-    highlightStroke: '#f59e0b',
-    dotFill: '#fbbf24',
-    dotActiveFill: '#f59e0b',
-    dotStroke: '#0f172a',
-    tooltipBg: '#1e1b4b',
-    tooltipBorder: '#a5b4fc',
+    innerStroke: '#dbe3f4',
+    outerStroke: '#111b3d',
+    highlightStroke: '#d97706',
+    dotFill: '#ffffff',
+    dotActiveFill: '#fef3c7',
+    dotStroke: '#111b3d',
+    tooltipBg: '#1e2e66',
+    tooltipBorder: '#93a8df',
   };
 
   const COLOR_SCHEMES = {
-    subtle: {
-      badgeClass: 'text-emerald-800 bg-emerald-50 border-emerald-200',
-      accentClass: 'text-emerald-700',
-      activeDotColor: '#059669',
-      empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
-      tiers: [
-        { minRatio: 0, label: 'Low', fill: '#e6f4ea', hover: '#cfead6', text: '#1e293b' },
-        { minRatio: 0.34, label: 'Moderate', fill: '#a7dfc0', hover: '#8fd3ad', text: '#0f172a' },
-        { minRatio: 0.58, label: 'High', fill: '#49a87d', hover: '#38946b', text: '#ffffff' },
-        { minRatio: 0.82, label: 'Leading Hub', fill: '#1b6b4c', hover: '#14553c', text: '#ffffff' },
-      ],
-      innerStroke: '#dce5df',
-      outerStroke: '#0f2e22',
-      highlightStroke: '#d97706',
-      dotFill: '#ffffff',
-      dotActiveFill: '#fef3c7',
-      dotStroke: '#0f2e22',
-      tooltipBg: '#064e3b',
-      tooltipBorder: '#6ee7b7',
-    },
-    bagasse: {
-      badgeClass: 'text-stone-800 bg-stone-100 border-stone-300',
-      accentClass: 'text-amber-800',
-      activeDotColor: '#a67546',
-      empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
-      tiers: [
-        { minRatio: 0, label: 'Low', fill: '#f6efe5', hover: '#ede2d2', text: '#334155' },
-        { minRatio: 0.45, label: 'Moderate', fill: '#e8d5b9', hover: '#dec5a1', text: '#1e293b' },
-        { minRatio: 0.62, label: 'High', fill: '#cfa978', hover: '#c29861', text: '#0f172a' },
-        { minRatio: 0.78, label: 'Major Cluster', fill: '#a67546', hover: '#926336', text: '#ffffff' },
-        { minRatio: 0.91, label: 'Leading Hub', fill: '#6b4526', hover: '#56361c', text: '#ffffff' },
-      ],
-      innerStroke: '#e5ddd3',
-      outerStroke: '#3f2a1d',
-      highlightStroke: '#0369a1',
-      dotFill: '#ffffff',
-      dotActiveFill: '#f6efe5',
-      dotStroke: '#3f2a1d',
-      tooltipBg: '#3f2a1d',
-      tooltipBorder: '#d6b88d',
-    },
-    biomass: {
-      badgeClass: 'text-teal-900 bg-teal-50 border-teal-200',
-      accentClass: 'text-teal-700',
-      activeDotColor: '#5ea39b',
-      empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
-      tiers: [
-        { minRatio: 0, label: 'Low', fill: '#edf7f6', hover: '#dff1ef', text: '#334155' },
-        { minRatio: 0.42, label: 'Moderate', fill: '#cde8e4', hover: '#baded9', text: '#1e293b' },
-        { minRatio: 0.60, label: 'High', fill: '#9ad0c9', hover: '#85c4bc', text: '#0f172a' },
-        { minRatio: 0.77, label: 'Major Cluster', fill: '#5ea39b', hover: '#4d928a', text: '#ffffff' },
-        { minRatio: 0.90, label: 'Leading Hub', fill: '#2e6b65', hover: '#245752', text: '#ffffff' },
-      ],
-      innerStroke: '#d9e7e5',
-      outerStroke: '#143835',
-      highlightStroke: '#d97706',
-      dotFill: '#ffffff',
-      dotActiveFill: '#edf7f6',
-      dotStroke: '#143835',
-      tooltipBg: '#143835',
-      tooltipBorder: '#9ad0c9',
-    },
-    smallHydro: MULTI_COLOR_SCHEME,
-    default: MULTI_COLOR_SCHEME,
+    subtle: NAVY_SHADES_SCHEME,
+    bagasse: NAVY_SHADES_SCHEME,
+    biomass: NAVY_SHADES_SCHEME,
+    windPastel: NAVY_SHADES_SCHEME,
+    smallHydro: NAVY_SHADES_SCHEME,
+    default: NAVY_SHADES_SCHEME,
   };
 
   const CHOROPLETH = COLOR_SCHEMES[colorScheme] || COLOR_SCHEMES.default;
@@ -321,23 +266,29 @@ export const MaharashtraGisMap = ({
   };
 
   const listRows = useMemo(() => {
-    const base = showZeroDistricts
-      ? [...mapDistricts].sort((a, b) => {
-          if (a.hasData && !b.hasData) return -1;
-          if (!a.hasData && b.hasData) return 1;
-          if (a.rank && b.rank) return a.rank - b.rank;
-          return a.displayName.localeCompare(b.displayName);
-        })
-      : matchedApiRows;
+    const source = showZeroDistricts ? [...mapDistricts] : [...matchedApiRows];
+    const dir = sortOrder === 'asc' ? 1 : -1;
+
+    const sorted = source.sort((a, b) => {
+      const primaryA = sortBy === 'count' ? Number(a.count) || 0 : Number(a.capacity_mw) || 0;
+      const primaryB = sortBy === 'count' ? Number(b.count) || 0 : Number(b.capacity_mw) || 0;
+      if (primaryA !== primaryB) return (primaryA - primaryB) * dir;
+
+      const secondaryA = sortBy === 'count' ? Number(a.capacity_mw) || 0 : Number(a.count) || 0;
+      const secondaryB = sortBy === 'count' ? Number(b.capacity_mw) || 0 : Number(b.count) || 0;
+      if (secondaryA !== secondaryB) return (secondaryA - secondaryB) * dir;
+
+      return a.displayName.localeCompare(b.displayName);
+    });
 
     const q = searchTerm.trim().toLowerCase();
-    if (!q) return base;
-    return base.filter(
+    if (!q) return sorted;
+    return sorted.filter(
       (r) =>
         r.displayName.toLowerCase().includes(q) ||
         r.name.toLowerCase().includes(q)
     );
-  }, [showZeroDistricts, mapDistricts, matchedApiRows, searchTerm]);
+  }, [showZeroDistricts, mapDistricts, matchedApiRows, searchTerm, sortBy, sortOrder]);
 
   const handleDistrictTrigger = (d) => {
     if (!onSelectDistrict) return;
@@ -393,17 +344,17 @@ export const MaharashtraGisMap = ({
                 {activeDistrict?.displayName || 'No Data'}
               </span>
               <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
-                {activeDistrict?.rank ? `#${activeDistrict.rank}` : '0 MW'}
+                {activeDistrict?.rank ? `#${activeDistrict.rank}` : <>0 <strong>MW</strong></>}
               </span>
             </div>
             <div className="text-[11px] text-slate-600 flex items-center justify-between gap-3 mt-0.5">
               <span>
-                <strong>{Number(activeDistrict?.count || 0).toLocaleString('en-IN')}</strong> {countLabel}
+                <strong>{formatCount(activeDistrict?.count || 0)}</strong> {countLabel}
               </span>
               <span>
-                <strong>{Number(activeDistrict?.capacity_mw || 0).toFixed(mwDecimals)}</strong> MW
+                <strong>{formatDecimal(activeDistrict?.capacity_mw || 0, mwDecimals)} MW</strong>
               </span>
-              <span className="text-emerald-700 font-semibold">
+              <span className="text-[#1e2e66] font-semibold">
                 {activeDistrict?.percentage || 0}%
               </span>
             </div>
@@ -554,9 +505,9 @@ export const MaharashtraGisMap = ({
                       {hoveredShape.rank ? `(#${hoveredShape.rank})` : ''}
                     </text>
                     <text x={tx + 10} y={ty + 33} fontSize="8.5" fontWeight="600" fill="#93c5fd">
-                      {Number(hoveredShape.count).toLocaleString('en-IN')} {countLabel} • {Number(hoveredShape.capacity_mw).toFixed(mwDecimals)} MW
+                      {formatCount(hoveredShape.count)} {countLabel} • {formatDecimal(hoveredShape.capacity_mw, mwDecimals)} <tspan fontWeight="800">MW</tspan>
                     </text>
-                    <text x={tx + 10} y={ty + 47} fontSize="8" fontWeight="600" fill="#34d399">
+                    <text x={tx + 10} y={ty + 47} fontSize="8" fontWeight="600" fill="#cbd5e1">
                       Share: {hoveredShape.percentage}%
                     </text>
                   </g>
@@ -580,7 +531,7 @@ export const MaharashtraGisMap = ({
               ))}
               <span className="inline-flex items-center gap-1">
                 <span className="w-3 h-3 rounded-xs border border-slate-300" style={{ backgroundColor: CHOROPLETH.empty.fill }} />
-                {primaryMetric === 'count' ? '0' : '0 MW'}
+                {primaryMetric === 'count' ? '0' : <>0 <strong>MW</strong></>}
               </span>
             </div>
             <span className="text-[10.5px] text-slate-500">
@@ -608,6 +559,49 @@ export const MaharashtraGisMap = ({
             </button>
           </div>
 
+          {/* Sort Controls: By Capacity / By Projects + Ascending/Descending Arrow */}
+          <div className="flex items-center justify-between gap-1.5 mb-2">
+            <div className="inline-flex items-center bg-white border border-slate-200 rounded-lg p-0.5 flex-1">
+              <button
+                type="button"
+                onClick={() => setSortBy('capacity')}
+                className={`flex-1 text-[10.5px] font-bold py-1 px-2 rounded-md transition cursor-pointer ${
+                  sortBy === 'capacity'
+                    ? 'bg-slate-900 text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Capacity (MW)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortBy('count')}
+                className={`flex-1 text-[10.5px] font-bold py-1 px-2 rounded-md transition cursor-pointer ${
+                  sortBy === 'count'
+                    ? 'bg-slate-900 text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Projects
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSortOrder((o) => (o === 'desc' ? 'asc' : 'desc'))}
+              title={
+                sortOrder === 'desc'
+                  ? `Descending (${sortBy === 'count' ? 'Most Projects' : 'Highest MW'} first) — Click for Ascending`
+                  : `Ascending (${sortBy === 'count' ? 'Fewest Projects' : 'Lowest MW'} first) — Click for Descending`
+              }
+              aria-label={`Sort ${sortOrder === 'desc' ? 'descending' : 'ascending'}`}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[10.5px] font-bold bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg transition cursor-pointer shrink-0"
+            >
+              {sortOrder === 'desc' ? <ArrowDown size={13} /> : <ArrowUp size={13} />}
+              <span>{sortOrder === 'desc' ? 'Desc' : 'Asc'}</span>
+            </button>
+          </div>
+
           {/* Search input */}
           <div className="relative mb-2">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -626,7 +620,7 @@ export const MaharashtraGisMap = ({
                 No matching districts found.
               </div>
             ) : (
-              listRows.map((d) => {
+              listRows.map((d, idx) => {
                 const isSelected =
                   hoveredId === d.id || selectedMapId === d.id;
                 return (
@@ -641,32 +635,26 @@ export const MaharashtraGisMap = ({
                         : 'bg-white border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: d.hasData ? d.color : '#cbd5e1' }}
-                      />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="min-w-[22px] h-[22px] px-1 rounded-md bg-slate-100 border border-slate-200 text-[10.5px] font-extrabold text-slate-700 flex items-center justify-center shrink-0 tabular-nums">
+                        {idx + 1}
+                      </span>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-900 truncate">
-                            {d.displayName}
-                          </span>
-                          {d.rank && (
-                            <span className="text-[9.5px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded shrink-0">
-                              #{d.rank}
-                            </span>
-                          )}
+                        <div className="text-xs font-bold text-slate-900 truncate">
+                          {d.displayName}
                         </div>
                         <div className="text-[10.5px] text-slate-500">
-                          <strong className="text-slate-700">{Number(d.count).toLocaleString('en-IN')}</strong> {countLabel} •{' '}
-                          <span className="text-emerald-700 font-semibold">{d.percentage}%</span>
+                          <strong className="text-slate-700">{Number(d.count).toLocaleString('en-IN')}</strong> {countLabel}
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <div className="text-xs font-extrabold text-slate-900 font-mono">
-                        {Number(d.capacity_mw).toFixed(mwDecimals)} MW
+                      <div className="text-xs font-extrabold text-slate-900 tabular-nums leading-tight">
+                        {formatDecimal(d.capacity_mw, mwDecimals)} <strong className="font-extrabold">MW</strong>
+                      </div>
+                      <div className="text-[10.5px] font-semibold text-[#1e2e66] tabular-nums leading-tight mt-0.5">
+                        {d.percentage}%
                       </div>
                     </div>
                   </div>

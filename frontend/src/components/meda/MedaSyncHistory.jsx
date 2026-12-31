@@ -24,6 +24,7 @@ import {
   Stack,
   Grid
 } from '@mui/material';
+import { formatCount } from '../../utils/numberFormat';
 import { 
   History, 
   Eye, 
@@ -97,7 +98,7 @@ const MedaSyncHistory = () => {
           <Chip 
             label="Completed" 
             size="small" 
-            sx={{ bgcolor: '#dcfce7', color: '#15803d', fontWeight: 800, fontSize: '0.72rem' }} 
+            sx={{ bgcolor: '#eef2fb', color: '#1e2e66', fontWeight: 800, fontSize: '0.72rem' }} 
           />
         );
       case 'IN_PROGRESS':
@@ -128,102 +129,93 @@ const MedaSyncHistory = () => {
   return (
     <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
       
-      {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER */}
+      {/* 🌟 COMPACT EXECUTIVE HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 3, md: 3.5 },
-          mb: 3.5,
-          borderRadius: 4,
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)',
+          py: { xs: 1.5, sm: 1.75 },
+          px: { xs: 2, sm: 3 },
+          mb: 2.5,
+          borderRadius: '16px',
+          background: 'linear-gradient(125deg, #16224d 0%, #1e2e66 55%, #121b3d 100%)',
           color: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-          border: '1px solid rgba(16, 185, 129, 0.3)'
+          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+          border: '1px solid rgba(30, 46, 102, 0.35)'
         }}
       >
-        <Stack 
-          direction={{ xs: 'column', md: 'row' }} 
-          justifyContent="space-between" 
-          alignItems={{ xs: 'flex-start', md: 'center' }} 
-          spacing={2.5} 
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          justifyContent="space-between"
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          spacing={1.5}
           width="100%"
         >
-          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.2 }}>
-              <Box 
-                sx={{
-                  p: 1,
-                  borderRadius: 2,
-                  background: 'rgba(16, 185, 129, 0.25)',
-                  border: '1px solid rgba(16, 185, 129, 0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#34d399',
-                  boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)'
-                }}
-              >
-                <History size={22} />
-              </Box>
-              <Chip 
-                icon={<Sparkles size={13} style={{ color: '#34d399' }} />}
-                label="MEDA SYNC ENGINE" 
-                size="small" 
-                sx={{ 
-                  bgcolor: 'rgba(16, 185, 129, 0.2)', 
-                  color: '#34d399 !important', 
-                  border: '1px solid rgba(52, 211, 153, 0.4)',
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  letterSpacing: '0.5px'
-                }} 
-              />
-            </Stack>
-
-            <Typography 
-              variant="h4" 
-              fontWeight={800} 
-              sx={{ 
-                letterSpacing: '-0.5px', 
-                color: '#ffffff !important', 
-                mb: 0.8, 
-                fontSize: { xs: '1.35rem', sm: '1.65rem', md: '1.85rem' } 
+          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 2 }, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#c7d3ef',
+                flexShrink: 0
               }}
             >
-              MEDA Data Synchronization History
-            </Typography>
-            <Typography 
-              variant="body2" 
-              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}
-            >
-              Historical audit log of all multi-month data synchronization executions and MEDA credit note imports.
-            </Typography>
+              <History size={16} />
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 800,
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                  color: '#ffffff !important',
+                  fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                  lineHeight: 1.35
+                }}
+              >
+                MEDA Data Synchronization History
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
+              >
+                Historical audit log of all multi-month data synchronization executions and MEDA credit note imports.
+              </Typography>
+            </Box>
           </Box>
 
-          <Stack 
-            direction="row" 
-            spacing={1.5} 
-            alignItems="center" 
+          <Stack
+            direction="row"
+            spacing={1.25}
+            alignItems="center"
             sx={{ zIndex: 1, ml: { md: 'auto' }, flexShrink: 0 }}
           >
             <Button
               variant="contained"
               onClick={fetchJobs}
               disabled={loading}
-              sx={{ 
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                boxShadow: '0 6px 20px rgba(16, 185, 129, 0.28)',
-                '&:hover': { background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' },
-                py: 1.2,
-                px: 2.5,
-                borderRadius: 3,
-                fontWeight: 800,
-                fontSize: '0.85rem',
-                textTransform: 'none'
+              sx={{
+                bgcolor: 'rgba(255, 255, 255, 0.14)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.22)' },
+                py: 0.7,
+                px: 1.75,
+                borderRadius: '10px',
+                fontWeight: 700,
+                fontSize: '0.75rem',
+                textTransform: 'none',
+                boxShadow: 'none'
               }}
-              startIcon={<RefreshCw size={16} className={loading ? 'spin' : ''} />}
+              startIcon={<RefreshCw size={14} className={loading ? 'spin' : ''} />}
             >
               Refresh History
             </Button>
@@ -265,7 +257,7 @@ const MedaSyncHistory = () => {
                 TOTAL SYNC JOBS
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
-                {totalCount} Executions
+                {formatCount(totalCount)} Executions
               </Typography>
             </Box>
           </Stack>
@@ -283,19 +275,19 @@ const MedaSyncHistory = () => {
             boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
             transition: 'all 0.25s ease',
             overflow: 'hidden',
-            '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 8px 25px rgba(16, 185, 129, 0.08)', borderColor: '#6ee7b7' }
+            '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 8px 25px rgba(30, 46, 102, 0.08)', borderColor: '#93a8df' }
           }}
         >
           <Stack direction="row" alignItems="center" spacing={2}>
-            <Box sx={{ width: 44, height: 44, borderRadius: 2.8, bgcolor: '#ecfdf5', border: '1px solid #d1fae5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Box sx={{ width: 44, height: 44, borderRadius: 2.8, bgcolor: '#eef2fb', border: '1px solid #c7d3ef', color: '#1e2e66', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <CheckCircle2 size={22} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
                 COMPLETED RUNS
               </Typography>
-              <Typography variant="h5" fontWeight={800} color="#059669" noWrap sx={{ fontSize: '1.25rem' }}>
-                {completedJobsCount} Success
+              <Typography variant="h5" fontWeight={800} color="#1e2e66" noWrap sx={{ fontSize: '1.25rem' }}>
+                {formatCount(completedJobsCount)} Success
               </Typography>
             </Box>
           </Stack>
@@ -325,7 +317,7 @@ const MedaSyncHistory = () => {
                 RECORDS SYNCED
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
-                {totalSyncedRecords.toLocaleString()} Records
+                {formatCount(totalSyncedRecords)} Records
               </Typography>
             </Box>
           </Stack>
@@ -393,12 +385,12 @@ const MedaSyncHistory = () => {
                   fontWeight: 800,
                   fontSize: '0.78rem',
                   bgcolor: apiSourceFilter === src
-                    ? (src === 'KUSUM' ? '#d97706' : (src === 'MEDA' ? '#059669' : '#0f172a'))
+                    ? (src === 'KUSUM' ? '#d97706' : (src === 'MEDA' ? '#1e2e66' : '#0f172a'))
                     : '#f1f5f9',
                   color: apiSourceFilter === src ? '#ffffff' : '#475569',
                   '&:hover': {
                     bgcolor: apiSourceFilter === src
-                      ? (src === 'KUSUM' ? '#b45309' : (src === 'MEDA' ? '#047857' : '#1e293b'))
+                      ? (src === 'KUSUM' ? '#b45309' : (src === 'MEDA' ? '#16224d' : '#1e293b'))
                       : '#e2e8f0'
                   }
                 }}
@@ -461,9 +453,9 @@ const MedaSyncHistory = () => {
                     <span>Total Records</span>
                   </Stack>
                 </TableCell>
-                <TableCell sx={{ color: '#16a34a', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
+                <TableCell sx={{ color: '#1e2e66', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.6px', py: 1.8 }}>
                   <Stack direction="row" alignItems="center" spacing={0.8}>
-                    <CheckCircle2 size={13} color="#16a34a" />
+                    <CheckCircle2 size={13} color="#1e2e66" />
                     <span>Success</span>
                   </Stack>
                 </TableCell>
@@ -489,7 +481,7 @@ const MedaSyncHistory = () => {
                 <TableRow>
                   <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
                     <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
-                      <CircularProgress size={24} color="success" />
+                      <CircularProgress size={24} color="primary" />
                       <Typography variant="body2" color="text.secondary" fontWeight={600}>
                         Loading synchronization execution logs...
                       </Typography>
@@ -516,7 +508,7 @@ const MedaSyncHistory = () => {
                     key={job.id} 
                     sx={{ 
                       bgcolor: '#ffffff',
-                      '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.05)' }
+                      '&:hover': { bgcolor: 'rgba(30, 46, 102, 0.04)' }
                     }}
                   >
                     <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>#{job.id}</TableCell>
@@ -527,9 +519,9 @@ const MedaSyncHistory = () => {
                         sx={{
                           fontWeight: 800,
                           fontSize: '0.68rem',
-                          bgcolor: job.api_source === 'KUSUM' ? '#fef3c7' : '#ecfdf5',
-                          color: job.api_source === 'KUSUM' ? '#b45309' : '#047857',
-                          border: job.api_source === 'KUSUM' ? '1px solid #fde68a' : '1px solid #a7f3d0'
+                          bgcolor: job.api_source === 'KUSUM' ? '#fef3c7' : '#eef2fb',
+                          color: job.api_source === 'KUSUM' ? '#b45309' : '#1e2e66',
+                          border: job.api_source === 'KUSUM' ? '1px solid #fde68a' : '1px solid #c7d3ef'
                         }}
                       />
                     </TableCell>
@@ -539,7 +531,7 @@ const MedaSyncHistory = () => {
                     <TableCell sx={{ fontSize: '0.82rem', color: '#475569' }}>{formatDate(job.completed_at)}</TableCell>
                     <TableCell>{getStatusChip(job.status)}</TableCell>
                     <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>{job.total_records}</TableCell>
-                    <TableCell sx={{ color: '#16a34a', fontWeight: 800 }}>{job.success_count}</TableCell>
+                    <TableCell sx={{ color: '#1e2e66', fontWeight: 800 }}>{job.success_count}</TableCell>
                     <TableCell sx={{ color: '#ef4444', fontWeight: 800 }}>{job.failed_count}</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#64748b' }}>{job.duration}</TableCell>
                     <TableCell align="center">
@@ -555,7 +547,7 @@ const MedaSyncHistory = () => {
                           fontSize: '0.75rem',
                           borderColor: '#cbd5e1',
                           color: '#0f172a',
-                          '&:hover': { bgcolor: '#f1f5f9', borderColor: '#10b981' }
+                          '&:hover': { bgcolor: '#f1f5f9', borderColor: '#1e2e66' }
                         }}
                       >
                         Details
@@ -593,7 +585,7 @@ const MedaSyncHistory = () => {
         }}
       >
         <DialogTitle sx={{ fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(16, 185, 129, 0.15)', color: '#10b981', display: 'flex' }}>
+          <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(30, 46, 102, 0.1)', color: '#1e2e66', display: 'flex' }}>
             <History size={20} />
           </Box>
           Sync Job #{selectedJob?.id} Details
@@ -642,15 +634,15 @@ const MedaSyncHistory = () => {
                   <Paper variant="outlined" sx={{ p: 1.8, borderRadius: 3, bgcolor: '#f8fafc' }}>
                     <Typography variant="caption" color="text.secondary" fontWeight={700}>TOTAL</Typography>
                     <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mt: 0.3 }}>
-                      {selectedJob.total_records}
+                      {formatCount(selectedJob.total_records)}
                     </Typography>
                   </Paper>
                 </Grid>
                 <Grid item xs={4}>
                   <Paper variant="outlined" sx={{ p: 1.8, borderRadius: 3, bgcolor: '#f8fafc' }}>
                     <Typography variant="caption" color="text.secondary" fontWeight={700}>SUCCESS</Typography>
-                    <Typography variant="h6" fontWeight={800} color="#16a34a" sx={{ mt: 0.3 }}>
-                      {selectedJob.success_count}
+                    <Typography variant="h6" fontWeight={800} color="#1e2e66" sx={{ mt: 0.3 }}>
+                      {formatCount(selectedJob.success_count)}
                     </Typography>
                   </Paper>
                 </Grid>
@@ -658,7 +650,7 @@ const MedaSyncHistory = () => {
                   <Paper variant="outlined" sx={{ p: 1.8, borderRadius: 3, bgcolor: '#f8fafc' }}>
                     <Typography variant="caption" color="text.secondary" fontWeight={700}>FAILED</Typography>
                     <Typography variant="h6" fontWeight={800} color="#ef4444" sx={{ mt: 0.3 }}>
-                      {selectedJob.failed_count}
+                      {formatCount(selectedJob.failed_count)}
                     </Typography>
                   </Paper>
                 </Grid>
@@ -670,7 +662,7 @@ const MedaSyncHistory = () => {
           <Button 
             onClick={() => setModalOpen(false)}
             variant="contained"
-            sx={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', textTransform: 'none', borderRadius: 2.5, fontWeight: 800 }}
+            sx={{ background: 'linear-gradient(135deg, #1e2e66 0%, #31478f 100%)', textTransform: 'none', borderRadius: 2.5, fontWeight: 800 }}
           >
             Close Details
           </Button>

@@ -187,107 +187,96 @@ const MedaFetch = () => {
   return (
     <Box sx={{ width: '100%', maxWidth: '100%', overflowX: 'hidden', p: { xs: 1, sm: 1.5, md: 2 }, pb: { xs: 6, md: 8 } }}>
       
-      {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER */}
+      {/* 🌟 COMPACT EXECUTIVE HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2, sm: 3, md: 3.5 },
-          mb: { xs: 2.5, md: 3.5 },
-          borderRadius: { xs: 3, md: 4 },
+          py: { xs: 1.5, sm: 1.75 },
+          px: { xs: 2, sm: 3 },
+          mb: 2.5,
+          borderRadius: '16px',
           background: selectedApi === 'MEDA'
-            ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)'
-            : 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #d97706 100%)',
+            ? 'linear-gradient(125deg, #16224d 0%, #1e2e66 55%, #121b3d 100%)'
+            : 'linear-gradient(125deg, #0f172a 0%, #1e293b 55%, #b45309 100%)',
           color: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
+          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
           border: selectedApi === 'MEDA'
-            ? '1px solid rgba(16, 185, 129, 0.3)'
-            : '1px solid rgba(245, 158, 11, 0.3)',
-          transition: 'all 0.4s ease'
+            ? '1px solid rgba(30, 46, 102, 0.35)'
+            : '1px solid rgba(245, 158, 11, 0.35)',
+          transition: 'all 0.3s ease'
         }}
       >
-        <Stack 
-          direction={{ xs: 'column', md: 'row' }} 
-          justifyContent="space-between" 
-          alignItems={{ xs: 'flex-start', md: 'center' }} 
-          spacing={{ xs: 2, md: 2.5 }} 
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          justifyContent="space-between"
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          spacing={1.5}
           width="100%"
         >
-          <Box sx={{ zIndex: 1, flex: 1, minWidth: 0, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.25} flexWrap="wrap" useFlexGap sx={{ mb: 1.2 }}>
-              <Box 
-                sx={{
-                  p: { xs: 0.85, sm: 1 },
-                  borderRadius: 2,
-                  background: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.25)',
-                  border: selectedApi === 'MEDA' ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid rgba(245, 158, 11, 0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24',
-                  flexShrink: 0,
-                }}
-              >
-                {selectedApi === 'MEDA' ? <DownloadCloud size={20} /> : <SunMedium size={20} />}
-              </Box>
-              <Chip 
-                icon={<Sparkles size={13} style={{ color: selectedApi === 'MEDA' ? '#34d399' : '#fbbf24' }} />}
-                label={selectedApi === 'MEDA' ? 'MEDA DATA FETCH ENGINE' : 'KUSUM DATA FETCH ENGINE'} 
-                size="small" 
-                sx={{ 
-                  bgcolor: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)', 
-                  color: selectedApi === 'MEDA' ? '#34d399 !important' : '#fbbf24 !important', 
-                  border: selectedApi === 'MEDA' ? '1px solid rgba(52, 211, 153, 0.4)' : '1px solid rgba(251, 191, 36, 0.4)',
-                  fontWeight: 800,
-                  fontSize: { xs: '0.68rem', sm: '0.72rem' },
-                  letterSpacing: '0.5px'
-                }} 
-              />
-            </Stack>
-
-            <Typography 
-              variant="h4" 
-              fontWeight={800} 
-              sx={{ 
-                letterSpacing: '-0.5px', 
-                color: '#ffffff !important', 
-                mb: 0.8, 
-                fontSize: { xs: '1.25rem', sm: '1.6rem', md: '1.85rem' },
-                lineHeight: 1.25,
+          <Box sx={{ zIndex: 1, flex: 1, minWidth: 0, pr: { md: 2 }, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: selectedApi === 'MEDA' ? '#c7d3ef' : '#fbbf24',
+                flexShrink: 0,
               }}
             >
-              {selectedApi === 'MEDA'
-                ? 'Fetch Renewable Energy Credit Notes'
-                : 'Fetch Live KUSUM District-wise Pumps Data'}
-            </Typography>
-            <Typography 
-              variant="body2" 
-              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: { xs: '0.82rem', sm: '0.9rem' }, opacity: 0.9 }}
-            >
-              {selectedApi === 'MEDA'
-                ? 'Select any month & year range (e.g. 2015 to 2030) to download and sync official MEDA Energy Credit Notes directly into the database.'
-                : 'Pulls live Maharashtra district statistics (Beneficiaries Paid, Selected by Suppliers, Established Pumps) from Mahaurja KUSUM API.'}
-            </Typography>
+              {selectedApi === 'MEDA' ? <DownloadCloud size={16} /> : <SunMedium size={16} />}
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 800,
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                  color: '#ffffff !important',
+                  fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                  lineHeight: 1.35
+                }}
+              >
+                {selectedApi === 'MEDA'
+                  ? 'Fetch Renewable Energy Credit Notes'
+                  : 'Fetch Live KUSUM District-wise Pumps Data'}
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
+              >
+                {selectedApi === 'MEDA'
+                  ? 'Select any month & year range (e.g. 2015 to 2030) to download and sync official MEDA Energy Credit Notes directly into the database.'
+                  : 'Pulls live Maharashtra district statistics (Beneficiaries Paid, Selected by Suppliers, Established Pumps) from Mahaurja KUSUM API.'}
+              </Typography>
+            </Box>
           </Box>
 
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ zIndex: 1, ml: { md: 'auto' }, width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}>
+          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ zIndex: 1, ml: { md: 'auto' }, width: { xs: '100%', sm: 'auto' }, flexShrink: 0 }}>
             <Box
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1.1,
-                px: { xs: 1.5, sm: 2.2 },
-                py: { xs: 1, sm: 1.2 },
-                borderRadius: 3,
+                gap: 0.85,
+                px: 1.5,
+                py: 0.75,
+                borderRadius: '10px',
                 bgcolor: 'rgba(255, 255, 255, 0.08)',
                 border: '1px solid rgba(255, 255, 255, 0.15)',
                 backdropFilter: 'blur(10px)',
                 maxWidth: '100%',
               }}
             >
-              <Activity size={17} color="#38bdf8" style={{ flexShrink: 0 }} />
-              <Typography variant="caption" sx={{ color: '#e2e8f0', fontWeight: 600, overflowWrap: 'anywhere' }}>
+              <Activity size={14} color="#c7d3ef" style={{ flexShrink: 0 }} />
+              <Typography variant="caption" sx={{ color: '#e2e8f0', fontWeight: 700, fontSize: '0.7rem', overflowWrap: 'anywhere' }}>
                 Target: {selectedApi === 'MEDA' ? 'MedaSession #1 (JWT)' : 'KusumSession #1 (Bearer)'}
               </Typography>
             </Box>
@@ -402,8 +391,8 @@ const MedaFetch = () => {
                   sx={{ 
                     p: { xs: 1, sm: 1.2 }, 
                     borderRadius: 2.5, 
-                    bgcolor: selectedApi === 'MEDA' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)', 
-                    color: selectedApi === 'MEDA' ? '#10b981' : '#f59e0b',
+                    bgcolor: selectedApi === 'MEDA' ? 'rgba(30, 46, 102, 0.1)' : 'rgba(245, 158, 11, 0.12)', 
+                    color: selectedApi === 'MEDA' ? '#1e2e66' : '#f59e0b',
                     display: 'flex',
                     alignItems: 'center',
                     flexShrink: 0,
@@ -595,13 +584,13 @@ const MedaFetch = () => {
                   fontSize: { xs: '0.88rem', sm: '0.95rem' },
                   textTransform: 'none',
                   background: selectedApi === 'MEDA'
-                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                    ? 'linear-gradient(135deg, #1e2e66 0%, #31478f 100%)'
                     : 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
                   boxShadow: selectedApi === 'MEDA'
-                    ? '0 4px 14px rgba(16, 185, 129, 0.3)'
+                    ? '0 4px 14px rgba(30, 46, 102, 0.3)'
                     : '0 4px 14px rgba(217, 119, 6, 0.3)',
                   '&:hover': {
-                    background: selectedApi === 'MEDA' ? '#059669' : '#b45309',
+                    background: selectedApi === 'MEDA' ? '#16224d' : '#b45309',
                   }
                 }}
               >
@@ -654,7 +643,7 @@ const MedaFetch = () => {
 
               {loading && (
                 <Box sx={{ py: { xs: 4, sm: 6 }, textAlign: 'center' }}>
-                  <CircularProgress size={42} sx={{ color: selectedApi === 'MEDA' ? '#10b981' : '#d97706', mb: 2 }} />
+                  <CircularProgress size={42} sx={{ color: selectedApi === 'MEDA' ? '#1e2e66' : '#d97706', mb: 2 }} />
                   <Typography variant="subtitle2" fontWeight={800} color="#0f172a">
                     Calling {selectedApi} API Endpoints...
                   </Typography>
@@ -685,8 +674,8 @@ const MedaFetch = () => {
                     sx={{
                       p: { xs: 1.5, sm: 2 },
                       borderRadius: 3,
-                      bgcolor: result.status === 'COMPLETED' ? '#f0fdf4' : (result.status === 'PARTIAL' ? '#fffbeb' : '#fef2f2'),
-                      borderColor: result.status === 'COMPLETED' ? '#bbf7d0' : (result.status === 'PARTIAL' ? '#fde68a' : '#fecaca'),
+                      bgcolor: result.status === 'COMPLETED' ? '#eef2fb' : (result.status === 'PARTIAL' ? '#fffbeb' : '#fef2f2'),
+                      borderColor: result.status === 'COMPLETED' ? '#c7d3ef' : (result.status === 'PARTIAL' ? '#fde68a' : '#fecaca'),
                     }}
                   >
                     <Stack
@@ -697,7 +686,7 @@ const MedaFetch = () => {
                     >
                       <Stack direction="row" alignItems="center" spacing={1.2}>
                         {result.status === 'COMPLETED' ? (
-                          <CheckCircle2 size={20} color="#16a34a" style={{ flexShrink: 0 }} />
+                          <CheckCircle2 size={20} color="#1e2e66" style={{ flexShrink: 0 }} />
                         ) : (
                           <XCircle size={20} color="#dc2626" style={{ flexShrink: 0 }} />
                         )}
@@ -715,8 +704,8 @@ const MedaFetch = () => {
                         size="small"
                         sx={{
                           fontWeight: 800,
-                          bgcolor: result.status === 'COMPLETED' ? '#dcfce7' : '#fee2e2',
-                          color: result.status === 'COMPLETED' ? '#166534' : '#991b1b',
+                          bgcolor: result.status === 'COMPLETED' ? '#dbe4f6' : '#fee2e2',
+                          color: result.status === 'COMPLETED' ? '#1e2e66' : '#991b1b',
                           fontSize: '0.72rem'
                         }}
                       />
@@ -743,7 +732,7 @@ const MedaFetch = () => {
                       <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ fontSize: '0.68rem', display: 'block' }}>
                         PARSED & STORED
                       </Typography>
-                      <Typography variant="h6" fontWeight={800} color="#16a34a" sx={{ fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
+                      <Typography variant="h6" fontWeight={800} color="#1e2e66" sx={{ fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
                         {result.success_count || 0}
                       </Typography>
                     </Paper>

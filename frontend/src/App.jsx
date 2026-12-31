@@ -1,8 +1,23 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Login from './components/reuse/Login';
 import { medaApi } from './services/medaApi';
 import { energyApi } from './services/energyApi';
+
+const medaTheme = createTheme({
+  palette: {
+    primary: {
+      main: '#1e2e66',
+      dark: '#16224d',
+      light: '#40569b',
+    },
+  },
+  typography: {
+    fontSize: 12.5,
+    fontFamily: "'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  },
+});
 
 // Lazy-loaded layout & route pages to keep initial Login bundle tiny
 const Sidebar = lazy(() => import('./components/reuse/Sidebar'));
@@ -101,7 +116,8 @@ function App() {
   };
 
   return (
-    <BrowserRouter>
+    <ThemeProvider theme={medaTheme}>
+      <BrowserRouter>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Root Route -> Opens /login by default if unauthenticated */}
@@ -303,7 +319,8 @@ function App() {
           />
         </Routes>
       </Suspense>
-    </BrowserRouter>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

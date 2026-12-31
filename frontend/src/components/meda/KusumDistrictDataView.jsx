@@ -17,6 +17,7 @@ import {
   TextField,
   InputAdornment
 } from '@mui/material';
+import { formatCount, formatIndianPaginationRows } from '../../utils/numberFormat';
 import { 
   SunMedium, 
   Search, 
@@ -74,93 +75,87 @@ const KusumDistrictDataView = () => {
   return (
     <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
       
-      {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER */}
+      {/* 🌟 COMPACT EXECUTIVE HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 3, md: 3.5 },
-          mb: 3.5,
-          borderRadius: 4,
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #d97706 100%)',
+          py: { xs: 1.5, sm: 1.75 },
+          px: { xs: 2, sm: 3 },
+          mb: 2.5,
+          borderRadius: '16px',
+          background: 'linear-gradient(125deg, #0f172a 0%, #1e293b 55%, #b45309 100%)',
           color: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-          border: '1px solid rgba(245, 158, 11, 0.3)'
+          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+          border: '1px solid rgba(245, 158, 11, 0.35)'
         }}
       >
-        <Stack 
-          direction={{ xs: 'column', md: 'row' }} 
-          justifyContent="space-between" 
-          alignItems={{ xs: 'flex-start', md: 'center' }} 
-          spacing={2.5} 
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          justifyContent="space-between"
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          spacing={1.5}
           width="100%"
         >
-          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.2 }}>
-              <Box 
-                sx={{
-                  p: 1,
-                  borderRadius: 2,
-                  background: 'rgba(245, 158, 11, 0.25)',
-                  border: '1px solid rgba(245, 158, 11, 0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fbbf24',
-                }}
-              >
-                <SunMedium size={22} />
-              </Box>
-              <Chip 
-                icon={<Sparkles size={13} style={{ color: '#fbbf24' }} />}
-                label="STRUCTURED REPOSITORY" 
-                size="small" 
-                sx={{ 
-                  bgcolor: 'rgba(245, 158, 11, 0.2)', 
-                  color: '#fbbf24 !important', 
-                  border: '1px solid rgba(251, 191, 36, 0.4)',
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  letterSpacing: '0.5px'
-                }} 
-              />
-            </Stack>
-
-            <Typography 
-              variant="h4" 
-              fontWeight={800} 
-              sx={{ 
-                letterSpacing: '-0.5px', 
-                color: '#ffffff !important', 
-                mb: 0.8, 
-                fontSize: { xs: '1.35rem', sm: '1.65rem', md: '1.85rem' } 
+          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 2 }, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fbbf24',
+                flexShrink: 0,
               }}
             >
-              KUSUM District-wise Live Statistics
-            </Typography>
-            <Typography 
-              variant="body2" 
-              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}
-            >
-              Normalized table view populated directly from https://kusum.mahaurja.com/cm_dashboard_api/getDistrictWiseData.
-            </Typography>
+              <SunMedium size={16} />
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 800,
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                  color: '#ffffff !important',
+                  fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                  lineHeight: 1.35
+                }}
+              >
+                KUSUM District-wise Live Statistics
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
+              >
+                Normalized table view populated directly from https://kusum.mahaurja.com/cm_dashboard_api/getDistrictWiseData.
+              </Typography>
+            </Box>
           </Box>
 
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ zIndex: 1 }}>
+          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ zIndex: 1 }}>
             <Button
               variant="contained"
               onClick={fetchData}
-              startIcon={<RefreshCw size={16} />}
+              startIcon={<RefreshCw size={14} />}
               sx={{
-                bgcolor: 'rgba(255, 255, 255, 0.15)',
+                py: 0.7,
+                px: 1.75,
+                bgcolor: 'rgba(255, 255, 255, 0.14)',
                 color: '#ffffff',
-                fontWeight: 800,
-                borderRadius: 2.5,
+                fontWeight: 700,
+                fontSize: '0.75rem',
+                borderRadius: '10px',
                 textTransform: 'none',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.25)',
-                '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.25)' }
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                boxShadow: 'none',
+                '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.22)' }
               }}
             >
               Refresh Table
@@ -193,7 +188,7 @@ const KusumDistrictDataView = () => {
             PAGE BENEFICIARIES PAID
           </Typography>
           <Typography variant="h5" fontWeight={800} color="#0284c7">
-            {totalPaid.toLocaleString()}
+            {formatCount(totalPaid)}
           </Typography>
         </Paper>
 
@@ -202,7 +197,7 @@ const KusumDistrictDataView = () => {
             SELECTED BY SUPPLIERS
           </Typography>
           <Typography variant="h5" fontWeight={800} color="#7c3aed">
-            {totalSelected.toLocaleString()}
+            {formatCount(totalSelected)}
           </Typography>
         </Paper>
 
@@ -210,8 +205,8 @@ const KusumDistrictDataView = () => {
           <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', display: 'block', mb: 0.5 }}>
             ESTABLISHED PUMPS
           </Typography>
-          <Typography variant="h5" fontWeight={800} color="#16a34a">
-            {totalPumps.toLocaleString()}
+          <Typography variant="h5" fontWeight={800} color="#1e2e66">
+            {formatCount(totalPumps)}
           </Typography>
         </Paper>
       </Box>
@@ -250,7 +245,7 @@ const KusumDistrictDataView = () => {
           </form>
 
           <Typography variant="caption" color="text.secondary" fontWeight={600}>
-            Showing {data.length} of {totalCount} records
+            Showing {formatCount(data.length)} of {formatCount(totalCount)} records
           </Typography>
         </Box>
 
@@ -296,13 +291,13 @@ const KusumDistrictDataView = () => {
                       <Chip label={row.scheme_type} size="small" sx={{ fontWeight: 800, fontSize: '0.7rem', bgcolor: '#fef3c7', color: '#b45309' }} />
                     </TableCell>
                     <TableCell align="right" sx={{ fontWeight: 700, color: '#0284c7' }}>
-                      {Number(row.beneficiaries_paid).toLocaleString()}
+                      {formatCount(row.beneficiaries_paid)}
                     </TableCell>
                     <TableCell align="right" sx={{ fontWeight: 700, color: '#7c3aed' }}>
-                      {Number(row.beneficiaries_selected_by_suppliers).toLocaleString()}
+                      {formatCount(row.beneficiaries_selected_by_suppliers)}
                     </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 800, color: '#16a34a', fontSize: '0.95rem' }}>
-                      {Number(row.number_of_established_pumps).toLocaleString()}
+                    <TableCell align="right" sx={{ fontWeight: 800, color: '#1e2e66', fontSize: '0.95rem' }}>
+                      {formatCount(row.number_of_established_pumps)}
                     </TableCell>
                   </TableRow>
                 ))
@@ -322,6 +317,7 @@ const KusumDistrictDataView = () => {
             setRowsPerPage(parseInt(e.target.value, 10));
             setPage(0);
           }}
+          labelDisplayedRows={formatIndianPaginationRows}
         />
       </Paper>
     </Box>

@@ -64,18 +64,67 @@ class AuthenticationTests(TestCase):
             password='SecretPassword123'
         )
 
+    def _get_captcha_pair(self):
+        from django.core.signing import TimestampSigner
+        res = self.client.get('/api/accounts/captcha/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        captcha_id = res.data['captcha_id']
+        self.assertTrue(res.data['image'].startswith('data:image/svg+xml;base64,'))
+        unsigned = TimestampSigner(salt='meda-login-captcha').unsign(captcha_id)
+        _, code = unsigned.split(':', 1)
+        return captcha_id, code
+
     def test_login_with_username(self):
-        data = {'username': 'adminuser', 'password': 'SecretPassword123'}
+        captcha_id, code = self._get_captcha_pair()
+        data = {
+            'username': 'adminuser',
+            'password': 'SecretPassword123',
+            'captcha_id': captcha_id,
+            'captcha_code': code.lower(),
+        }
         response = self.client.post('/api/accounts/login/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.data)
 
     def test_login_with_email(self):
-        data = {'username': 'admin@meda.gov.in', 'password': 'SecretPassword123'}
+        captcha_id, code = self._get_captcha_pair()
+        data = {
+            'username': 'admin@meda.gov.in',
+            'password': 'SecretPassword123',
+            'captcha_id': captcha_id,
+            'captcha_code': code,
+        }
         response = self.client.post('/api/accounts/login/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.data)
         self.assertEqual(response.data['user']['username'], 'adminuser')
+
+    def test_login_rejects_invalid_and_replayed_captcha(self):
+        captcha_id, code = self._get_captcha_pair()
+        bad_res = self.client.post(
+            '/api/accounts/login/',
+            {
+                'username': 'adminuser',
+                'password': 'SecretPassword123',
+                'captcha_id': captcha_id,
+                'captcha_code': 'WRONG1',
+            },
+            format='json',
+        )
+        self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Even with the right code afterwards, replaying the consumed nonce must fail
+        replay_res = self.client.post(
+            '/api/accounts/login/',
+            {
+                'username': 'adminuser',
+                'password': 'SecretPassword123',
+                'captcha_id': captcha_id,
+                'captcha_code': code,
+            },
+            format='json',
+        )
+        self.assertEqual(replay_res.status_code, status.HTTP_400_BAD_REQUEST)
 
 
 class AccountOptimizationTests(TestCase):

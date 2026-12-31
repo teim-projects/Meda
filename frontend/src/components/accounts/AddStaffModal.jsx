@@ -319,7 +319,7 @@ const AddStaffModal = ({ isOpen, onClose, onStaffAdded, categories = [] }) => {
         }
 
         .modal-alert.error { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
-        .modal-alert.success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #059669; }
+        .modal-alert.success { background: #eef2fb; border: 1px solid #c7d3ef; color: #1e2e66; }
 
         .modal-form {
           display: flex;
@@ -364,8 +364,8 @@ const AddStaffModal = ({ isOpen, onClose, onStaffAdded, categories = [] }) => {
         }
 
         .input-field:focus {
-          border-color: #10b981;
-          box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.15);
+          border-color: #1e2e66;
+          box-shadow: 0 0 0 3.5px rgba(30, 46, 102, 0.15);
         }
 
         .select {
@@ -404,7 +404,7 @@ const AddStaffModal = ({ isOpen, onClose, onStaffAdded, categories = [] }) => {
         }
 
         .btn-primary {
-          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          background: linear-gradient(135deg, #1e2e66 0%, #31478f 100%);
           border: none;
           color: #ffffff;
           font-weight: 600;
@@ -412,12 +412,12 @@ const AddStaffModal = ({ isOpen, onClose, onStaffAdded, categories = [] }) => {
           border-radius: 10px;
           cursor: pointer;
           font-size: 0.88rem;
-          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+          box-shadow: 0 4px 12px rgba(30, 46, 102, 0.25);
           transition: all 0.2s ease;
         }
 
         .btn-primary:hover {
-          box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+          box-shadow: 0 6px 16px rgba(30, 46, 102, 0.35);
           transform: translateY(-1px);
         }
 

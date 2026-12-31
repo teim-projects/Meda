@@ -299,7 +299,7 @@ const EditStaffModal = ({ isOpen, onClose, onStaffUpdated, staff, categories = [
         }
 
         .modal-alert.error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-        .modal-alert.success { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .modal-alert.success { background: #eef2fb; color: #1e2e66; border: 1px solid #c7d3ef; }
 
         .modal-form {
           padding: 20px;

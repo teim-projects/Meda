@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, Wind, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
 import MaharashtraGisMap from './MaharashtraGisMap';
+import { formatCount, formatDecimal } from '../../utils/numberFormat';
 
 const PALETTE = [
-  '#1b6b4c', '#2d8a61', '#49a87d', '#0f766e', '#3b8272',
-  '#529985', '#6b9e78', '#3f8f6b', '#7db896', '#9bcbb0'
+  '#1e2e66', '#2563eb', '#40569b', '#3b82f6', '#60a5fa',
+  '#1e3a8a', '#0284c7', '#6366f1', '#93c5fd', '#c7d3ef'
 ];
 
 export const WindDashboard = () => {
@@ -214,7 +215,7 @@ export const WindDashboard = () => {
 
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {Number(totalProjects).toLocaleString()}
+            {formatCount(totalProjects)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             No. Of Projects
@@ -257,9 +258,9 @@ export const WindDashboard = () => {
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-600 flex items-center justify-between gap-3 mt-0.5">
-                    <span><strong>{activeBox.count}</strong> turbines</span>
-                    <span><strong>{Number(activeBox.capacity_mw).toFixed(1)}</strong> MW</span>
-                    <span className="text-emerald-700 font-semibold">{activeBox.percentage}%</span>
+                    <span><strong>{formatCount(activeBox.count)}</strong> turbines</span>
+                    <span><strong>{formatDecimal(activeBox.capacity_mw, 1)}</strong> MW</span>
+                    <span className="text-[#1e2e66] font-semibold">{activeBox.percentage}%</span>
                   </div>
                 </div>
               </div>
@@ -371,7 +372,7 @@ export const WindDashboard = () => {
               </h2>
               {hoveredTimeline && (
                 <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">
-                  Year {hoveredTimeline.year}: {hoveredTimeline.cumulative_mw.toLocaleString()} MW
+                  Year {hoveredTimeline.year}: {formatDecimal(hoveredTimeline.cumulative_mw, 2, true)} MW
                 </span>
               )}
             </div>
@@ -543,10 +544,10 @@ export const WindDashboard = () => {
                           onMouseEnter={() =>
                             setActivePieHover({
                               title: slice.district,
-                              mw: `${Number(slice.capacity_mw).toFixed(2)} MW`,
+                              mw: `${formatDecimal(slice.capacity_mw, 2)} MW`,
                               sub: slice.isOther 
                                 ? `${slice.percentage}% • Click to view next 10`
-                                : `${slice.percentage}% (${slice.count.toLocaleString()} turbines)`
+                                : `${slice.percentage}% (${formatCount(slice.count)} turbines)`
                             })
                           }
                           onMouseLeave={() => setActivePieHover(null)}
@@ -588,10 +589,10 @@ export const WindDashboard = () => {
                         onMouseEnter={() =>
                           setActivePieHover({
                             title: item.district,
-                            mw: `${Number(item.capacity_mw).toFixed(2)} MW`,
+                            mw: `${formatDecimal(item.capacity_mw, 2)} MW`,
                             sub: item.isOther 
                               ? `${item.percentage}% • Click to view next 10`
-                              : `${item.percentage}% (${item.count.toLocaleString()} turbines)`
+                              : `${item.percentage}% (${formatCount(item.count)} turbines)`
                           })
                         }
                         onMouseLeave={() => setActivePieHover(null)}
@@ -635,6 +636,7 @@ export const WindDashboard = () => {
         title="Maharashtra GIS Map — District-wise Wind Power Distribution"
         countLabel="turbines"
         mwDecimals={1}
+        colorScheme="windPastel"
       />
 
       <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">
@@ -645,7 +647,7 @@ export const WindDashboard = () => {
                 <Wind size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                Maharashtra Major Wind Power Corridors
+                Maharashtra Major Wind Power Districts
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-1">
@@ -655,7 +657,7 @@ export const WindDashboard = () => {
           <div className="flex items-center gap-3">
             <div className="bg-blue-50 text-blue-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
               <Zap size={14} />
-              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} MW Commissioned</span>
+              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} <strong>MW</strong> Commissioned</span>
             </div>
             <button
               onClick={loadData}
@@ -678,13 +680,13 @@ export const WindDashboard = () => {
               return (
                 <div key={hIdx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
                   <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    #{hIdx + 1} Leading Corridor
+                    #{hIdx + 1} Leading District
                   </div>
                   <div className="text-xl font-extrabold text-slate-900 mt-1 truncate">
                     {hub.district}
                   </div>
                   <div className="text-sm font-bold text-blue-700 mt-0.5">
-                    {Number(hub.capacity_mw).toFixed(2)} MW • {hub.count.toLocaleString()} Turbines ({hub.percentage}%)
+                    {formatDecimal(hub.capacity_mw, 2)} MW ({hub.percentage}%) • {formatCount(hub.count)} Turbines
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-1.5 mt-3">
                     <div

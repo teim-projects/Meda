@@ -23,6 +23,7 @@ import {
   Grid,
   Tooltip
 } from '@mui/material';
+import { formatCount } from '../../utils/numberFormat';
 import { 
   Database, 
   FileText, 
@@ -103,102 +104,93 @@ const MedaRawData = () => {
   return (
     <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
       
-      {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER */}
+      {/* 🌟 COMPACT EXECUTIVE HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 3, md: 3.5 },
-          mb: 3.5,
-          borderRadius: 4,
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)',
+          py: { xs: 1.5, sm: 1.75 },
+          px: { xs: 2, sm: 3 },
+          mb: 2.5,
+          borderRadius: '16px',
+          background: 'linear-gradient(125deg, #16224d 0%, #1e2e66 55%, #121b3d 100%)',
           color: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-          border: '1px solid rgba(16, 185, 129, 0.3)'
+          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+          border: '1px solid rgba(30, 46, 102, 0.35)'
         }}
       >
-        <Stack 
-          direction={{ xs: 'column', md: 'row' }} 
-          justifyContent="space-between" 
-          alignItems={{ xs: 'flex-start', md: 'center' }} 
-          spacing={2.5} 
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          justifyContent="space-between"
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          spacing={1.5}
           width="100%"
         >
-          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.2 }}>
-              <Box 
-                sx={{
-                  p: 1,
-                  borderRadius: 2,
-                  background: 'rgba(16, 185, 129, 0.25)',
-                  border: '1px solid rgba(16, 185, 129, 0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#34d399',
-                  boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)'
-                }}
-              >
-                <Database size={22} />
-              </Box>
-              <Chip 
-                icon={<Sparkles size={13} style={{ color: '#34d399' }} />}
-                label="MEDA RAW REPOSITORY" 
-                size="small" 
-                sx={{ 
-                  bgcolor: 'rgba(16, 185, 129, 0.2)', 
-                  color: '#34d399 !important', 
-                  border: '1px solid rgba(52, 211, 153, 0.4)',
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  letterSpacing: '0.5px'
-                }} 
-              />
-            </Stack>
-
-            <Typography 
-              variant="h4" 
-              fontWeight={800} 
-              sx={{ 
-                letterSpacing: '-0.5px', 
-                color: '#ffffff !important', 
-                mb: 0.8, 
-                fontSize: { xs: '1.35rem', sm: '1.65rem', md: '1.85rem' } 
+          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 2 }, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#c7d3ef',
+                flexShrink: 0
               }}
             >
-              Raw MEDA API Data Storage
-            </Typography>
-            <Typography 
-              variant="body2" 
-              sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}
-            >
-              Verbatim, un-modified raw JSON API payloads received directly from Mahadiscom MEDA REST API servers.
-            </Typography>
+              <Database size={16} />
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 800,
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                  color: '#ffffff !important',
+                  fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                  lineHeight: 1.35
+                }}
+              >
+                Raw MEDA API Data Storage
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}
+              >
+                Verbatim, un-modified raw JSON API payloads received directly from Mahadiscom MEDA REST API servers.
+              </Typography>
+            </Box>
           </Box>
 
-          <Stack 
-            direction="row" 
-            spacing={1.5} 
-            alignItems="center" 
+          <Stack
+            direction="row"
+            spacing={1.25}
+            alignItems="center"
             sx={{ zIndex: 1, ml: { md: 'auto' }, flexShrink: 0 }}
           >
             <Button
               variant="contained"
               onClick={fetchRawRecords}
               disabled={loading}
-              sx={{ 
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                boxShadow: '0 6px 20px rgba(16, 185, 129, 0.28)',
-                '&:hover': { background: 'linear-gradient(135deg, #059669 0%, #047857 100%)' },
-                py: 1.2,
-                px: 2.5,
-                borderRadius: 3,
-                fontWeight: 800,
-                fontSize: '0.85rem',
-                textTransform: 'none'
+              sx={{
+                bgcolor: 'rgba(255, 255, 255, 0.14)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.22)' },
+                py: 0.7,
+                px: 1.75,
+                borderRadius: '10px',
+                fontWeight: 700,
+                fontSize: '0.75rem',
+                textTransform: 'none',
+                boxShadow: 'none'
               }}
-              startIcon={<RefreshCw size={16} className={loading ? 'spin' : ''} />}
+              startIcon={<RefreshCw size={14} className={loading ? 'spin' : ''} />}
             >
               Refresh Repository
             </Button>
@@ -240,7 +232,7 @@ const MedaRawData = () => {
                 RAW PAYLOADS STORED
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
-                {totalCount} Payloads
+                {formatCount(totalCount)} Payloads
               </Typography>
             </Box>
           </Stack>
@@ -258,19 +250,19 @@ const MedaRawData = () => {
             boxShadow: '0 4px 18px rgba(0,0,0,0.03)',
             transition: 'all 0.25s ease',
             overflow: 'hidden',
-            '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 8px 25px rgba(16, 185, 129, 0.08)', borderColor: '#6ee7b7' }
+            '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 8px 25px rgba(30, 46, 102, 0.08)', borderColor: '#93a8df' }
           }}
         >
           <Stack direction="row" alignItems="center" spacing={2}>
-            <Box sx={{ width: 44, height: 44, borderRadius: 2.8, bgcolor: '#ecfdf5', border: '1px solid #d1fae5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Box sx={{ width: 44, height: 44, borderRadius: 2.8, bgcolor: '#eef2fb', border: '1px solid #c7d3ef', color: '#1e2e66', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <CheckCircle2 size={22} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="#64748b" fontWeight={800} sx={{ letterSpacing: '0.5px', fontSize: '0.68rem', display: 'block', mb: 0.2 }}>
                 PROCESSED ITEMS
               </Typography>
-              <Typography variant="h5" fontWeight={800} color="#059669" noWrap sx={{ fontSize: '1.25rem' }}>
-                {processedCount} Processed
+              <Typography variant="h5" fontWeight={800} color="#1e2e66" noWrap sx={{ fontSize: '1.25rem' }}>
+                {formatCount(processedCount)} Processed
               </Typography>
             </Box>
           </Stack>
@@ -300,7 +292,7 @@ const MedaRawData = () => {
                 PARSED JSON RECORDS
               </Typography>
               <Typography variant="h5" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '1.25rem' }}>
-                {totalParsedRecords.toLocaleString()} Records
+                {formatCount(totalParsedRecords)} Records
               </Typography>
             </Box>
           </Stack>
@@ -369,12 +361,12 @@ const MedaRawData = () => {
                   fontWeight: 800,
                   fontSize: '0.78rem',
                   bgcolor: apiSourceFilter === src
-                    ? (src === 'KUSUM' ? '#d97706' : (src === 'MEDA' ? '#059669' : '#0f172a'))
+                    ? (src === 'KUSUM' ? '#d97706' : (src === 'MEDA' ? '#1e2e66' : '#0f172a'))
                     : '#f1f5f9',
                   color: apiSourceFilter === src ? '#ffffff' : '#475569',
                   '&:hover': {
                     bgcolor: apiSourceFilter === src
-                      ? (src === 'KUSUM' ? '#b45309' : (src === 'MEDA' ? '#047857' : '#1e293b'))
+                      ? (src === 'KUSUM' ? '#b45309' : (src === 'MEDA' ? '#16224d' : '#1e293b'))
                       : '#e2e8f0'
                   }
                 }}
@@ -406,7 +398,7 @@ const MedaRawData = () => {
                 <TableRow>
                   <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                     <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
-                      <CircularProgress size={24} color="success" />
+                      <CircularProgress size={24} color="primary" />
                       <Typography variant="body2" color="text.secondary" fontWeight={600}>
                         Loading raw API payload records...
                       </Typography>
@@ -433,7 +425,7 @@ const MedaRawData = () => {
                     key={rec.id} 
                     sx={{ 
                       bgcolor: '#ffffff',
-                      '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.05)' }
+                      '&:hover': { bgcolor: 'rgba(30, 46, 102, 0.04)' }
                     }}
                   >
                     <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>#{rec.id}</TableCell>
@@ -444,9 +436,9 @@ const MedaRawData = () => {
                         sx={{
                           fontWeight: 800,
                           fontSize: '0.68rem',
-                          bgcolor: rec.api_source === 'KUSUM' ? '#fef3c7' : '#ecfdf5',
-                          color: rec.api_source === 'KUSUM' ? '#b45309' : '#047857',
-                          border: rec.api_source === 'KUSUM' ? '1px solid #fde68a' : '1px solid #a7f3d0'
+                          bgcolor: rec.api_source === 'KUSUM' ? '#fef3c7' : '#eef2fb',
+                          color: rec.api_source === 'KUSUM' ? '#b45309' : '#1e2e66',
+                          border: rec.api_source === 'KUSUM' ? '1px solid #fde68a' : '1px solid #c7d3ef'
                         }}
                       />
                     </TableCell>
@@ -458,7 +450,7 @@ const MedaRawData = () => {
                         <Chip 
                           label="Processed" 
                           size="small"
-                          sx={{ bgcolor: '#dcfce7', color: '#15803d', fontWeight: 800, fontSize: '0.72rem' }} 
+                          sx={{ bgcolor: '#eef2fb', color: '#1e2e66', fontWeight: 800, fontSize: '0.72rem' }} 
                         />
                       ) : (
                         <Chip 
@@ -481,7 +473,7 @@ const MedaRawData = () => {
                           fontSize: '0.75rem',
                           borderColor: '#cbd5e1',
                           color: '#0f172a',
-                          '&:hover': { bgcolor: '#f1f5f9', borderColor: '#10b981' }
+                          '&:hover': { bgcolor: '#f1f5f9', borderColor: '#1e2e66' }
                         }}
                       >
                         View JSON
@@ -520,7 +512,7 @@ const MedaRawData = () => {
       >
         <DialogTitle sx={{ fontWeight: 800, bgcolor: '#0f172a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 2.5 }}>
           <Stack direction="row" alignItems="center" spacing={1.5}>
-            <Box sx={{ p: 0.8, borderRadius: 1.5, bgcolor: 'rgba(16, 185, 129, 0.2)', color: '#34d399', display: 'flex' }}>
+            <Box sx={{ p: 0.8, borderRadius: 1.5, bgcolor: 'rgba(59, 130, 246, 0.2)', color: '#93c5fd', display: 'flex' }}>
               <Code2 size={20} />
             </Box>
             <Box>
@@ -536,9 +528,9 @@ const MedaRawData = () => {
           <Button
             size="small"
             onClick={handleCopyJson}
-            startIcon={copied ? <Check size={14} color="#34d399" /> : <Copy size={14} />}
+            startIcon={copied ? <Check size={14} color="#93c5fd" /> : <Copy size={14} />}
             sx={{ 
-              color: copied ? '#34d399' : '#e2e8f0', 
+              color: copied ? '#93c5fd' : '#e2e8f0', 
               border: '1px solid rgba(255,255,255,0.2)',
               textTransform: 'none',
               borderRadius: 2,
@@ -556,7 +548,7 @@ const MedaRawData = () => {
               p: 3,
               m: 0,
               bgcolor: '#0f172a',
-              color: '#34d399',
+              color: '#93c5fd',
               fontSize: '0.85rem',
               fontFamily: 'Consolas, Monaco, "Andale Mono", monospace',
               maxHeight: 480,
@@ -572,7 +564,7 @@ const MedaRawData = () => {
           <Button 
             onClick={() => setModalOpen(false)} 
             variant="contained"
-            sx={{ bgcolor: '#10b981', '&:hover': { bgcolor: '#059669' }, textTransform: 'none', borderRadius: 2, fontWeight: 700 }}
+            sx={{ bgcolor: '#1e2e66', '&:hover': { bgcolor: '#31478f' }, textTransform: 'none', borderRadius: 2, fontWeight: 700 }}
           >
             Close Terminal
           </Button>

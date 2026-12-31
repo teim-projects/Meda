@@ -2,15 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, Flame, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
 import MaharashtraGisMap from './MaharashtraGisMap';
+import { formatCount, formatDecimal } from '../../utils/numberFormat';
 
 const PALETTE = [
-  '#2563eb', '#1e3a8a', '#ea580c', '#4f46e5', '#059669',
-  '#7c3aed', '#0d9488', '#e11d48', '#d97706', '#0891b2',
-  '#16a34a', '#c2410c', '#9333ea', '#3b82f6', '#475569',
-  '#0284c7', '#15803d', '#b45309', '#6d28d9', '#be185d',
-  '#047857', '#0369a1', '#a16207', '#4338ca', '#9f1239',
-  '#0f766e', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
-  '#166534', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
+  '#1e2e66', '#2563eb', '#40569b', '#3b82f6', '#60a5fa',
+  '#1e3a8a', '#0284c7', '#6366f1', '#93c5fd', '#c7d3ef'
 ];
 
 export const BiomassDashboard = () => {
@@ -206,7 +202,7 @@ export const BiomassDashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[760px]">
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {Number(totalCapacityMw).toFixed(2)}
+            {formatDecimal(totalCapacityMw, 2)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             Total Installed Capacity (MW)
@@ -215,7 +211,7 @@ export const BiomassDashboard = () => {
 
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {totalProjects}
+            {formatCount(totalProjects)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             No. Of Projects
@@ -258,9 +254,9 @@ export const BiomassDashboard = () => {
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-600 flex items-center justify-between gap-3 mt-0.5">
-                    <span><strong>{activeBox.count}</strong> projects</span>
-                    <span><strong>{Number(activeBox.capacity_mw).toFixed(2)}</strong> MW</span>
-                    <span className="text-emerald-700 font-semibold">{activeBox.percentage}%</span>
+                    <span><strong>{formatCount(activeBox.count)}</strong> projects</span>
+                    <span><strong>{formatDecimal(activeBox.capacity_mw, 2)}</strong> MW</span>
+                    <span className="text-[#1e2e66] font-semibold">{activeBox.percentage}%</span>
                   </div>
                 </div>
               </div>
@@ -269,7 +265,7 @@ export const BiomassDashboard = () => {
             {-- Plot area --}
             {districts.length === 0 ? (
               <div className="py-16 text-center flex flex-col items-center justify-center bg-slate-50/60 rounded-xl border border-dashed border-slate-200 my-2">
-                <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
+                <div className="w-10 h-10 rounded-full bg-[#eef2fb] text-[#1e2e66] flex items-center justify-center mb-2.5">
                   <BarChart2 size={20} />
                 </div>
                 <div className="text-sm font-bold text-slate-800">No Biomass Data Uploaded Yet</div>
@@ -397,8 +393,8 @@ export const BiomassDashboard = () => {
 
                   <defs>
                     <linearGradient id="biomassGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor="#1e2e66" stopOpacity="0.25" />
+                      <stop offset="100%" stopColor="#1e2e66" stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
                   <path d={timelineAreaD} fill="url(#biomassGrad)" />
@@ -413,7 +409,7 @@ export const BiomassDashboard = () => {
                           cx={x}
                           cy={y}
                           r={isHover ? '5' : '3'}
-                          fill={isHover ? '#10b981' : '#0e294b'}
+                          fill={isHover ? '#1e2e66' : '#0e294b'}
                           stroke="#ffffff"
                           strokeWidth="1.5"
                           className="cursor-pointer transition-all"
@@ -546,10 +542,10 @@ export const BiomassDashboard = () => {
                           onMouseEnter={() =>
                             setActivePieHover({
                               title: slice.district,
-                              mw: `${Number(slice.capacity_mw).toFixed(2)} MW`,
+                              mw: `${formatDecimal(slice.capacity_mw, 2)} MW`,
                               sub: slice.isOther 
                                 ? `${slice.percentage}% • Click to view next 10`
-                                : `${slice.percentage}% (${slice.count} projects)`
+                                : `${slice.percentage}% (${formatCount(slice.count)} projects)`
                             })
                           }
                           onMouseLeave={() => setActivePieHover(null)}
@@ -593,10 +589,10 @@ export const BiomassDashboard = () => {
                         onMouseEnter={() =>
                           setActivePieHover({
                             title: item.district,
-                            mw: `${Number(item.capacity_mw).toFixed(2)} MW`,
+                            mw: `${formatDecimal(item.capacity_mw, 2)} MW`,
                             sub: item.isOther 
                               ? `${item.percentage}% • Click to view next 10`
-                              : `${item.percentage}% (${item.count} projects)`
+                              : `${item.percentage}% (${formatCount(item.count)} projects)`
                           })
                         }
                         onMouseLeave={() => setActivePieHover(null)}
@@ -641,6 +637,7 @@ export const BiomassDashboard = () => {
         onSelectDistrict={(d) => setInspectedDistrict(d)}
         title="Maharashtra GIS Map — District-wise Biomass Power Distribution"
         mwDecimals={2}
+        colorScheme="biomass"
       />
 
       {/* 3. AESTHETIC BOTTOM GRAPH: REGIONAL BIOMASS HUBS */}
@@ -648,7 +645,7 @@ export const BiomassDashboard = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-emerald-50 text-emerald-700 rounded-lg">
+              <div className="p-1.5 bg-[#eef2fb] text-[#1e2e66] rounded-lg">
                 <Flame size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
@@ -660,9 +657,9 @@ export const BiomassDashboard = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+            <div className="bg-[#eef2fb] text-[#1e2e66] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
               <Zap size={14} />
-              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} MW Commissioned</span>
+              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} <strong>MW</strong> Commissioned</span>
             </div>
             <button
               onClick={loadData}
@@ -679,7 +676,7 @@ export const BiomassDashboard = () => {
         {districts.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
             {districts.slice(0, 3).map((hub, hIdx) => {
-              const colors = ['blue', 'emerald', 'amber'];
+              const colors = ['blue', 'indigo', 'amber'];
               const theme = colors[hIdx % colors.length];
               const maxCap = Number(districts[0]?.capacity_mw) || 1;
               const pctWidth = Math.min(Math.round(((Number(hub.capacity_mw) || 0) / maxCap) * 100), 100);
@@ -693,7 +690,7 @@ export const BiomassDashboard = () => {
                     {hub.district}
                   </div>
                   <div className="text-sm font-bold text-blue-700 mt-0.5">
-                    {Number(hub.capacity_mw).toFixed(2)} MW • {hub.count} Projects ({hub.percentage}%)
+                    {formatDecimal(hub.capacity_mw, 2)} MW ({hub.percentage}%) • {formatCount(hub.count)} Projects
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-1.5 mt-3">
                     <div

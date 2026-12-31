@@ -3,8 +3,18 @@ from rest_framework import generics, status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken  # ← Make sure this import works
+from .captcha import generate_captcha_challenge
 from .models import Category, Staff
 from .serializers import LoginSerializer, UserSerializer, CategorySerializer, StaffSerializer
+
+
+class CaptchaView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        challenge = generate_captcha_challenge()
+        return Response(challenge, status=status.HTTP_200_OK)
+
 
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]

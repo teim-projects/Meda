@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken  # ← Make sure this import works
+from .captcha import verify_captcha_response
 from .models import Category, Staff
 
 
@@ -14,8 +15,17 @@ class UserSerializer(serializers.ModelSerializer):
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField(required=True)
     password = serializers.CharField(write_only=True, required=True)
+    captcha_id = serializers.CharField(write_only=True, required=True, allow_blank=False)
+    captcha_code = serializers.CharField(write_only=True, required=True, allow_blank=False)
 
     def validate(self, data):
+        captcha_ok, captcha_err = verify_captcha_response(
+            data.get('captcha_id'),
+            data.get('captcha_code'),
+        )
+        if not captcha_ok:
+            raise serializers.ValidationError({'captcha_code': [captcha_err]})
+
         username_or_email = data.get('username')
         password = data.get('password')
 

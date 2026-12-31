@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, Trash2, Zap, Award, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
 import MaharashtraGisMap from './MaharashtraGisMap';
+import { formatCount, formatDecimal } from '../../utils/numberFormat';
 
 const PALETTE = [
-  '#2563eb', '#1e3a8a', '#ea580c', '#4f46e5', '#059669',
-  '#7c3aed', '#0d9488', '#e11d48', '#d97706', '#0891b2',
-  '#16a34a', '#c2410c', '#9333ea', '#3b82f6', '#475569',
-  '#0284c7', '#15803d', '#b45309', '#6d28d9', '#be185d',
-  '#047857', '#0369a1', '#a16207', '#4338ca', '#9f1239',
-  '#0f766e', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
-  '#166534', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
+  '#2563eb', '#1e2e66', '#ea580c', '#4f46e5', '#0284c7',
+  '#7c3aed', '#40569b', '#e11d48', '#d97706', '#0891b2',
+  '#6366f1', '#c2410c', '#9333ea', '#3b82f6', '#475569',
+  '#0284c7', '#1d4ed8', '#b45309', '#6d28d9', '#be185d',
+  '#1e3a8a', '#0369a1', '#a16207', '#4338ca', '#9f1239',
+  '#312e81', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
+  '#1e40af', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
 ];
 
 export const MswDashboard = () => {
@@ -206,7 +207,7 @@ export const MswDashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[760px]">
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {Number(totalCapacityMw).toFixed(2).replace(/\.00$/, '')}
+            {formatDecimal(totalCapacityMw, 2, true)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             Total Installed Capacity (MW)
@@ -215,7 +216,7 @@ export const MswDashboard = () => {
 
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {totalProjects}
+            {formatCount(totalProjects)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             No. Of Projects
@@ -260,7 +261,7 @@ export const MswDashboard = () => {
                   <div className="text-[11px] text-slate-600 flex items-center justify-between gap-3 mt-0.5">
                     <span><strong>{activeBox.count}</strong> projects</span>
                     <span><strong>{Number(activeBox.capacity_mw).toFixed(2)}</strong> MW</span>
-                    <span className="text-emerald-700 font-semibold">{activeBox.percentage}%</span>
+                    <span className="text-[#1e2e66] font-semibold">{activeBox.percentage}%</span>
                   </div>
                 </div>
               </div>
@@ -548,10 +549,10 @@ export const MswDashboard = () => {
                           onMouseEnter={() =>
                             setActivePieHover({
                               title: slice.district,
-                              mw: `${Number(slice.capacity_mw).toFixed(2)} MW`,
+                              mw: `${formatDecimal(slice.capacity_mw, 2)} MW`,
                               sub: slice.isOther 
                                 ? `${slice.percentage}% • Click to view next 10`
-                                : `${slice.percentage}% (${slice.count} projects)`
+                                : `${slice.percentage}% (${formatCount(slice.count)} projects)`
                             })
                           }
                           onMouseLeave={() => setActivePieHover(null)}
@@ -595,10 +596,10 @@ export const MswDashboard = () => {
                         onMouseEnter={() =>
                           setActivePieHover({
                             title: item.district,
-                            mw: `${Number(item.capacity_mw).toFixed(2)} MW`,
+                            mw: `${formatDecimal(item.capacity_mw, 2)} MW`,
                             sub: item.isOther 
                               ? `${item.percentage}% • Click to view next 10`
-                              : `${item.percentage}% (${item.count} projects)`
+                              : `${item.percentage}% (${formatCount(item.count)} projects)`
                           })
                         }
                         onMouseLeave={() => setActivePieHover(null)}
@@ -664,7 +665,7 @@ export const MswDashboard = () => {
           <div className="flex items-center gap-3">
             <div className="bg-blue-50 text-blue-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
               <Zap size={14} />
-              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} MW Commissioned</span>
+              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} <strong>MW</strong> Commissioned</span>
             </div>
             <button
               onClick={loadData}
@@ -693,7 +694,7 @@ export const MswDashboard = () => {
                     {hub.district}
                   </div>
                   <div className="text-sm font-bold text-blue-700 mt-0.5">
-                    {Number(hub.capacity_mw).toFixed(2)} MW • {hub.count} Projects ({hub.percentage}%)
+                    {formatDecimal(hub.capacity_mw, 2)} MW ({hub.percentage}%) • {formatCount(hub.count)} Projects
                   </div>
                   <div className="w-full bg-slate-200 rounded-full h-1.5 mt-3">
                     <div

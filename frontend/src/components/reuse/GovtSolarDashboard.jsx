@@ -2,16 +2,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import { RefreshCw, Building, Zap, Award, Layers, ChevronRight, BarChart2 } from 'lucide-react';
 import { energyApi } from '../../services/energyApi';
 import MaharashtraGisMap from './MaharashtraGisMap';
+import { formatCount, formatDecimal } from '../../utils/numberFormat';
 
 // Harmonious, distinct executive palette
 const PALETTE = [
-  '#2563eb', '#1e3a8a', '#ea580c', '#4f46e5', '#059669',
-  '#7c3aed', '#0d9488', '#e11d48', '#d97706', '#0891b2',
-  '#16a34a', '#c2410c', '#9333ea', '#3b82f6', '#475569',
-  '#0284c7', '#15803d', '#b45309', '#6d28d9', '#be185d',
-  '#047857', '#0369a1', '#a16207', '#4338ca', '#9f1239',
-  '#0f766e', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
-  '#166534', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
+  '#2563eb', '#1e2e66', '#ea580c', '#4f46e5', '#0284c7',
+  '#7c3aed', '#40569b', '#e11d48', '#d97706', '#0891b2',
+  '#6366f1', '#c2410c', '#9333ea', '#3b82f6', '#475569',
+  '#0284c7', '#1d4ed8', '#b45309', '#6d28d9', '#be185d',
+  '#1e3a8a', '#0369a1', '#a16207', '#4338ca', '#9f1239',
+  '#312e81', '#1d4ed8', '#c05621', '#5b21b6', '#831843',
+  '#1e40af', '#075985', '#92400e', '#3730a3', '#881337', '#334155'
 ];
 
 export const GovtSolarDashboard = () => {
@@ -204,7 +205,7 @@ export const GovtSolarDashboard = () => {
         {-- KPI Card 1: Total Installed Capacity --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {Number(totalCapacityMw || 0).toFixed(2).replace(/\.00$/, '')}
+            {formatDecimal(totalCapacityMw, 2, true)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             Total Installed Capacity in MW
@@ -214,7 +215,7 @@ export const GovtSolarDashboard = () => {
         {-- KPI Card 2: Total No. Of Projects (Database rows count) --}
         <div className="bg-[#0b1b3d] rounded-xl p-5 text-white shadow-sm flex flex-col justify-between min-h-[105px] border border-slate-900/80">
           <div className="text-3xl lg:text-4xl font-bold tracking-tight text-white leading-none">
-            {Number(totalProjects || 0).toLocaleString()}
+            {formatCount(totalProjects)}
           </div>
           <div className="text-[13px] font-medium text-slate-200 mt-2">
             No. Of Projects
@@ -255,9 +256,9 @@ export const GovtSolarDashboard = () => {
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-600 flex items-center justify-between gap-3 mt-0.5">
-                  <span><strong>{activeBox.count.toLocaleString()}</strong> projects</span>
-                  <span><strong>{Number(activeBox.capacity_mw).toFixed(2)}</strong> MW</span>
-                  <span className="text-emerald-700 font-semibold">{activeBox.percentage}%</span>
+                  <span><strong>{formatCount(activeBox.count)}</strong> projects</span>
+                  <span><strong>{formatDecimal(activeBox.capacity_mw, 2)}</strong> MW</span>
+                  <span className="text-[#1e2e66] font-semibold">{activeBox.percentage}%</span>
                 </div>
               </div>
             </div>
@@ -476,10 +477,10 @@ export const GovtSolarDashboard = () => {
                               title: slice.district,
                               count: (slice.isOther || slice.isOthers)
                                 ? `${slice.percentage}%`
-                                : `${slice.count.toLocaleString()} bldgs`,
+                                : `${formatCount(slice.count)} bldgs`,
                               mw: (slice.isOther || slice.isOthers)
                                 ? `Click to view next 10`
-                                : `${slice.percentage}% (${Number(slice.capacity_mw).toFixed(2)} MW)`
+                                : `${slice.percentage}% (${formatDecimal(slice.capacity_mw, 2)} MW)`
                             })
                           }
                           onMouseLeave={() => setActivePieHover(null)}
@@ -523,10 +524,10 @@ export const GovtSolarDashboard = () => {
                             title: item.district,
                             count: (item.isOther || item.isOthers)
                               ? `${item.percentage}%`
-                              : `${item.count.toLocaleString()} bldgs`,
+                              : `${formatCount(item.count)} bldgs`,
                             mw: (item.isOther || item.isOthers)
                               ? `Click to view next 10`
-                              : `${item.percentage}% (${Number(item.capacity_mw).toFixed(2)} MW)`
+                              : `${item.percentage}% (${formatDecimal(item.capacity_mw, 2)} MW)`
                           })
                         }
                         onMouseLeave={() => setActivePieHover(null)}
@@ -574,113 +575,74 @@ export const GovtSolarDashboard = () => {
         mwDecimals={2}
       />
 
+      {/* TOP 3 GOVERNMENT BUILDING SOLAR DISTRICTS */}
       <div className="bg-white rounded-2xl border border-slate-700/80 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-blue-50 text-blue-700 rounded-lg">
-                <Layers size={18} />
+                <Building size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                Administrative Divisions Solarization Distribution
+                Government Building Solar Top Districts
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Commissioned capacity and government building count breakdown across administrative divisions
+              Leading solarized government building districts computed dynamically from database records
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <div className="bg-blue-50 text-blue-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-              <Building size={14} />
-              <span>{divisions.length} Divisions • {districts.length} Districts</span>
-            </div>
-            <div className="bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
               <Zap size={14} />
-              <span>100% State Coverage</span>
+              <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} <strong>MW</strong> Commissioned</span>
             </div>
+            <button
+              onClick={loadData}
+              disabled={loading}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"
+              title="Refresh Government Building Solar Data from Database"
+            >
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+              <span>Sync</span>
+            </button>
           </div>
         </div>
 
-        {divisions.length === 0 ? (
-          <div className="py-10 text-center text-slate-400 text-xs italic">
-            No division breakdown available yet. Upload Government Building Solarization template to populate division cards.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
-            {divisions.map((div, idx) => {
-              const maxDivMw = Math.max(...divisions.map(d => Number(d.capacity_mw) || 0), 1);
-              const progressPct = Math.min(((Number(div.capacity_mw) || 0) / maxDivMw) * 100, 100);
+        {districts.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+            {districts.slice(0, 3).map((hub, hIdx) => {
+              const maxCount = Math.max(Number(districts[0]?.count) || 0, 1);
+              const pctWidth = Math.min(Math.round(((Number(hub.count) || 0) / maxCount) * 100), 100);
+              const mwSharePct = totalCapacityMw > 0
+                ? ((Number(hub.capacity_mw) || 0) / totalCapacityMw * 100).toFixed(2)
+                : '0.00';
 
               return (
-                <div
-                  key={idx}
-                  className="bg-slate-50/80 hover:bg-white border border-slate-200/80 hover:border-blue-400 rounded-xl p-4 transition-all duration-200 hover:shadow-md group flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="font-bold text-sm text-slate-900 truncate">
-                        {div.division}
-                      </span>
-                      <span className="text-[11px] font-extrabold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded-full">
-                        {div.percentage}%
-                      </span>
-                    </div>
-
-                    <div className="flex items-baseline justify-between mt-1">
-                      <span className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                        {Number(div.capacity_mw).toFixed(2)}
-                        <span className="text-xs font-semibold text-slate-500 ml-1">MW</span>
-                      </span>
-                      <span className="text-xs font-medium text-slate-600">
-                        <strong>{div.count.toLocaleString()}</strong> bldgs
-                      </span>
-                    </div>
+                <div key={hIdx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    #{hIdx + 1} Leading District
                   </div>
-
-                  <div className="w-full bg-slate-200 rounded-full h-2 mt-4 overflow-hidden">
+                  <div className="text-xl font-extrabold text-slate-900 mt-1 truncate">
+                    {hub.district}
+                  </div>
+                  <div className="text-sm font-bold text-blue-700 mt-0.5">
+                    {formatDecimal(hub.capacity_mw, 2)} MW ({mwSharePct}%) • {formatCount(hub.count)} Projects
+                  </div>
+                  <div className="w-full bg-slate-200 rounded-full h-1.5 mt-3">
                     <div
-                      className="h-full rounded-full transition-all duration-500 group-hover:brightness-110"
-                      style={{
-                        width: `${progressPct}%`,
-                        backgroundColor: div.color || '#2563eb'
-                      }}
+                      className="bg-blue-600 h-1.5 rounded-full"
+                      style={{ width: `${pctWidth}%` }}
                     />
                   </div>
                 </div>
               );
             })}
           </div>
-        )}
-
-        <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 gap-3">
-          <div className="flex items-center gap-2">
-            <Award size={15} className="text-amber-500 shrink-0" />
-            <span>
-              {divisions.length > 0 ? (
-                <>
-                  Highest Solar Capacity: <strong className="text-slate-900">{divisions[0].division} Division ({Number(divisions[0].capacity_mw).toFixed(2)} MW, {divisions[0].percentage}%)</strong>
-                  {divisions[1] && (
-                    <> followed by <strong className="text-slate-900">{divisions[1].division} ({Number(divisions[1].capacity_mw).toFixed(2)} MW)</strong></>
-                  )}
-                  {divisions[2] && (
-                    <> & <strong className="text-slate-900">{divisions[2].division} ({Number(divisions[2].capacity_mw).toFixed(2)} MW)</strong></>
-                  )}.
-                </>
-              ) : (
-                <span>No division insight available yet.</span>
-              )}
-            </span>
+        ) : (
+          <div className="py-8 text-center text-slate-400 text-xs italic">
+            No district ranking data available. Upload Government Building Solarization records in Templates to view leading districts.
           </div>
-          <button
-            onClick={loadData}
-            disabled={loading}
-            className="flex items-center gap-1.5 text-blue-600 hover:text-blue-800 font-semibold cursor-pointer transition-colors"
-          >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-            <span>Sync Live Database</span>
-          </button>
-        </div>
-
+        )}
       </div>
 
     </div>

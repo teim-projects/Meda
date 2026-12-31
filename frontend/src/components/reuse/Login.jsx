@@ -26,10 +26,10 @@ import {
 const LoginStyles = () => (
   <style>{`
     .nx-root {
-      --accent:#f43f5e; --accent-2:#f97316; --accent-rgb:244,63,94;
-      font-family:"Space Grotesk","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      --accent:#1e2e66; --accent-2:#31478f; --accent-rgb:30,46,102;
+      font-family:"Noto Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
     }
-    .mono { font-family:"JetBrains Mono",ui-monospace,monospace; }
+    .mono { font-family:"Noto Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
     .preserve-3d { transform-style: preserve-3d; }
     .glass {
       background: linear-gradient(150deg, rgba(255,255,255,0.88), rgba(255,255,255,0.65) 45%, rgba(255,255,255,0.80));
@@ -38,7 +38,7 @@ const LoginStyles = () => (
       border: 1px solid rgba(255,255,255,0.9);
       box-shadow: 0 12px 40px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,1);
     }
-    @keyframes livePulse { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)} 70%{box-shadow:0 0 0 9px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
+    @keyframes livePulse { 0%{box-shadow:0 0 0 0 rgba(30,46,102,.6)} 70%{box-shadow:0 0 0 9px rgba(30,46,102,0)} 100%{box-shadow:0 0 0 0 rgba(30,46,102,0)} }
     .live-dot { animation:livePulse 2s infinite; }
     @keyframes scanLine { 0%{transform:translateY(-100%);opacity:0} 15%{opacity:.9} 85%{opacity:.9} 100%{transform:translateY(1200%);opacity:0} }
     .scan-line { animation:scanLine 7s linear infinite; }
@@ -48,7 +48,7 @@ const LoginStyles = () => (
     @keyframes borderSweep { to{transform:rotate(360deg)} }
     .sweep-border {
       position:absolute; inset:-140%;
-      background:conic-gradient(from 0deg, transparent 0deg, rgba(var(--accent-rgb),0.9) 40deg, transparent 110deg, transparent 250deg, rgba(16,185,129,0.7) 300deg, transparent 340deg);
+      background:conic-gradient(from 0deg, transparent 0deg, rgba(var(--accent-rgb),0.9) 40deg, transparent 110deg, transparent 250deg, rgba(59,130,246,0.7) 300deg, transparent 340deg);
       animation:borderSweep 7s linear infinite;
       pointer-events: none;
     }
@@ -66,6 +66,24 @@ const LoginStyles = () => (
       pointer-events: auto;
     }
 
+    /* Remove browser autofill blue/yellow tint inside login inputs */
+    .nx-root input:-webkit-autofill,
+    .nx-root input:-webkit-autofill:hover,
+    .nx-root input:-webkit-autofill:focus,
+    .nx-root input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+      box-shadow: 0 0 0 1000px #ffffff inset !important;
+      -webkit-text-fill-color: #0f172a !important;
+      caret-color: #0f172a !important;
+      background-color: #ffffff !important;
+      transition: background-color 999999s ease-in-out 0s;
+    }
+    .nx-root input:autofill {
+      box-shadow: 0 0 0 1000px #ffffff inset !important;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+
     @media (prefers-reduced-motion: reduce) { .nx-root * { animation-duration:.001ms !important; animation-iteration-count:1 !important; } }
   `}</style>
 );
@@ -79,12 +97,12 @@ const ENERGY_TYPES = [
   { key: "solar", label: "Solar Projects", hi: "सौर ऊर्जा", accent: "#f59e0b", accent2: "#ea580c", rgb: "245, 158, 11" },
   { key: "wind", label: "Wind Energy", hi: "पवन ऊर्जा", accent: "#0ea5e9", accent2: "#3b82f6", rgb: "14, 165, 233" },
   { key: "hybrid", label: "Hybrid Projects", hi: "हाइब्रिड ऊर्जा", accent: "#8b5cf6", accent2: "#6366f1", rgb: "139, 92, 246" },
-  { key: "biomass", label: "Biomass/Biogas", hi: "जैव ऊर्जा", accent: "#10b981", accent2: "#22c55e", rgb: "16, 185, 129" },
+  { key: "biomass", label: "Biomass/Biogas", hi: "जैव ऊर्जा", accent: "#1e2e66", accent2: "#3b82f6", rgb: "30, 46, 102" },
   { key: "waste", label: "Waste-to-Energy", hi: "अपशिष्ट ऊर्जा", accent: "#f43f5e", accent2: "#f97316", rgb: "244, 63, 94" },
-  { key: "hydrogen", label: "Green Hydrogen", hi: "हरित हाइड्रोजन", accent: "#06b6d4", accent2: "#2dd4bf", rgb: "6, 182, 212" },
+  { key: "hydrogen", label: "Green Hydrogen", hi: "हरित हाइड्रोजन", accent: "#0284c7", accent2: "#38bdf8", rgb: "2, 132, 199" },
   { key: "bess", label: "BESS", hi: "बैटरी स्टोरेज", accent: "#6366f1", accent2: "#3b82f6", rgb: "99, 102, 241" },
   { key: "psp", label: "Pumped Storage", hi: "पंप भण्डारण", accent: "#0284c7", accent2: "#0369a1", rgb: "2, 132, 199" },
-  { key: "ev", label: "EV Charging", hi: "ईवी चार्जिंग", accent: "#14b8a6", accent2: "#10b981", rgb: "20, 184, 166" },
+  { key: "ev", label: "EV Charging", hi: "ईवी चार्जिंग", accent: "#1e2e66", accent2: "#2563eb", rgb: "30, 46, 102" },
 ];
 
 const TICKER_ITEMS = [
@@ -137,7 +155,7 @@ function BrandBar() {
   return (
     <header className="relative z-30 w-full bg-white shadow-md border-t-4 border-[#362029]">
       <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between px-3 py-2 sm:px-6 md:px-8">
-        
+
         {/* Left Section: Satyameva Jayate Emblem */}
         <div className="flex items-center gap-3 sm:gap-5">
           <img
@@ -194,28 +212,28 @@ function Ticker({ active }) {
 /* ---------------------------------------------------------------
    LEFT HUD
 ----------------------------------------------------------------*/
-const MINT_CARD_GRADIENT = "linear-gradient(135deg, #eef7f0 0%, #d5ebd9 50%, #bfe2c5 100%)";
+const MINT_CARD_GRADIENT = "linear-gradient(135deg, #f4f7fc 0%, #e6edf9 50%, #d4e0f5 100%)";
 
-const CATEGORY_CAPACITY_BLOCK = { 
-  id: "category-capacity", 
-  val: "33,292.29", 
-  unit: "MW", 
-  title: "Total Capacity", 
-  icon: Zap, 
-  iconColor: "#0284c7", 
+const CATEGORY_CAPACITY_BLOCK = {
+  id: "category-capacity",
+  val: "33,292.29",
+  unit: "MW",
+  title: "Total Capacity",
+  icon: Zap,
+  iconColor: "#0284c7",
   iconBg: "rgba(2, 132, 199, 0.2)",
   iconBorder: "rgba(2, 132, 199, 0.4)",
   bgGradient: "linear-gradient(to right, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%)"
 };
 
 const ENERGY_CAPACITY_BLOCKS = [
-  { 
-    id: "solar", 
-    val: "20,477.42", 
-    unit: "MW", 
-    title: "Solar Power Projects", 
-    icon: Sun, 
-    iconColor: "#d97706", 
+  {
+    id: "solar",
+    val: "20,477.42",
+    unit: "MW",
+    title: "Solar Power Projects",
+    icon: Sun,
+    iconColor: "#d97706",
     iconBg: "rgba(245, 158, 11, 0.18)",
     iconBorder: "rgba(245, 158, 11, 0.35)",
     colSpan: "sm:col-span-2",
@@ -236,65 +254,65 @@ const ENERGY_CAPACITY_BLOCKS = [
       },
     ],
   },
-  { 
-    id: "wind", 
-    val: "6,371.81", 
-    unit: "MW", 
-    title: "Wind Power Projects", 
-    icon: Wind, 
-    iconColor: "#0284c7", 
+  {
+    id: "wind",
+    val: "6,371.81",
+    unit: "MW",
+    title: "Wind Power Projects",
+    icon: Wind,
+    iconColor: "#0284c7",
     iconBg: "rgba(2, 132, 199, 0.18)",
     iconBorder: "rgba(2, 132, 199, 0.35)"
   },
-  { 
-    id: "bagasse", 
-    val: "2,732.80", 
-    unit: "MW", 
-    title: "Bagasse Based Co-gen Power", 
-    icon: Sprout, 
-    iconColor: "#16a34a", 
-    iconBg: "rgba(22, 163, 74, 0.18)",
-    iconBorder: "rgba(22, 163, 74, 0.35)"
+  {
+    id: "bagasse",
+    val: "2,732.80",
+    unit: "MW",
+    title: "Bagasse Based Co-gen Power",
+    icon: Sprout,
+    iconColor: "#1e2e66",
+    iconBg: "rgba(30, 46, 102, 0.16)",
+    iconBorder: "rgba(30, 46, 102, 0.32)"
   },
-  { 
-    id: "small-hydro", 
-    val: "374.08", 
-    unit: "MW", 
-    title: "Small Hydro Power Projects", 
-    icon: Droplets, 
-    iconColor: "#0ea5e9", 
+  {
+    id: "small-hydro",
+    val: "374.08",
+    unit: "MW",
+    title: "Small Hydro Power Projects",
+    icon: Droplets,
+    iconColor: "#0ea5e9",
     iconBg: "rgba(14, 165, 233, 0.18)",
     iconBorder: "rgba(14, 165, 233, 0.35)"
   },
-  { 
-    id: "large-hydro", 
-    val: "3061", 
-    unit: "MW", 
-    title: "Large Hydro Power Projects", 
-    icon: Waves, 
-    iconColor: "#2563eb", 
+  {
+    id: "large-hydro",
+    val: "3,061",
+    unit: "MW",
+    title: "Large Hydro Power Projects",
+    icon: Waves,
+    iconColor: "#2563eb",
     iconBg: "rgba(37, 99, 235, 0.18)",
     iconBorder: "rgba(37, 99, 235, 0.35)"
   },
-  { 
-    id: "biomass", 
-    val: "215.00", 
-    unit: "MW", 
-    title: "Biomass Based Power Projects", 
-    icon: Flame, 
-    iconColor: "#ea580c", 
+  {
+    id: "biomass",
+    val: "215.00",
+    unit: "MW",
+    title: "Biomass Based Power Projects",
+    icon: Flame,
+    iconColor: "#ea580c",
     iconBg: "rgba(234, 88, 12, 0.18)",
     iconBorder: "rgba(234, 88, 12, 0.35)"
   },
-  { 
-    id: "solid-waste", 
-    val: "59.79", 
-    unit: "MW", 
-    title: "Municipal Solid Waste Projects", 
-    icon: Recycle, 
-    iconColor: "#059669", 
-    iconBg: "rgba(5, 150, 105, 0.18)",
-    iconBorder: "rgba(5, 150, 105, 0.35)"
+  {
+    id: "solid-waste",
+    val: "59.79",
+    unit: "MW",
+    title: "Municipal Solid Waste Projects",
+    icon: Recycle,
+    iconColor: "#4f46e5",
+    iconBg: "rgba(79, 70, 229, 0.16)",
+    iconBorder: "rgba(79, 70, 229, 0.32)"
   },
 ];
 
@@ -325,12 +343,12 @@ function EnergyCard({ block, index }) {
             )}
           </div>
           {Icon && (
-            <div 
+            <div
               className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-lg shadow-2xs border transition-transform duration-200 group-hover:scale-110 shrink-0"
-              style={{ 
+              style={{
                 background: block.iconBg || 'rgba(255, 255, 255, 0.75)',
                 borderColor: block.iconBorder || 'rgba(255, 255, 255, 0.9)',
-                color: block.iconColor || '#059669'
+                color: block.iconColor || '#1e2e66'
               }}
             >
               <Icon size={14} className="sm:size-[15px]" strokeWidth={2.4} />
@@ -381,9 +399,11 @@ function LiveHud({ active }) {
   return (
     <div className="relative z-20 w-full max-w-[860px]">
       <div className="pop-in" style={{ animationDelay: "0.08s" }}>
-        <h1 className="text-[23px] font-bold tracking-tight text-white leading-snug drop-shadow-md sm:text-[27px] lg:text-[29px]">
-          Maharashtra Renewable Energy Projects
-          <span className="mt-0.5 block text-[15px] font-semibold text-emerald-400 drop-shadow-sm sm:text-[18px] lg:text-[20px]">
+        <h1 className="flex flex-col items-start text-[23px] font-bold tracking-tight leading-snug sm:text-[27px] lg:text-[29px]">
+          <span className="inline-block rounded-lg rounded-bl-none bg-white/70 px-3 pt-1 pb-0.5 text-slate-900 backdrop-blur-md">
+            Maharashtra Renewable Energy Projects
+          </span>
+          <span className="inline-block rounded-b-lg bg-white/70 px-3 pt-0 pb-1 text-[15px] font-semibold text-[#1e2e66] backdrop-blur-md sm:text-[18px] lg:text-[20px]">
             – Commissioning Status Dashboard
           </span>
         </h1>
@@ -415,7 +435,7 @@ function pwStrength(pw) {
   if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++;
   const map = [
     { label: "Weak", color: "#fb7185" }, { label: "Weak", color: "#fb7185" },
-    { label: "Fair", color: "#fbbf24" }, { label: "Strong", color: "#34d399" }, { label: "Fortress", color: "#22d3ee" },
+    { label: "Fair", color: "#fbbf24" }, { label: "Strong", color: "#3b82f6" }, { label: "Fortress", color: "#1e2e66" },
   ];
   return { score: s, ...map[s] };
 }
@@ -431,7 +451,7 @@ function Field({ id, label, value, onChange, type = "text", placeholder, accent,
       </label>
       <div
         onClick={() => inputRef.current?.focus()}
-        className="flex items-center gap-2.5 rounded-xl border bg-white/90 px-3 transition-all duration-200 cursor-text"
+        className="flex items-center gap-2.5 rounded-xl border bg-white px-3 overflow-hidden transition-all duration-200 cursor-text"
         style={{
           borderColor: focus ? `${accent}90` : "rgba(15,23,42,0.18)",
           boxShadow: focus ? `0 0 0 3px ${accent}22, 0 4px 16px -4px ${accent}40` : "inset 0 2px 4px rgba(15,23,42,0.02)"
@@ -464,13 +484,38 @@ function LoginCard({ active, onLoginSuccess }) {
   /* ===== Django logic states ===== */
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [captchaId, setCaptchaId] = useState("");
+  const [captchaImage, setCaptchaImage] = useState("");
+  const [captchaCode, setCaptchaCode] = useState("");
+  const [captchaLoading, setCaptchaLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const navigate = useNavigate();
   const strength = pwStrength(password);
 
-  /* ===== ORIGINAL Django login ===== */
+  const fetchCaptcha = async () => {
+    setCaptchaLoading(true);
+    try {
+      const res = await axios.get(`${API_BASE_URL}/api/accounts/captcha/`);
+      if (res.data?.captcha_id && res.data?.image) {
+        setCaptchaId(res.data.captcha_id);
+        setCaptchaImage(res.data.image);
+        setCaptchaCode("");
+      }
+    } catch {
+      setCaptchaId("");
+      setCaptchaImage("");
+    } finally {
+      setCaptchaLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCaptcha();
+  }, []);
+
+  /* ===== ORIGINAL Django login + Alphanumeric CAPTCHA ===== */
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -481,12 +526,25 @@ function LoginCard({ active, onLoginSuccess }) {
       return;
     }
 
+    if (!captchaId) {
+      setError("Security CAPTCHA could not be loaded. Please refresh it and try again.");
+      fetchCaptcha();
+      return;
+    }
+
+    if (!captchaCode.trim()) {
+      setError("Please enter the alphanumeric CAPTCHA code.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const response = await axios.post(`${API_BASE_URL}/api/accounts/login/`, {
         username,
-        password
+        password,
+        captcha_id: captchaId,
+        captcha_code: captchaCode.trim(),
       });
 
       const { access, refresh, user } = response.data;
@@ -503,16 +561,19 @@ function LoginCard({ active, onLoginSuccess }) {
       setSuccess("Superadmin authenticated! Opening meda dashboard...");
 
       setTimeout(() => {
-        navigate("/dashboard");
+        navigate("/dashboard", { replace: true });
       }, 700);
 
     } catch (err) {
+      fetchCaptcha();
       if (err.response && err.response.data) {
         const errorData = err.response.data;
         let errorMsg = "Invalid username or password.";
 
         if (typeof errorData === "string") {
           errorMsg = "Backend routing error: Please verify server configuration.";
+        } else if (errorData.captcha_code) {
+          errorMsg = Array.isArray(errorData.captcha_code) ? errorData.captcha_code[0] : errorData.captcha_code;
         } else if (errorData.non_field_errors) {
           errorMsg = errorData.non_field_errors[0];
         } else if (errorData.detail) {
@@ -559,7 +620,7 @@ function LoginCard({ active, onLoginSuccess }) {
               </p>
             )}
             {success && (
-              <p className="pop-in mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] font-medium text-emerald-700">
+              <p className="pop-in mt-4 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-[12px] font-medium text-[#1e2e66]">
                 <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {success}
               </p>
@@ -606,6 +667,64 @@ function LoginCard({ active, onLoginSuccess }) {
                     <span className="text-[10.5px] font-bold" style={{ color: strength.color }}>{strength.label}</span>
                   </div>
                 )}
+              </div>
+
+              {/* Alphanumeric Security CAPTCHA */}
+              <div className="select-text">
+                <label htmlFor="login-captcha" className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-slate-500 uppercase cursor-pointer">
+                  Security CAPTCHA
+                </label>
+                <div className="flex items-stretch gap-2">
+                  <div className="flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50 px-1.5 py-1 shrink-0">
+                    {captchaImage ? (
+                      <img
+                        src={captchaImage}
+                        alt="Alphanumeric Security CAPTCHA"
+                        className="h-9 w-[142px] rounded-lg object-contain select-none pointer-events-none"
+                      />
+                    ) : (
+                      <div className="flex h-9 w-[142px] items-center justify-center text-[11px] font-semibold text-slate-400">
+                        {captchaLoading ? "Loading..." : "Unavailable"}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={fetchCaptcha}
+                      disabled={captchaLoading}
+                      title="Refresh CAPTCHA"
+                      aria-label="Refresh CAPTCHA"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 cursor-pointer"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className={`h-3.5 w-3.5 ${captchaLoading ? "animate-spin" : ""}`}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <input
+                    id="login-captcha"
+                    name="login-captcha"
+                    type="text"
+                    value={captchaCode}
+                    onChange={(e) => setCaptchaCode(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase())}
+                    maxLength={8}
+                    placeholder="Enter code"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300/80 bg-white px-3 text-center text-[14px] font-extrabold tracking-[0.18em] text-slate-900 uppercase placeholder:text-[12px] placeholder:font-medium placeholder:tracking-normal placeholder:normal-case placeholder:text-slate-400 outline-none transition focus:border-slate-500 tabular-nums"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-between pt-0.5">

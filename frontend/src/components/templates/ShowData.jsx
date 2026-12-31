@@ -47,15 +47,27 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { energyApi } from '../../services/energyApi';
+import {
+  formatCount,
+  formatIndianPaginationRows,
+  formatNumberPreserveDecimals,
+} from '../../utils/numberFormat';
+
+const NUMERIC_CAPACITY_FIELDS = new Set([
+  'capacity_mw',
+  'installed_capacity_mw',
+  'commissioned_capacity_mw',
+  'capacity_kw',
+]);
 
 const ENERGY_TYPES = [
-  { val: 'biomass', label: 'Biomass', icon: Flame, color: '#10b981', bg: 'rgba(16, 185, 129, 0.08)', desc: 'Organic plant & bio-energy', active: true },
-  { val: 'bagasse', label: 'Bagasse', icon: Sprout, color: '#84cc16', bg: 'rgba(132, 204, 22, 0.08)', desc: 'Sugar mill sugarcane residue', active: true },
+  { val: 'biomass', label: 'Biomass', icon: Flame, color: '#1e2e66', bg: 'rgba(30, 46, 102, 0.08)', desc: 'Organic plant & bio-energy', active: true },
+  { val: 'bagasse', label: 'Bagasse', icon: Sprout, color: '#2563eb', bg: 'rgba(37, 99, 235, 0.08)', desc: 'Sugar mill sugarcane residue', active: true },
   { val: 'govt_solarization', label: 'Govt Solarization', icon: Building2, color: '#ec4899', bg: 'rgba(236, 72, 153, 0.08)', desc: 'Govt building rooftop solarization', active: true },
   { val: 'msw', label: 'MSW (Solid Waste)', icon: Recycle, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.08)', desc: 'Municipal solid waste records', active: true },
   { val: 'shp', label: 'Small Hydro Power', icon: Droplets, color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.08)', desc: 'Small run-of-river hydro energy', active: true },
   { val: 'solar_grid', label: 'Solar Grid', icon: Sun, color: '#eab308', bg: 'rgba(234, 179, 8, 0.08)', desc: 'Utility scale grid solar systems', active: true },
-  { val: 'solar_kusum', label: 'Solar Kusum', icon: Zap, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.08)', desc: 'PM-KUSUM agricultural solar', active: true },
+  { val: 'solar_kusum', label: 'Solar KUSUM', icon: Zap, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.08)', desc: 'PM-KUSUM agricultural solar', active: true },
   { val: 'wind', label: 'Wind Power', icon: Wind, color: '#6366f1', bg: 'rgba(99, 102, 241, 0.08)', desc: 'Wind turbine energy data', active: true },
   { val: 'mskvy', label: 'MSKVY', icon: Cpu, color: '#0284c7', bg: 'rgba(2, 132, 199, 0.08)', desc: 'Mukhyamantri Saur Krushi Vahini Yojana', active: true },
 ];
@@ -184,87 +196,86 @@ const ShowData = () => {
   return (
     <Box sx={{ width: '100%', p: { xs: 1, md: 1.5 }, pb: 8 }}>
       
-      {/* 🌟 ULTRA-ATTRACTIVE HERO HEADER (Matching Templates.jsx Gradient) */}
+      {/* 🌟 COMPACT EXECUTIVE NAVY HERO HEADER */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 3, md: 3.5 },
-          mb: 3.5,
-          borderRadius: 4,
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #047857 100%)',
+          py: { xs: 1.5, sm: 1.75 },
+          px: { xs: 2, sm: 3 },
+          mb: 3,
+          borderRadius: '16px',
+          background: 'linear-gradient(125deg, #16224d 0%, #1e2e66 55%, #121b3d 100%)',
           color: '#ffffff',
           position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-          border: '1px solid rgba(16, 185, 129, 0.3)'
+          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+          border: '1px solid rgba(30, 46, 102, 0.35)'
         }}
       >
-        <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2.5} width="100%">
-          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 3 } }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.2 }}>
-              <Box 
+        <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2} width="100%">
+          <Box sx={{ zIndex: 1, flex: 1, pr: { md: 2 }, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#c7d3ef',
+                flexShrink: 0
+              }}
+            >
+              <Database size={16} />
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h6"
                 sx={{
-                  p: 1,
-                  borderRadius: 2,
-                  background: 'rgba(16, 185, 129, 0.25)',
-                  border: '1px solid rgba(16, 185, 129, 0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#34d399',
-                  boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)'
+                  fontWeight: 800,
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                  color: '#ffffff !important',
+                  fontSize: { xs: '0.75rem', sm: '0.8125rem' },
+                  lineHeight: 1.35
                 }}
               >
-                <Database size={22} />
-              </Box>
-              <Chip 
-                icon={<Sparkles size={13} style={{ color: '#34d399' }} />}
-                label="MEDA DATA EXPLORER" 
-                size="small" 
-                sx={{ 
-                  bgcolor: 'rgba(16, 185, 129, 0.2)', 
-                  color: '#34d399 !important', 
-                  border: '1px solid rgba(52, 211, 153, 0.4)',
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  letterSpacing: '0.5px'
-                }} 
-              />
-            </Stack>
-
-            <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.5px', color: '#ffffff !important', mb: 0.8, fontSize: { xs: '1.4rem', md: '1.85rem' } }}>
-              Stored Renewable Data
-            </Typography>
-            <Typography variant="body2" sx={{ color: '#e2e8f0 !important', lineHeight: 1.5, fontSize: '0.9rem', opacity: 0.9 }}>
-              Inspect, search, and export verified database records across all active renewable energy sources in real time.
-            </Typography>
+                Stored Renewable Data
+              </Typography>
+              <Typography variant="body2" sx={{ color: 'rgba(219, 227, 244, 0.78) !important', fontWeight: 500, lineHeight: 1.4, fontSize: '0.6875rem', mt: 0.25 }}>
+                Inspect, search, and export verified database records across all active renewable energy sources in real time.
+              </Typography>
+            </Box>
           </Box>
 
-          <Stack direction={{ xs: 'row', sm: 'row' }} spacing={1.5} alignItems="center" sx={{ zIndex: 1, ml: { md: 'auto' }, width: { xs: '100%', sm: 'auto' }, justifyContent: 'space-between' }}>
+          <Stack direction={{ xs: 'row', sm: 'row' }} spacing={1.25} alignItems="center" sx={{ zIndex: 1, ml: { md: 'auto' }, width: { xs: '100%', sm: 'auto' }, justifyContent: 'space-between' }}>
             {/* Selected Source Pill */}
             <Box
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1.2,
-                px: { xs: 1.5, sm: 2.2 },
-                py: 1.2,
-                borderRadius: 3,
+                gap: 1,
+                px: { xs: 1.25, sm: 1.75 },
+                py: 0.85,
+                borderRadius: '10px',
                 bgcolor: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.18)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
                 backdropFilter: 'blur(10px)',
                 flex: { xs: 1, sm: 'none' },
                 minWidth: 0
               }}
             >
-              <Box sx={{ p: 1, borderRadius: 2, bgcolor: currentTypeObj.bg, color: currentTypeObj.color, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                <Layers size={18} />
+              <Box sx={{ p: 0.75, borderRadius: '6px', bgcolor: currentTypeObj.bg, color: currentTypeObj.color, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                <Layers size={15} />
               </Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="caption" sx={{ color: '#94a3b8 !important', display: 'block', fontWeight: 700, fontSize: '0.62rem', lineHeight: 1, mb: 0.3 }}>
+                <Typography variant="caption" sx={{ color: 'rgba(199, 211, 239, 0.85) !important', display: 'block', fontWeight: 700, fontSize: '0.58rem', lineHeight: 1, mb: 0.25 }}>
                   ACTIVE SOURCE
                 </Typography>
-                <Typography variant="subtitle2" noWrap sx={{ color: '#ffffff !important', fontWeight: 800, fontSize: { xs: '0.85rem', sm: '0.98rem' }, lineHeight: 1 }}>
+                <Typography variant="subtitle2" noWrap sx={{ color: '#ffffff !important', fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.9rem' }, lineHeight: 1 }}>
                   {currentTypeObj.label}
                 </Typography>
               </Box>
@@ -275,26 +286,26 @@ const ShowData = () => {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1.2,
-                px: { xs: 1.5, sm: 2.2 },
-                py: 1.2,
-                borderRadius: 3,
+                gap: 1,
+                px: { xs: 1.25, sm: 1.75 },
+                py: 0.85,
+                borderRadius: '10px',
                 bgcolor: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.18)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
                 backdropFilter: 'blur(10px)',
                 flex: { xs: 1, sm: 'none' },
                 minWidth: 0
               }}
             >
-              <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(16, 185, 129, 0.25)', color: '#34d399', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                <Database size={18} />
+              <Box sx={{ p: 0.75, borderRadius: '6px', bgcolor: 'rgba(147, 197, 253, 0.18)', color: '#c7d3ef', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                <Database size={15} />
               </Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="caption" sx={{ color: '#94a3b8 !important', display: 'block', fontWeight: 700, fontSize: '0.62rem', lineHeight: 1, mb: 0.3 }}>
+                <Typography variant="caption" sx={{ color: 'rgba(199, 211, 239, 0.85) !important', display: 'block', fontWeight: 700, fontSize: '0.58rem', lineHeight: 1, mb: 0.25 }}>
                   TOTAL RECORDS
                 </Typography>
-                <Typography variant="subtitle2" noWrap sx={{ color: '#34d399 !important', fontWeight: 800, fontSize: { xs: '0.85rem', sm: '0.98rem' }, lineHeight: 1 }}>
-                  {rows.length} Entries
+                <Typography variant="subtitle2" noWrap sx={{ color: '#dbe3f4 !important', fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.9rem' }, lineHeight: 1 }}>
+                  {formatCount(rows.length)} Entries
                 </Typography>
               </Box>
             </Box>
@@ -484,7 +495,7 @@ const ShowData = () => {
                   {displayName || currentTypeObj.label} Table
                 </Typography>
                 <Chip 
-                  label={`${filteredRows.length} ${filteredRows.length === 1 ? 'row' : 'rows'}`} 
+                  label={`${formatCount(filteredRows.length)} ${filteredRows.length === 1 ? 'row' : 'rows'}`} 
                   size="small"
                   sx={{ bgcolor: '#f1f5f9', color: '#475569', fontWeight: 800, fontSize: '0.72rem' }}
                 />
@@ -536,13 +547,13 @@ const ShowData = () => {
                 borderRadius: 2.5,
                 py: 1,
                 px: 2,
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                background: 'linear-gradient(135deg, #1e2e66 0%, #31478f 100%)',
                 fontWeight: 800,
                 textTransform: 'none',
                 fontSize: '0.85rem',
-                boxShadow: '0 4px 14px rgba(16, 185, 129, 0.22)',
+                boxShadow: '0 4px 14px rgba(30, 46, 102, 0.22)',
                 '&:hover': {
-                  background: 'linear-gradient(135deg, #059669 0%, #047857 100%)'
+                  background: 'linear-gradient(135deg, #16224d 0%, #1e2e66 100%)'
                 }
               }}
             >
@@ -556,9 +567,9 @@ const ShowData = () => {
           <LinearProgress 
             sx={{ 
               height: 3, 
-              bgcolor: 'rgba(16, 185, 129, 0.15)',
+              bgcolor: 'rgba(30, 46, 102, 0.15)',
               '& .MuiLinearProgress-bar': {
-                bgcolor: currentTypeObj.color || '#10b981'
+                bgcolor: currentTypeObj.color || '#1e2e66'
               }
             }} 
           />
@@ -567,7 +578,7 @@ const ShowData = () => {
         {/* Initial Loading Spinner when table has no data yet */}
         {loading && rows.length === 0 && (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8 }}>
-            <CircularProgress color="success" size={36} />
+            <CircularProgress color="primary" size={36} />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2, fontWeight: 700 }}>
               Fetching stored database records for {currentTypeObj.label}...
             </Typography>
@@ -692,6 +703,8 @@ const ShowData = () => {
                           displayVal = '-';
                         } else if (typeof cellVal === 'boolean') {
                           displayVal = cellVal ? 'Yes' : 'No';
+                        } else if (NUMERIC_CAPACITY_FIELDS.has(fieldName)) {
+                          displayVal = formatNumberPreserveDecimals(cellVal);
                         }
                         
                         return (
@@ -726,6 +739,7 @@ const ShowData = () => {
             page={page}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
+            labelDisplayedRows={formatIndianPaginationRows}
             sx={{
               borderTop: '1px solid #e2e8f0',
               bgcolor: '#f8fafc',

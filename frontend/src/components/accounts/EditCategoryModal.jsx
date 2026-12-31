@@ -254,7 +254,7 @@ const EditCategoryModal = ({ isOpen, onClose, onCategoryUpdated, category }) => 
         }
 
         .modal-alert.error { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
-        .modal-alert.success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #059669; }
+        .modal-alert.success { background: #eef2fb; border: 1px solid #c7d3ef; color: #1e2e66; }
 
         .modal-form {
           display: flex;
