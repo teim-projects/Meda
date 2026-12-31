@@ -100,7 +100,10 @@ export const RooftopDashboard = ({ isEmbedded = false }) => {
       )}
 
       {/* 2. MAIN COMPACT DASHBOARD CONTENT AREA */}
-      <div className="relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-5">
+      <div
+        className="relative bg-white rounded-2xl px-4 sm:px-5 pb-8 border border-slate-200/90 shadow-xs space-y-5"
+        style={{ paddingTop: '116px' }}
+      >
 
         {/* TOP HERO CARD (Solar Projects Under Rooftop Scheme) - Matching Total Grid Connected Dark Navy */}
         <div className="max-w-[330px] mx-auto">

@@ -254,7 +254,10 @@ export const GridConnectedDashboard = ({
         )}
 
         {/* 2. MAIN MINIMAL CARDS CONTAINER */}
-        <div className="relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-5">
+        <div
+          className="relative bg-white rounded-2xl px-4 sm:px-5 pb-7 border border-slate-200/90 shadow-xs space-y-5"
+          style={{ paddingTop: '78px' }}
+        >
 
           {/* TOP HERO CARD (Total Grid Connected Solar Projects) - MNRE NAVY BLUE */}
           <div className="max-w-[330px] mx-auto">

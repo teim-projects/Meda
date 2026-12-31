@@ -156,7 +156,10 @@ export const OffGridDashboard = ({ isEmbedded = false, onReportDataChange = null
         )}
 
         {/* 2. MAIN COMPACT DASHBOARD CONTENT AREA */}
-        <div className="relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-5">
+        <div
+          className="relative bg-white rounded-2xl px-4 sm:px-5 pb-7 border border-slate-200/90 shadow-xs space-y-5"
+          style={{ paddingTop: '60px' }}
+        >
 
           {/* TOP HERO HIGHLIGHT CARD (Total No. Of Solar Pump Installed) - MNRE NAVY BLUE */}
           <div className="max-w-[330px] mx-auto">

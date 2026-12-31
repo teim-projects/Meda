@@ -651,7 +651,7 @@ export const MswDashboard = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-blue-50 text-blue-700 rounded-lg">
+              <div className="p-1.5 bg-[#eef2fb] text-[#1e2e66] rounded-lg">
                 <Trash2 size={18} />
               </div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
@@ -663,7 +663,7 @@ export const MswDashboard = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="bg-blue-50 text-blue-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+            <div className="bg-[#eef2fb] text-[#1e2e66] border border-[#c7d3ef] px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
               <Zap size={14} />
               <span>{Number(totalCapacityMw).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '')} <strong>MW</strong> Commissioned</span>
             </div>
@@ -686,19 +686,19 @@ export const MswDashboard = () => {
               const pctWidth = Math.min(Math.round(((Number(hub.capacity_mw) || 0) / maxCap) * 100), 100);
 
               return (
-                <div key={hIdx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div key={hIdx} className="p-4 rounded-xl bg-[#f8faff] border border-[#c7d3ef]">
                   <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     #{hIdx + 1} Leading District
                   </div>
                   <div className="text-xl font-extrabold text-slate-900 mt-1 truncate">
                     {hub.district}
                   </div>
-                  <div className="text-sm font-bold text-blue-700 mt-0.5">
+                  <div className="text-sm font-bold text-[#1e2e66] mt-0.5">
                     {formatDecimal(hub.capacity_mw, 2)} MW ({hub.percentage}%) • {formatCount(hub.count)} Projects
                   </div>
-                  <div className="w-full bg-slate-200 rounded-full h-1.5 mt-3">
+                  <div className="w-full bg-[#dbe4f6] rounded-full h-1.5 mt-3">
                     <div
-                      className="bg-blue-600 h-1.5 rounded-full"
+                      className="bg-[#1e2e66] h-1.5 rounded-full"
                       style={{ width: `${pctWidth}%` }}
                     />
                   </div>
