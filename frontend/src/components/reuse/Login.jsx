@@ -162,33 +162,33 @@ const fmt = (n, d = 0) => n.toLocaleString("en-IN", { minimumFractionDigits: d, 
 function BrandBar() {
   return (
     <header className="relative z-30 w-full bg-white shadow-md">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between px-3 py-2 sm:px-6 md:px-8">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-nowrap items-center justify-between gap-2 px-2.5 py-2 sm:gap-4 sm:px-6 md:px-8">
 
         {/* Left Section: Satyameva Jayate Emblem */}
-        <div className="flex items-center gap-3 sm:gap-5">
+        <div className="flex shrink-0 items-center">
           <img
             src={ashokaLogo}
             alt="National Emblem of India Satyameva Jayate"
-            className="h-10 w-auto sm:h-12 md:h-14 object-contain"
+            className="h-9 w-auto sm:h-12 md:h-14 object-contain"
           />
         </div>
 
         {/* Center Section: Official Marathi Title */}
-        <div className="my-1 flex flex-col items-center text-center px-2">
-          <h1 className="text-[17px] font-bold tracking-tight text-[#1b2559] sm:text-[22px] md:text-[25px] leading-tight">
+        <div className="min-w-0 flex-1 flex flex-col items-center text-center px-1">
+          <h1 className="text-[13px] font-bold tracking-tight text-[#1b2559] sm:text-[21px] md:text-[24px] leading-snug">
             महाराष्ट्र ऊर्जा विकास अभिकरण (महाऊर्जा)
           </h1>
-          <p className="mt-0.5 text-[12px] font-semibold text-[#3b4874] sm:text-[14px] md:text-[15px] leading-tight">
+          <p className="mt-0.5 text-[10.5px] font-semibold text-[#3b4874] sm:text-[14px] md:text-[15px] leading-tight">
             (महाराष्ट्र शासन संस्था)
           </p>
         </div>
 
         {/* Right Section: MEDA Emblem Logo */}
-        <div className="flex items-center gap-3 sm:gap-5">
+        <div className="flex shrink-0 items-center">
           <img
             src={heroLogo}
             alt="MEDA Mahaurja Logo"
-            className="h-10 w-auto sm:h-12 md:h-14 object-contain"
+            className="h-9 w-auto sm:h-12 md:h-14 object-contain"
           />
         </div>
 
@@ -876,7 +876,7 @@ export default function Login({ onLoginSuccess }) {
           <BrandBar />
         </div>
 
-        <main className="relative z-20 mx-auto flex w-full max-w-[1540px] flex-1 flex-col items-center justify-center gap-8 px-4 py-4 lg:flex-row lg:items-center xl:items-end lg:justify-between lg:gap-8 xl:gap-12 xl:px-8 xl:pb-10">
+        <main className="relative z-20 mx-auto flex w-full max-w-[1540px] flex-1 flex-col items-center justify-start gap-6 px-4 py-5 lg:flex-row lg:items-center xl:items-end lg:justify-between lg:gap-8 lg:py-4 xl:gap-12 xl:px-8 xl:pb-10">
           <div className="w-full max-w-[880px] lg:flex-1">
             <LiveHud active={active} portalConfig={portalConfig} />
           </div>
