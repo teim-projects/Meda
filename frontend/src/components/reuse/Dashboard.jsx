@@ -841,7 +841,7 @@ const Dashboard = ({ currentUser }) => {
                 id: 'large-hydro',
                 tab: null,
                 title: 'Large Hydro',
-                subtitle: 'State Dams',
+                subtitle: 'Large Hydro Projects',
                 displayMw: formatCapacityMw(largeHydroMw),
               },
               {

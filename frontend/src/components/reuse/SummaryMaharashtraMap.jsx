@@ -26,11 +26,11 @@ const LABEL_OFFSETS = {
 };
 
 const CHOROPLETH_TIERS = [
-  { minRatio: 0, label: 'Low', fill: '#eef2fb', hover: '#e0e7f7', text: '#1e293b' },
-  { minRatio: 0.38, label: 'Moderate', fill: '#c7d3ef', hover: '#aebfe8', text: '#0f172a' },
-  { minRatio: 0.56, label: 'High', fill: '#8aa0d8', hover: '#718bce', text: '#0f172a' },
-  { minRatio: 0.74, label: 'Major Cluster', fill: '#40569b', hover: '#304382', text: '#ffffff' },
-  { minRatio: 0.88, label: 'Leading Hub', fill: '#1e2e66', hover: '#16224d', text: '#ffffff' },
+  { minRatio: 0, label: 'Very Low', fill: '#eef2fb', hover: '#e0e7f7', text: '#1e293b' },
+  { minRatio: 0.38, label: 'Low', fill: '#c7d3ef', hover: '#aebfe8', text: '#0f172a' },
+  { minRatio: 0.56, label: 'Medium', fill: '#8aa0d8', hover: '#718bce', text: '#0f172a' },
+  { minRatio: 0.74, label: 'High', fill: '#40569b', hover: '#304382', text: '#ffffff' },
+  { minRatio: 0.88, label: 'Very High', fill: '#1e2e66', hover: '#16224d', text: '#ffffff' },
 ];
 
 const HUB_META = {
@@ -580,21 +580,24 @@ export const SummaryMaharashtraMap = ({ sectorDistricts = {} }) => {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap text-[10px] font-semibold text-slate-600">
+            <span className="text-[10.5px] font-bold text-slate-700 whitespace-nowrap">
+              Top Source:
+            </span>
             <span className="inline-flex items-center gap-1">
               <span className="h-2.5 w-2.5 rounded-full bg-amber-500 inline-block shrink-0" />
-              Solar Hub
+              Solar
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="h-2.5 w-2.5 rounded-full bg-blue-600 inline-block shrink-0" />
-              Wind Hub
+              Wind
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="h-2.5 w-2.5 rounded-full bg-sky-600 inline-block shrink-0" />
-              Hydro Hub
+              Hydro
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="h-2.5 w-2.5 rounded-full bg-violet-600 inline-block shrink-0" />
-              Bio Hub
+              Bio Energy
             </span>
           </div>
         </div>

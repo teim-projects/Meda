@@ -216,11 +216,11 @@ export const MaharashtraGisMap = ({
     activeDotColor: '#1e2e66',
     empty: { fill: '#f8fafc', hover: '#f1f5f9', text: '#94a3b8' },
     tiers: [
-      { minRatio: 0, label: 'Low', fill: '#eef2fb', hover: '#e0e7f7', text: '#1e293b' },
-      { minRatio: 0.38, label: 'Moderate', fill: '#c7d3ef', hover: '#aebfe8', text: '#0f172a' },
-      { minRatio: 0.56, label: 'High', fill: '#8aa0d8', hover: '#718bce', text: '#0f172a' },
-      { minRatio: 0.74, label: 'Major Cluster', fill: '#40569b', hover: '#304382', text: '#ffffff' },
-      { minRatio: 0.88, label: 'Leading Hub', fill: '#1e2e66', hover: '#16224d', text: '#ffffff' },
+      { minRatio: 0, label: 'Very Low', fill: '#eef2fb', hover: '#e0e7f7', text: '#1e293b' },
+      { minRatio: 0.38, label: 'Low', fill: '#c7d3ef', hover: '#aebfe8', text: '#0f172a' },
+      { minRatio: 0.56, label: 'Medium', fill: '#8aa0d8', hover: '#718bce', text: '#0f172a' },
+      { minRatio: 0.74, label: 'High', fill: '#40569b', hover: '#304382', text: '#ffffff' },
+      { minRatio: 0.88, label: 'Very High', fill: '#1e2e66', hover: '#16224d', text: '#ffffff' },
     ],
     innerStroke: '#dbe3f4',
     outerStroke: '#111b3d',
@@ -531,7 +531,7 @@ export const MaharashtraGisMap = ({
               ))}
               <span className="inline-flex items-center gap-1">
                 <span className="w-3 h-3 rounded-xs border border-slate-300" style={{ backgroundColor: CHOROPLETH.empty.fill }} />
-                {primaryMetric === 'count' ? '0' : <>0 <strong>MW</strong></>}
+                No Projects
               </span>
             </div>
             <span className="text-[10.5px] text-slate-500">

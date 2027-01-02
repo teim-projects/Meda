@@ -60,7 +60,7 @@ import {
 } from '../../utils/portalConfig';
 
 const SUMMARY_GRID_FIELDS = [
-  { key: 'large_hydro_mw', label: 'Large Hydro (State Dams)', unit: 'MW' },
+  { key: 'large_hydro_mw', label: 'Large Hydro Projects', unit: 'MW' },
   { key: 'amrut_mw', label: 'AMRUT Scheme Solar', unit: 'MW' },
   { key: 'lift_irrigation_mw', label: 'Lift Irrigation System', unit: 'MW' },
   { key: 'textile_scheme_mw', label: 'Textile Scheme Solar', unit: 'MW' },

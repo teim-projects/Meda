@@ -273,6 +273,16 @@ const ENERGY_CAPACITY_BLOCKS = [
     iconBorder: "rgba(2, 132, 199, 0.35)"
   },
   {
+    id: "large-hydro",
+    val: "3,061",
+    unit: "MW",
+    title: "Large Hydro Power Projects",
+    icon: Waves,
+    iconColor: "#2563eb",
+    iconBg: "rgba(37, 99, 235, 0.18)",
+    iconBorder: "rgba(37, 99, 235, 0.35)"
+  },
+  {
     id: "bagasse",
     val: "2,732.80",
     unit: "MW",
@@ -291,16 +301,6 @@ const ENERGY_CAPACITY_BLOCKS = [
     iconColor: "#0ea5e9",
     iconBg: "rgba(14, 165, 233, 0.18)",
     iconBorder: "rgba(14, 165, 233, 0.35)"
-  },
-  {
-    id: "large-hydro",
-    val: "3,061",
-    unit: "MW",
-    title: "Large Hydro Power Projects",
-    icon: Waves,
-    iconColor: "#2563eb",
-    iconBg: "rgba(37, 99, 235, 0.18)",
-    iconBorder: "rgba(37, 99, 235, 0.35)"
   },
   {
     id: "biomass",
@@ -418,6 +418,7 @@ function LiveHud({ active, portalConfig }) {
   const energyBlocks = [
     {
       ...ENERGY_CAPACITY_BLOCKS[0],
+      numericVal: Number(loginVals.solar_mw) || 0,
       val: formatDecimal(loginVals.solar_mw, 2),
       subItems: [
         {
@@ -432,29 +433,35 @@ function LiveHud({ active, portalConfig }) {
     },
     {
       ...ENERGY_CAPACITY_BLOCKS[1],
+      numericVal: Number(loginVals.wind_mw) || 0,
       val: formatDecimal(loginVals.wind_mw, 2),
     },
     {
       ...ENERGY_CAPACITY_BLOCKS[2],
-      val: formatDecimal(loginVals.bagasse_mw, 2),
-    },
-    {
-      ...ENERGY_CAPACITY_BLOCKS[3],
-      val: formatDecimal(loginVals.small_hydro_mw, 2),
-    },
-    {
-      ...ENERGY_CAPACITY_BLOCKS[4],
+      numericVal: Number(largeHydroMw) || 0,
       val: formatDecimal(largeHydroMw, 2, true),
     },
     {
+      ...ENERGY_CAPACITY_BLOCKS[3],
+      numericVal: Number(loginVals.bagasse_mw) || 0,
+      val: formatDecimal(loginVals.bagasse_mw, 2),
+    },
+    {
+      ...ENERGY_CAPACITY_BLOCKS[4],
+      numericVal: Number(loginVals.small_hydro_mw) || 0,
+      val: formatDecimal(loginVals.small_hydro_mw, 2),
+    },
+    {
       ...ENERGY_CAPACITY_BLOCKS[5],
+      numericVal: Number(loginVals.biomass_mw) || 0,
       val: formatDecimal(loginVals.biomass_mw, 2),
     },
     {
       ...ENERGY_CAPACITY_BLOCKS[6],
+      numericVal: Number(loginVals.msw_mw) || 0,
       val: formatDecimal(loginVals.msw_mw, 2),
     },
-  ];
+  ].sort((a, b) => b.numericVal - a.numericVal);
 
   return (
     <div className="relative z-20 w-full max-w-[860px]">
@@ -475,7 +482,7 @@ function LiveHud({ active, portalConfig }) {
       </div>
 
       {/* Grid of original 7 energy capacity blocks */}
-      <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-3.5 grid grid-flow-dense grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {energyBlocks.map((block, i) => (
           <EnergyCard key={block.id} block={block} index={i + 1} />
         ))}
